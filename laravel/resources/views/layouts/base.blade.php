@@ -40,6 +40,19 @@
                     <i class="fa-regular fa-bell text-sm"></i>
                 </button>
                 <div class="h-6 w-px bg-slate-200"></div>
+                <button type="button"
+                    onclick="if (typeof switchTab === 'function') { switchTab('settings'); }"
+                    class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-ivory transition-colors text-left"
+                    aria-label="Buka pengaturan profil">
+                    <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sapphire to-royal flex items-center justify-center text-[11px] font-bold text-white ring-2 ring-slate-100">
+                        {{ str(auth()->user()?->nama ?? 'U')->substr(0, 2)->upper() }}
+                    </div>
+                    <div class="hidden sm:block leading-tight">
+                        <p class="text-xs font-semibold text-navy truncate max-w-[140px]">{{ auth()->user()?->nama ?? 'Pengguna' }}</p>
+                        <p class="text-[11px] text-slate-500 truncate">{{ ucfirst(auth()->user()?->role ?? '') }}</p>
+                    </div>
+                </button>
+                <div class="h-6 w-px bg-slate-200"></div>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors flex items-center gap-2">
