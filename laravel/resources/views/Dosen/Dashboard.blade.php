@@ -185,8 +185,19 @@
                 <p class="text-[11px] text-slate-500 mt-0.5">Rata-rata seluruh kelas yang tampil.</p>
 
                 <div class="flex flex-wrap items-center gap-8 mt-5">
+                    @php
+                        $engDonut = max(0, min(100, (float) ($engPersen ?? 0)));
+                        $riskDonut = max(0, min(100, (float) ($risikoPersen ?? 0)));
+                        if ($engDonut + $riskDonut > 100) {
+                            $totalDonut = $engDonut + $riskDonut;
+                            $engDonut = $engDonut / $totalDonut * 100;
+                            $riskDonut = $riskDonut / $totalDonut * 100;
+                        }
+                        $engDeg = $engDonut * 3.6;
+                        $riskDeg = $riskDonut * 3.6;
+                    @endphp
                     <div class="relative w-40 h-40 rounded-full shrink-0"
-                        style="background: conic-gradient(#0F3C8A {{ ($engPersen ?? 0) * 3.6 }}deg, #E2E8F0 0deg);">
+                        style="background: conic-gradient(#16A34A 0deg {{ $engDeg }}deg, #F43F5E {{ $engDeg }}deg {{ $engDeg + $riskDeg }}deg, #E2E8F0 {{ $engDeg + $riskDeg }}deg 360deg);">
                         <div class="absolute inset-4 rounded-full bg-white flex flex-col items-center justify-center">
                             <span class="text-2xl font-extrabold text-[#0B1B3D]">{{ $engPersen === null ? '—' : $engPersen.'%' }}</span>
                             <span class="text-[10px] text-slate-500">Rata-rata<br>Engagement</span>
@@ -196,16 +207,16 @@
                     <div class="flex-1 min-w-[220px] space-y-4">
                         <div>
                             <div class="flex justify-between text-xs mb-1">
-                                <span class="text-slate-600 font-medium">Engagement</span>
+                                <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>Engagement</span>
                                 <span class="font-bold text-[#0B1B3D]">{{ $engPersen === null ? '—' : $engPersen.'%' }}</span>
                             </div>
                             <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full rounded-full bg-[#0F3C8A]" style="width: {{ $engPersen ?? 0 }}%"></div>
+                                <div class="h-full rounded-full bg-[#16A34A]" style="width: {{ $engPersen ?? 0 }}%"></div>
                             </div>
                         </div>
                         <div>
                             <div class="flex justify-between text-xs mb-1">
-                                <span class="text-slate-600 font-medium">Mahasiswa risiko tinggi</span>
+                                <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Mahasiswa risiko tinggi</span>
                                 <span class="font-bold text-rose-600">{{ $risikoPersen }}%</span>
                             </div>
                             <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
