@@ -156,6 +156,7 @@ class DashboardController extends Controller
             foreach ($kelas['mahasiswa'] ?? [] as $mhs) {
                 $peta['_'.$mhs['nim']] = [
                     'engagement' => $mhs['engagement'] ?? null,
+                    'komponen' => $mhs['komponen'] ?? [],
                     'klaster' => $mhs['klaster'] ?? null,
                     'level' => $mhs['level'] ?? null,
                     'risk' => $mhs['risk'] ?? null,

@@ -272,6 +272,7 @@ class StatistikKelas
                 'jenis' => $m->jenis ?? 0,
                 'kuis' => $m->kuis ?? 0,
                 'engagement' => null,
+                'komponen' => [],
                 'klaster' => null,
                 'level' => null,
                 'risk' => null,
@@ -686,6 +687,7 @@ class StatistikKelas
                 'periode_akhir' => $jendela['akhir'],
                 'nim' => substr($kunciNim, 1),
                 'engagement_rate' => $nilai['engagement'],
+                'komponen' => json_encode($nilai['komponen'] ?? [], JSON_UNESCAPED_UNICODE),
                 'cluster_label' => $nilai['klaster'],
                 'risk_score' => $nilai['risk'],
                 'risk_level' => $nilai['level'],
@@ -698,7 +700,7 @@ class StatistikKelas
         DB::table('hasil_analitik')->upsert(
             $baris,
             ['kode_mata_kuliah', 'periode_awal', 'periode_akhir', 'nim'],
-            ['engagement_rate', 'cluster_label', 'risk_score', 'risk_level', 'batch_id', 'updated_at'],
+            ['engagement_rate', 'komponen', 'cluster_label', 'risk_score', 'risk_level', 'batch_id', 'updated_at'],
         );
     }
 
@@ -731,8 +733,15 @@ class StatistikKelas
                 continue;
             }
 
+            $komponen = $baris->komponen;
+            if (is_string($komponen)) {
+                $decoded = json_decode($komponen, true);
+                $komponen = is_array($decoded) ? $decoded : [];
+            }
+
             $hasil[$kunci] = [
                 'engagement' => $baris->engagement_rate === null ? null : (float) $baris->engagement_rate,
+                'komponen' => is_array($komponen) ? $komponen : [],
                 'klaster' => $baris->cluster_label,
                 'risk' => $baris->risk_score === null ? null : (float) $baris->risk_score,
                 'level' => $baris->risk_level,
@@ -781,6 +790,7 @@ class StatistikKelas
             $h = $hasil['_'.$b['nim']] ?? null;
 
             $baris[$i]['engagement'] = $h['engagement'] ?? null;
+            $baris[$i]['komponen'] = is_array($h['komponen'] ?? null) ? $h['komponen'] : [];
             $baris[$i]['klaster'] = $h['klaster'] ?? null;
             $baris[$i]['risk'] = $h['risk'] ?? null;
             $baris[$i]['level'] = $h['level'] ?? null;

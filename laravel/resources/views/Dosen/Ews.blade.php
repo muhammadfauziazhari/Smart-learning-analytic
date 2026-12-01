@@ -55,6 +55,22 @@
             default => $kode === $statusEwsFilter,
         };
     }));
+
+    $ringkasanPerKelas = [];
+    foreach ($baris as $mhs) {
+        $namaKelas = $mhs['kelas'] ?? 'Kelas tidak diketahui';
+        if (! isset($ringkasanPerKelas[$namaKelas])) {
+            $ringkasanPerKelas[$namaKelas] = ['kelas' => $namaKelas, 'high' => 0, 'medium' => 0, 'low' => 0, 'belum' => 0, 'total' => 0];
+        }
+        $kode = $mhs['ews']['kode'] ?? 'belum';
+        if (! isset($ringkasanPerKelas[$namaKelas][$kode])) {
+            $kode = 'belum';
+        }
+        $ringkasanPerKelas[$namaKelas][$kode]++;
+        $ringkasanPerKelas[$namaKelas]['total']++;
+    }
+    $ringkasanPerKelas = array_values($ringkasanPerKelas);
+    usort($ringkasanPerKelas, fn ($a, $b) => [$b['high'], $b['medium'], $b['belum'], $b['total']] <=> [$a['high'], $a['medium'], $a['belum'], $a['total']]);
 @endphp
 
 <div>
@@ -191,6 +207,16 @@
     </div>
 </div>
 
+@if (($ews['belum'] ?? 0) > 0)
+    <div class="rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-xs text-slate-600 flex gap-3">
+        <i class="fa-solid fa-clock-rotate-left text-slate-500 mt-0.5"></i>
+        <div>
+            <p><strong class="text-navy">{{ number_format($ews['belum'], 0, ',', '.') }} mahasiswa belum dihitung.</strong> Mereka belum memiliki hasil analitik, jadi statusnya belum bisa diklasifikasikan sebagai Aman/Perhatian/At-Risk.</p>
+            <p class="mt-1 text-slate-500">Kemungkinan penyebab: layanan analytics sedang tidak aktif, data log belum cukup, atau hasil analitik belum diperbarui. Coba muat ulang halaman setelah layanan analytics aktif.</p>
+        </div>
+    </div>
+@endif
+
 {{-- -------------------------------------------------- catatan status sementara --}}
 <div class="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs text-slate-600 flex gap-3">
     <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
@@ -200,6 +226,42 @@
         sehingga label ini belum menjadi keputusan EWS final.
     </p>
 </div>
+
+{{-- -------------------------------------------------- ringkasan per kelas --}}
+@if (! ($keaktifan['kosong'] ?? true) && $ringkasanPerKelas !== [])
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-200">
+            <h3 class="text-sm font-bold text-navy">Ringkasan EWS per Kelas</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Kelas diurutkan dari jumlah At-Risk/Perhatian terbanyak.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-slate-700">
+                <thead class="text-left text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                    <tr>
+                        <th class="px-3 py-3 font-medium">Kelas</th>
+                        <th class="px-3 py-3 font-medium text-right">At-Risk</th>
+                        <th class="px-3 py-3 font-medium text-right">Perhatian</th>
+                        <th class="px-3 py-3 font-medium text-right">Aman</th>
+                        <th class="px-3 py-3 font-medium text-right">Belum dihitung</th>
+                        <th class="px-3 py-3 font-medium text-right">Total</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                    @foreach ($ringkasanPerKelas as $rk)
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-3 py-2.5 font-medium text-navy">{{ $rk['kelas'] }}</td>
+                            <td class="px-3 py-2.5 text-right"><span @class(['font-semibold', 'text-rose-600' => $rk['high'] > 0, 'text-slate-400' => $rk['high'] === 0])>{{ $rk['high'] }}</span></td>
+                            <td class="px-3 py-2.5 text-right"><span @class(['font-semibold', 'text-amber-600' => $rk['medium'] > 0, 'text-slate-400' => $rk['medium'] === 0])>{{ $rk['medium'] }}</span></td>
+                            <td class="px-3 py-2.5 text-right"><span @class(['font-semibold', 'text-emerald-600' => $rk['low'] > 0, 'text-slate-400' => $rk['low'] === 0])>{{ $rk['low'] }}</span></td>
+                            <td class="px-3 py-2.5 text-right"><span @class(['font-semibold', 'text-slate-600' => $rk['belum'] > 0, 'text-slate-400' => $rk['belum'] === 0])>{{ $rk['belum'] }}</span></td>
+                            <td class="px-3 py-2.5 text-right text-slate-600">{{ $rk['total'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
 
 {{-- -------------------------------------------------- tabel --}}
 @if ($keaktifan['kosong'] ?? true)
@@ -336,15 +398,77 @@
                                             </dl>
                                         </div>
                                         <div class="rounded-xl border border-slate-200 bg-white p-4">
-                                            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Indikator yang Terlihat</p>
-                                            <div class="flex flex-wrap gap-1.5">
-                                                @foreach ($indikator as $item)
-                                                    <span class="inline-flex text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">{{ $item }}</span>
-                                                @endforeach
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Insight Risiko (FR-19)</p>
+                                            @php
+                                                $komponen = is_array($mhs['komponen'] ?? null) ? $mhs['komponen'] : [];
+                                                $labelKomponen = [
+                                                    'frekuensi' => 'Frekuensi aktivitas',
+                                                    'konsistensi' => 'Konsistensi hari aktif',
+                                                    'tugas' => 'Pengumpulan tugas',
+                                                    'variasi' => 'Variasi aktivitas',
+                                                ];
+                                                $adaKomponen = collect($labelKomponen)->keys()->some(fn ($k) => array_key_exists($k, $komponen));
+                                            @endphp
+
+                                            @if ($adaKomponen)
+                                                <div class="space-y-2.5">
+                                                    @foreach ($labelKomponen as $kunci => $label)
+                                                        @php
+                                                            $nilaiKomponen = isset($komponen[$kunci]) ? max(0, min(1, (float) $komponen[$kunci])) : null;
+                                                            $persenKomponen = $nilaiKomponen === null ? null : round($nilaiKomponen * 100);
+                                                        @endphp
+                                                        <div>
+                                                            <div class="flex justify-between text-[11px] mb-1">
+                                                                <span class="text-slate-600">{{ $label }}</span>
+                                                                <span @class([
+                                                                    'font-semibold',
+                                                                    'text-emerald-600' => $persenKomponen !== null && $persenKomponen >= 70,
+                                                                    'text-amber-600' => $persenKomponen !== null && $persenKomponen >= 40 && $persenKomponen < 70,
+                                                                    'text-rose-600' => $persenKomponen !== null && $persenKomponen < 40,
+                                                                    'text-slate-400' => $persenKomponen === null,
+                                                                ])>{{ $persenKomponen === null ? '—' : $persenKomponen.'%' }}</span>
+                                                            </div>
+                                                            <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                                                <div @class([
+                                                                    'h-full rounded-full',
+                                                                    'bg-emerald-500' => $persenKomponen !== null && $persenKomponen >= 70,
+                                                                    'bg-amber-500' => $persenKomponen !== null && $persenKomponen >= 40 && $persenKomponen < 70,
+                                                                    'bg-rose-500' => $persenKomponen !== null && $persenKomponen < 40,
+                                                                    'bg-slate-300' => $persenKomponen === null,
+                                                                ]) style="width: {{ $persenKomponen ?? 0 }}%"></div>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                                                    Komponen rendah menunjukkan area yang paling berkontribusi pada risiko. Nilai dari breakdown engagement model analytics.
+                                                </p>
+                                            @else
+                                                <div class="flex flex-wrap gap-1.5">
+                                                    @foreach ($indikator as $item)
+                                                        <span class="inline-flex text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">{{ $item }}</span>
+                                                    @endforeach
+                                                </div>
+                                                <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                                                    Breakdown komponen model belum tersedia untuk baris ini. Ditampilkan sinyal dari data aktivitas yang tersedia.
+                                                </p>
+                                            @endif
+
+                                            <div class="mt-3 pt-3 border-t border-slate-100">
+                                                <a href="{{ route('dosen.dashboard', array_filter([
+                                                    'tab' => 'keaktifan',
+                                                    'mata_kuliah' => $keaktifan['filter']['mata_kuliah'] ?? null,
+                                                    'jenis' => $keaktifan['filter']['jenis'] ?? null,
+                                                    'kelas_id' => $keaktifan['filter']['kelas_id'] ?? null,
+                                                    'dari' => $keaktifan['rentang']['dari'] ?? null,
+                                                    'sampai' => $keaktifan['rentang']['sampai'] ?? null,
+                                                    'q' => $mhs['nim'],
+                                                ], fn ($v) => $v !== null && $v !== '')) }}"
+                                                    class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-royal hover:text-navy transition-colors">
+                                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                                    Lihat di tab Keaktifan
+                                                </a>
                                             </div>
-                                            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
-                                                Ini ringkasan sinyal dari data yang tersedia. Insight model penuh (FR-19) akan menampilkan breakdown komponen risiko saat terhubung.
-                                            </p>
                                         </div>
                                     </div>
                                 </td>
