@@ -260,12 +260,9 @@ class StatistikAktivitas
     /**
      * Daftar materi paling sering dan paling jarang diakses.
      *
-     * Persentase dihitung dari total akses seluruh materi yang ikut
-     * dihitung (bukan dari seluruh aktivitas), karena pertanyaannya
-     * "bagian akses materi ini dari akses materi". Lebar bar dihitung
-     * relatif terhadap materi teratas di daftarnya masing-masing supaya
-     * daftar "paling jarang" tetap terbaca (kalau memakai skala yang sama,
-     * bar materi jarang hanya selebar satu piksel).
+     * Persentase dan lebar bar dihitung dari total akses seluruh materi
+     * yang ikut dihitung (bukan dari seluruh aktivitas), karena
+     * pertanyaannya "bagian akses materi ini dari akses materi".
      *
      * @param  list<string>  $kodeMk
      * @param  list<string>  $nim
@@ -327,16 +324,21 @@ class StatistikAktivitas
     /**
      * Tambahkan persentase dan lebar bar ke tiap materi.
      *
+     * Bar mengikuti persentase porsi akses terhadap total akses materi,
+     * supaya angka dan panjang bar menyampaikan makna yang sama.
+     *
      * @param  Collection<int, array<string, mixed>>  $daftar
      * @return list<array<string, mixed>>
      */
     private function lengkapi(Collection $daftar, int $total): array
     {
-        $teratas = max(1, (int) $daftar->max('akses'));
+        return $daftar->map(function ($m) use ($total) {
+            $persen = round($m['akses'] / $total * 100, 1);
 
-        return $daftar->map(fn ($m) => $m + [
-            'persen' => round($m['akses'] / $total * 100, 1),
-            'lebar' => (int) round($m['akses'] / $teratas * 100),
-        ])->values()->all();
+            return $m + [
+                'persen' => $persen,
+                'lebar' => $persen,
+            ];
+        })->values()->all();
     }
 }
