@@ -177,7 +177,7 @@
             </p>
         </div>
         <p class="text-xs text-[#5D6788]">
-            Persentase = bagian dari total akses materi di atas · panjang bar = peringkat dalam daftarnya
+            Persentase dan panjang bar = bagian dari total akses materi
         </p>
     </div>
 

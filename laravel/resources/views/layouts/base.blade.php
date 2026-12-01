@@ -53,9 +53,9 @@
                     </div>
                 </button>
                 <div class="h-6 w-px bg-slate-200"></div>
-                <form method="POST" action="{{ route('logout') }}">
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors flex items-center gap-2">
+                    <button type="button" onclick="openLogoutModal()" class="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors flex items-center gap-2">
                         <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         <span class="hidden sm:inline">Keluar</span>
                     </button>
@@ -142,6 +142,54 @@
             sidebar?.classList.remove('w-20');
             sidebar?.classList.add('w-64');
             document.querySelectorAll('.sidebar-text').forEach(el => el.classList.remove('hidden'));
+        });
+    </script>
+
+    <!-- Modal konfirmasi keluar -->
+    <div id="logoutModal" class="fixed inset-0 z-[60] hidden" aria-hidden="true">
+        <div class="absolute inset-0 bg-navy/40 backdrop-blur-[1px]" onclick="closeLogoutModal()"></div>
+        <div class="relative min-h-full flex items-center justify-center p-4">
+            <div class="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-xl p-6">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-navy">Keluar dari akun?</h2>
+                        <p class="text-sm text-slate-500 mt-1">Anda yakin ingin keluar dari EduTrack?</p>
+                    </div>
+                </div>
+                <div class="mt-6 flex items-center justify-end gap-3">
+                    <button type="button" onclick="closeLogoutModal()"
+                        class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-ivory transition-colors">
+                        Kembali
+                    </button>
+                    <button type="button" onclick="document.getElementById('logoutForm').submit()"
+                        class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition-colors">
+                        Yakin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeLogoutModal() {
+            const modal = document.getElementById('logoutModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeLogoutModal();
         });
     </script>
 

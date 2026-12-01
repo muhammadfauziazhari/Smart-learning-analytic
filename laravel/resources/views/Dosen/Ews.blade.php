@@ -8,10 +8,6 @@
 
     Data berasal dari $keaktifan (StatistikKeaktifan), variabel yang sama
     dengan tab Keaktifan, sehingga tidak ada pemanggilan analytics kedua.
-
-    Bagian ini berada di dalam <div id="content-ews"> milik cangkang
-    Dosen/Dashboard.blade.php; jangan menambah div pembungkus dengan id
-    sendiri.
 --}}
 
 @php
@@ -32,12 +28,33 @@
         'abu' => 'bg-slate-400',
     ];
 
+    $labelStatus = [
+        'prioritas' => 'Prioritas (At-Risk & Perhatian)',
+        'high' => 'At-Risk',
+        'medium' => 'Perhatian',
+        'low' => 'Aman',
+        'belum' => 'Belum dihitung',
+        'semua' => 'Semua status',
+    ];
+
+    $statusEwsFilter = request()->string('status_ews')->trim()->value() ?: 'prioritas';
+    if (! array_key_exists($statusEwsFilter, $labelStatus)) {
+        $statusEwsFilter = 'prioritas';
+    }
+
     $baris = $keaktifan['baris'] ?? [];
     $ringkasan = $keaktifan['ringkasan'] ?? [];
     $ews = $ringkasan['ews'] ?? ['high' => 0, 'medium' => 0, 'low' => 0, 'belum' => 0];
     $jumlahKelas = count($keaktifan['kelas'] ?? []);
 
-    $barisPrioritas = array_values(array_filter($baris, fn ($mhs) => in_array($mhs['ews']['kode'] ?? 'belum', ['high', 'medium'], true)));
+    $barisTampil = array_values(array_filter($baris, function ($mhs) use ($statusEwsFilter) {
+        $kode = $mhs['ews']['kode'] ?? 'belum';
+        return match ($statusEwsFilter) {
+            'prioritas' => in_array($kode, ['high', 'medium'], true),
+            'semua' => true,
+            default => $kode === $statusEwsFilter,
+        };
+    }));
 @endphp
 
 <div>
@@ -91,6 +108,16 @@
         </select>
     </div>
 
+    <div class="min-w-[180px]">
+        <label for="ews-status" class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Status EWS</label>
+        <select id="ews-status" name="status_ews" onchange="this.form.submit()"
+            class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm text-navy focus:border-royal focus:ring-1 focus:ring-royal focus:outline-none">
+            @foreach ($labelStatus as $nilai => $label)
+                <option value="{{ $nilai }}" @selected($statusEwsFilter === $nilai)>{{ $label }}</option>
+            @endforeach
+        </select>
+    </div>
+
     <div class="min-w-[150px]">
         <label for="ews-dari" class="block text-[11px] uppercase tracking-wider text-slate-500 mb-1.5">Dari</label>
         <input id="ews-dari" type="date" name="dari" value="{{ $keaktifan['rentang']['dari'] ?? '' }}"
@@ -116,6 +143,7 @@
 
     @if (($keaktifan['filter']['mata_kuliah'] ?? null) || ($keaktifan['filter']['jenis'] ?? null)
         || ($keaktifan['filter']['kelas_id'] ?? null) || ($keaktifan['filter']['q'] ?? null)
+        || $statusEwsFilter !== 'prioritas'
         || ! ($keaktifan['rentang']['bawaan'] ?? true))
         <a href="{{ route('dosen.dashboard', ['tab' => 'ews']) }}"
             class="px-4 py-2.5 rounded-xl text-xs text-slate-500 hover:text-navy transition-all">
@@ -173,7 +201,7 @@
     </p>
 </div>
 
-{{-- -------------------------------------------------- tabel prioritas --}}
+{{-- -------------------------------------------------- tabel --}}
 @if ($keaktifan['kosong'] ?? true)
     <div class="border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center text-slate-500 bg-white">
         <i class="fa-solid fa-triangle-exclamation mb-2 text-3xl"></i>
@@ -190,19 +218,19 @@
     <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
         <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h3 class="text-sm font-bold text-navy">Mahasiswa Prioritas</h3>
+                <h3 class="text-sm font-bold text-navy">Daftar Mahasiswa EWS</h3>
                 <p class="text-[11px] text-slate-500 mt-0.5">
-                    Menampilkan {{ count($barisPrioritas) }} mahasiswa berstatus At-Risk/Perhatian dari {{ number_format($ringkasan['mahasiswa'] ?? 0, 0, ',', '.') }} mahasiswa di {{ $jumlahKelas }} kelas.
+                    Menampilkan {{ count($barisTampil) }} mahasiswa (filter: {{ $labelStatus[$statusEwsFilter] }}) dari {{ number_format($ringkasan['mahasiswa'] ?? 0, 0, ',', '.') }} mahasiswa di {{ $jumlahKelas }} kelas.
                 </p>
             </div>
-            <span class="text-[11px] text-slate-500">Diurutkan dari risiko tertinggi</span>
+            <span class="text-[11px] text-slate-500">Klik baris untuk melihat indikator detail</span>
         </div>
 
-        @if ($barisPrioritas === [])
+        @if ($barisTampil === [])
             <div class="p-8 text-center text-slate-500">
                 <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
-                <p class="text-sm font-medium text-navy">Tidak ada mahasiswa At-Risk atau Perhatian.</p>
-                <p class="text-xs mt-1">Semua mahasiswa yang sudah dihitung berada pada status Aman, atau belum ada hasil analitik.</p>
+                <p class="text-sm font-medium text-navy">Tidak ada mahasiswa pada filter ini.</p>
+                <p class="text-xs mt-1">Coba ubah filter status EWS atau filter kelas.</p>
             </div>
         @else
             <div class="overflow-x-auto">
@@ -216,10 +244,11 @@
                             <th class="px-3 py-3 font-medium text-right">Risiko</th>
                             <th class="px-3 py-3 font-medium">Status EWS</th>
                             <th class="px-3 py-3 font-medium">Indikator</th>
+                            <th class="px-3 py-3 font-medium text-center">Detail</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-200">
-                        @foreach ($barisPrioritas as $no => $mhs)
+                        @foreach ($barisTampil as $no => $mhs)
                             @php
                                 $indikator = [];
                                 if (($mhs['course'] ?? 0) + ($mhs['materi'] ?? 0) + ($mhs['submission'] ?? 0) === 0) {
@@ -237,11 +266,15 @@
                                 if (($mhs['hari'] ?? 0) > 0 && ($mhs['hari'] ?? 0) <= 3) {
                                     $indikator[] = 'Aktif hanya '.$mhs['hari'].' hari';
                                 }
+                                if (($mhs['materi'] ?? 0) === 0) {
+                                    $indikator[] = 'Belum membuka materi';
+                                }
                                 if ($indikator === []) {
                                     $indikator[] = 'Perlu tinjauan manual';
                                 }
+                                $detailId = 'ews-detail-'.$no;
                             @endphp
-                            <tr class="hover:bg-slate-50 align-top">
+                            <tr class="hover:bg-slate-50 align-top cursor-pointer" onclick="toggleEwsDetail('{{ $detailId }}', this)">
                                 <td class="px-3 py-3 text-center text-slate-500">{{ $no + 1 }}</td>
                                 <td class="px-3 py-3">
                                     <p class="font-medium text-navy whitespace-nowrap">{{ $mhs['nama'] }}</p>
@@ -265,11 +298,54 @@
                                 </td>
                                 <td class="px-3 py-3">
                                     <div class="flex flex-wrap gap-1.5">
-                                        @foreach (array_slice($indikator, 0, 3) as $item)
+                                        @foreach (array_slice($indikator, 0, 2) as $item)
                                             <span class="inline-flex text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">
                                                 {{ $item }}
                                             </span>
                                         @endforeach
+                                        @if (count($indikator) > 2)
+                                            <span class="inline-flex text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">+{{ count($indikator) - 2 }}</span>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="px-3 py-3 text-center">
+                                    <button type="button" class="text-slate-400 hover:text-royal transition-colors" aria-label="Lihat detail indikator">
+                                        <i class="fa-solid fa-chevron-down text-xs ews-detail-icon"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr id="{{ $detailId }}" class="hidden bg-slate-50/70">
+                                <td colspan="8" class="px-4 py-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Ringkasan Aktivitas</p>
+                                            <dl class="space-y-1.5 text-xs text-slate-600">
+                                                <div class="flex justify-between"><dt>Akses course</dt><dd class="font-semibold text-navy">{{ number_format($mhs['course'] ?? 0, 0, ',', '.') }}</dd></div>
+                                                <div class="flex justify-between"><dt>Akses materi</dt><dd class="font-semibold text-navy">{{ number_format($mhs['materi'] ?? 0, 0, ',', '.') }}</dd></div>
+                                                <div class="flex justify-between"><dt>Forum</dt><dd class="font-semibold text-navy">{{ number_format($mhs['forum'] ?? 0, 0, ',', '.') }}</dd></div>
+                                                <div class="flex justify-between"><dt>Hari aktif</dt><dd class="font-semibold text-navy">{{ number_format($mhs['hari'] ?? 0, 0, ',', '.') }}</dd></div>
+                                            </dl>
+                                        </div>
+                                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Tugas & Analitik</p>
+                                            <dl class="space-y-1.5 text-xs text-slate-600">
+                                                <div class="flex justify-between"><dt>Submission</dt><dd class="font-semibold text-navy">{{ number_format($mhs['submission'] ?? 0, 0, ',', '.') }}</dd></div>
+                                                <div class="flex justify-between"><dt>Tepat waktu</dt><dd class="font-semibold text-emerald-600">{{ $mhs['tepat'] ?? 0 }}</dd></div>
+                                                <div class="flex justify-between"><dt>Terlambat</dt><dd class="font-semibold text-amber-600">{{ $mhs['terlambat'] ?? 0 }}</dd></div>
+                                                <div class="flex justify-between"><dt>Klaster</dt><dd class="font-semibold text-navy">{{ $mhs['klaster'] ?? 'Belum dihitung' }}</dd></div>
+                                            </dl>
+                                        </div>
+                                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Indikator yang Terlihat</p>
+                                            <div class="flex flex-wrap gap-1.5">
+                                                @foreach ($indikator as $item)
+                                                    <span class="inline-flex text-[11px] px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">{{ $item }}</span>
+                                                @endforeach
+                                            </div>
+                                            <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                                                Ini ringkasan sinyal dari data yang tersedia. Insight model penuh (FR-19) akan menampilkan breakdown komponen risiko saat terhubung.
+                                            </p>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
@@ -279,10 +355,17 @@
             </div>
         @endif
     </div>
-
-    <div class="text-[11px] text-slate-500">
-        <i class="fa-solid fa-circle-info mr-1"></i>
-        Kolom <span class="font-medium text-slate-600">Indikator</span> adalah ringkasan sinyal dari data yang tersedia (aktivitas, engagement, submission, ketepatan).
-        Insight otomatis penuh dari model (FR-19) akan ditambahkan saat fitur pop-up insight diimplementasikan.
-    </div>
 @endif
+
+<script>
+    function toggleEwsDetail(id, row) {
+        const detail = document.getElementById(id);
+        if (!detail) return;
+        const icon = row.querySelector('.ews-detail-icon');
+        const hidden = detail.classList.toggle('hidden');
+        if (icon) {
+            icon.classList.toggle('fa-chevron-down', hidden);
+            icon.classList.toggle('fa-chevron-up', !hidden);
+        }
+    }
+</script>
