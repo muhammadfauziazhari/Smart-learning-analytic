@@ -80,19 +80,5 @@
         @endforeach
     </nav>
 
-    <!-- Sidebar Footer / Profil Pengguna -->
-    <div class="p-4">
-        <div class="border-t border-white/10 pt-4">
-            <div class="flex items-center space-x-3 px-2 py-2 rounded-xl hover:bg-white/5 transition-colors">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-sapphire to-royal flex items-center justify-center text-sm font-bold text-white ring-2 ring-white/10">
-                    {{ str(auth()->user()?->nama ?? 'A')->substr(0, 2)->upper() }}
-                </div>
-                <div class="sidebar-text flex-1 overflow-hidden">
-                    <p class="text-xs font-semibold text-white truncate">{{ auth()->user()?->nama ?? 'Administrator' }}</p>
-                    <p class="text-[11px] text-slate-400 truncate">{{ ucfirst(auth()->user()?->role ?? 'admin') }}</p>
-                </div>
-                <i class="fa-solid fa-chevron-right text-[10px] text-slate-500 sidebar-text"></i>
-            </div>
-        </div>
-    </div>
+
 </aside>
