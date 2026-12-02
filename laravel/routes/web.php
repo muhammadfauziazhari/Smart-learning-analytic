@@ -56,4 +56,5 @@ Route::middleware(['auth', 'role:kaprodi'])->group(function () {
 // Route Khusus Dosen
 Route::middleware(['auth', 'role:dosen'])->group(function () {
     Route::get('/dosen/dashboard', [DashboardController::class, 'dosenDashboard'])->name('dosen.dashboard');
+    Route::post('/dosen/ews/tindak-lanjut', [DashboardController::class, 'simpanTindakLanjutEws'])->name('dosen.ews.tindak-lanjut');
 });

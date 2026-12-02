@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EwsTindakLanjut;
 use App\Services\RekapTugas;
 use App\Services\StatistikAktivitas;
 use App\Services\StatistikDosen;
 use App\Services\StatistikKaprodi;
 use App\Services\StatistikKeaktifan;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -129,6 +131,26 @@ class DashboardController extends Controller
             $this->petaAnalitik($statistik),
         );
 
+        $nimKeaktifan = collect($keaktifan['baris'] ?? [])->pluck('nim')->filter()->values()->all();
+        $tindakLanjut = $nimKeaktifan === []
+            ? collect()
+            : EwsTindakLanjut::query()
+                ->where('dosen_id', $user->id)
+                ->whereIn('nim', $nimKeaktifan)
+                ->get()
+                ->keyBy('nim');
+
+        $keaktifan['baris'] = collect($keaktifan['baris'] ?? [])->map(function ($baris) use ($tindakLanjut) {
+            $tl = $tindakLanjut->get($baris['nim']);
+            $baris['tindak_lanjut'] = [
+                'status' => $tl?->status ?? 'belum',
+                'catatan' => $tl?->catatan,
+                'ditindaklanjuti_at' => $tl?->ditindaklanjuti_at?->format('d/m/Y H:i'),
+            ];
+
+            return $baris;
+        })->all();
+
         return view('Dosen.Dashboard', [
             'user' => $user,
             'tabAktif' => $this->tabAktif(),
@@ -184,5 +206,43 @@ class DashboardController extends Controller
         $diminta = request()->string('tab')->trim()->value();
 
         return in_array($diminta, self::TAB_PERAN, true) ? $diminta : $bawaan;
+    }
+
+    public function simpanTindakLanjutEws(Request $request)
+    {
+        $data = $request->validate([
+            'nim' => ['required', 'string', 'max:32'],
+            'kode_mata_kuliah' => ['nullable', 'string', 'max:32'],
+            'status' => ['required', 'in:belum,dihubungi'],
+            'catatan' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $dosen = Auth::user();
+
+        EwsTindakLanjut::updateOrCreate(
+            [
+                'dosen_id' => $dosen->id,
+                'nim' => $data['nim'],
+            ],
+            [
+                'kode_mata_kuliah' => $data['kode_mata_kuliah'] ?? null,
+                'status' => $data['status'],
+                'catatan' => $data['catatan'] ?? null,
+                'ditindaklanjuti_at' => $data['status'] === 'dihubungi' ? now() : null,
+            ],
+        );
+
+        return redirect()->route('dosen.dashboard', array_filter([
+            'tab' => 'ews',
+            'mata_kuliah' => $request->input('filter_mata_kuliah'),
+            'jenis' => $request->input('filter_jenis'),
+            'kelas_id' => $request->input('filter_kelas_id'),
+            'status_ews' => $request->input('filter_status_ews'),
+            'dari' => $request->input('filter_dari'),
+            'sampai' => $request->input('filter_sampai'),
+            'q' => $request->input('filter_q'),
+        ], fn ($v) => $v !== null && $v !== ''))->with('status', $data['status'] === 'dihubungi'
+            ? 'Tindak lanjut EWS berhasil ditandai.'
+            : 'Status tindak lanjut EWS diperbarui.');
     }
 }

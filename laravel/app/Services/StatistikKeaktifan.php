@@ -117,6 +117,7 @@ class StatistikKeaktifan
                 'nim' => substr((string) $kunci, 1),
                 'nama' => $data['nama'],
                 'kelas' => $data['kelas'],
+                'kode_mata_kuliah' => count($kodeMk) === 1 ? $kodeMk[0] : null,
                 'course' => (int) ($a->course ?? 0),
                 'materi' => (int) ($a->materi ?? 0),
                 'forum' => (int) ($a->forum ?? 0),

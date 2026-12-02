@@ -92,6 +92,13 @@
 
 @include('components.analitik.status-layanan')
 
+@if (session('status'))
+    <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ session('status') }}</span>
+    </div>
+@endif
+
 {{-- -------------------------------------------------- filter --}}
 <form method="GET" class="flex flex-wrap items-end gap-3">
     <input type="hidden" name="tab" value="ews">
@@ -315,6 +322,7 @@
                             <th class="px-3 py-3 font-medium text-right">Risiko</th>
                             <th class="px-3 py-3 font-medium">Status EWS</th>
                             <th class="px-3 py-3 font-medium">Indikator</th>
+                            <th class="px-3 py-3 font-medium">Tindak Lanjut</th>
                             <th class="px-3 py-3 font-medium text-center">Detail</th>
                         </tr>
                     </thead>
@@ -379,6 +387,17 @@
                                         @endif
                                     </div>
                                 </td>
+                                <td class="px-3 py-3">
+                                    @php $tlStatus = $mhs['tindak_lanjut']['status'] ?? 'belum'; @endphp
+                                    <span @class([
+                                        'inline-flex items-center gap-1 text-[11px] rounded-full border px-2 py-0.5 whitespace-nowrap font-medium',
+                                        'bg-emerald-50 text-emerald-700 border-emerald-200' => $tlStatus === 'dihubungi',
+                                        'bg-slate-100 text-slate-600 border-slate-200' => $tlStatus !== 'dihubungi',
+                                    ])>
+                                        <i @class(['fa-solid text-[10px]', 'fa-check' => $tlStatus === 'dihubungi', 'fa-clock' => $tlStatus !== 'dihubungi'])></i>
+                                        {{ $tlStatus === 'dihubungi' ? 'Dihubungi' : 'Belum' }}
+                                    </span>
+                                </td>
                                 <td class="px-3 py-3 text-center">
                                     <button type="button" class="text-slate-400 hover:text-royal transition-colors" aria-label="Lihat detail indikator">
                                         <i class="fa-solid fa-chevron-down text-xs ews-detail-icon"></i>
@@ -386,8 +405,8 @@
                                 </td>
                             </tr>
                             <tr id="{{ $detailId }}" class="hidden bg-slate-50/70">
-                                <td colspan="8" class="px-4 py-4">
-                                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <td colspan="9" class="px-4 py-4">
+                                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                                         <div class="rounded-xl border border-slate-200 bg-white p-4">
                                             <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Ringkasan Aktivitas</p>
                                             <dl class="space-y-1.5 text-xs text-slate-600">
@@ -478,6 +497,43 @@
                                                     Lihat di tab Keaktifan
                                                 </a>
                                             </div>
+                                        </div>
+
+                                        <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Tindak Lanjut</p>
+                                            @php
+                                                $tl = $mhs['tindak_lanjut'] ?? ['status' => 'belum', 'catatan' => null, 'ditindaklanjuti_at' => null];
+                                                $tlStatus = $tl['status'] ?? 'belum';
+                                            @endphp
+                                            <form method="POST" action="{{ route('dosen.ews.tindak-lanjut') }}" class="space-y-3">
+                                                @csrf
+                                                <input type="hidden" name="nim" value="{{ $mhs['nim'] }}">
+                                                <input type="hidden" name="kode_mata_kuliah" value="{{ $mhs['kode_mata_kuliah'] ?? '' }}">
+                                                <input type="hidden" name="filter_mata_kuliah" value="{{ $keaktifan['filter']['mata_kuliah'] ?? '' }}">
+                                                <input type="hidden" name="filter_jenis" value="{{ $keaktifan['filter']['jenis'] ?? '' }}">
+                                                <input type="hidden" name="filter_kelas_id" value="{{ $keaktifan['filter']['kelas_id'] ?? '' }}">
+                                                <input type="hidden" name="filter_status_ews" value="{{ $statusEwsFilter }}">
+                                                <input type="hidden" name="filter_dari" value="{{ $keaktifan['rentang']['dari'] ?? '' }}">
+                                                <input type="hidden" name="filter_sampai" value="{{ $keaktifan['rentang']['sampai'] ?? '' }}">
+                                                <input type="hidden" name="filter_q" value="{{ $keaktifan['filter']['q'] ?? '' }}">
+                                                <div>
+                                                    <label class="block text-[11px] text-slate-500 mb-1">Status</label>
+                                                    <select name="status" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-navy focus:border-royal focus:ring-1 focus:ring-royal focus:outline-none">
+                                                        <option value="belum" @selected($tlStatus !== 'dihubungi')>Belum ditindaklanjuti</option>
+                                                        <option value="dihubungi" @selected($tlStatus === 'dihubungi')>Sudah dihubungi</option>
+                                                    </select>
+                                                </div>
+                                                <div>
+                                                    <label class="block text-[11px] text-slate-500 mb-1">Catatan</label>
+                                                    <textarea name="catatan" rows="3" placeholder="Catatan tindak lanjut..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-navy placeholder:text-slate-400 focus:border-royal focus:ring-1 focus:ring-royal focus:outline-none">{{ $tl['catatan'] ?? '' }}</textarea>
+                                                </div>
+                                                @if (!empty($tl['ditindaklanjuti_at']))
+                                                    <p class="text-[11px] text-slate-500">Terakhir ditindaklanjuti: <span class="font-medium text-navy">{{ $tl['ditindaklanjuti_at'] }}</span></p>
+                                                @endif
+                                                <button type="submit" class="w-full px-3 py-2 rounded-lg bg-royal hover:bg-navy text-white text-xs font-semibold transition-colors">
+                                                    Simpan Tindak Lanjut
+                                                </button>
+                                            </form>
                                         </div>
                                     </div>
                                 </td>
