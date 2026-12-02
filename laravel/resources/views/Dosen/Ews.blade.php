@@ -73,12 +73,21 @@
     usort($ringkasanPerKelas, fn ($a, $b) => [$b['high'], $b['medium'], $b['belum'], $b['total']] <=> [$a['high'], $a['medium'], $a['belum'], $a['total']]);
 @endphp
 
-<div>
-    <h2 class="text-xl font-bold text-navy">Early Warning System</h2>
-    <p class="text-xs text-slate-500 mt-0.5">
-        Pemantauan mahasiswa yang perlu perhatian berdasarkan engagement dan skor risiko.
-        Status di bawah ini masih sementara sampai ambang resmi ditetapkan.
-    </p>
+<div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+        <h2 class="text-xl font-bold text-navy">Early Warning System</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+            Pemantauan mahasiswa yang perlu perhatian berdasarkan engagement dan skor risiko.
+            Status di bawah ini masih sementara sampai ambang resmi ditetapkan.
+        </p>
+    </div>
+    <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2">
+        <i class="fa-regular fa-clock mr-1"></i>
+        Terakhir dihitung:
+        <span class="font-semibold text-navy">
+            {{ !empty($keaktifan['terakhirDihitung']) ? date('d/m/Y H:i', strtotime($keaktifan['terakhirDihitung'])) : 'Belum ada' }}
+        </span>
+    </div>
 </div>
 
 @include('components.analitik.status-layanan')
