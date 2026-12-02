@@ -81,6 +81,7 @@ class StatistikKeaktifan
             'kelas' => $kelas->all(),
             'rentang' => $rentang,
             'filter' => $filter + $opsi,
+            'terakhirDihitung' => null,
             'kosong' => true,
         ];
 
@@ -160,12 +161,18 @@ class StatistikKeaktifan
             ? null
             : array_sum($daftarEngagement) / count($daftarEngagement);
 
+        $terakhirDihitung = DB::table('hasil_analitik')
+            ->whereIn('kode_mata_kuliah', $kodeMk)
+            ->whereIn('nim', $nim)
+            ->max('updated_at');
+
         return [
             'baris' => $baris,
             'ringkasan' => $rekap,
             'kelas' => $kelas->all(),
             'rentang' => $rentang,
             'filter' => $filter + $opsi,
+            'terakhirDihitung' => $terakhirDihitung,
             'kosong' => false,
         ];
     }

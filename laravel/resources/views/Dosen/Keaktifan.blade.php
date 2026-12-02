@@ -28,12 +28,21 @@
     $jumlahKelas = count($keaktifan['kelas'] ?? []);
 @endphp
 
-<div>
-    <h2 class="text-xl font-bold text-navy">Detail Keaktifan Mahasiswa</h2>
-    <p class="text-xs text-slate-500 mt-0.5">
-        Angka aktivitas diambil dari log LMS dalam rentang yang dipilih.
-        Tepat waktu berarti tugas dikumpulkan paling lambat 7 hari setelah tugas dibuat.
-    </p>
+<div class="flex flex-wrap items-start justify-between gap-3">
+    <div>
+        <h2 class="text-xl font-bold text-navy">Detail Keaktifan Mahasiswa</h2>
+        <p class="text-xs text-slate-500 mt-0.5">
+            Angka aktivitas diambil dari log LMS dalam rentang yang dipilih.
+            Tepat waktu berarti tugas dikumpulkan paling lambat 7 hari setelah tugas dibuat.
+        </p>
+    </div>
+    <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2">
+        <i class="fa-regular fa-clock mr-1"></i>
+        Terakhir dihitung:
+        <span class="font-semibold text-navy">
+            {{ !empty($keaktifan['terakhirDihitung']) ? date('d/m/Y H:i', strtotime($keaktifan['terakhirDihitung'])) : 'Belum ada' }}
+        </span>
+    </div>
 </div>
 
 @include('components.analitik.status-layanan')
@@ -182,17 +191,16 @@
                         <th class="px-3 py-3 font-medium text-right" title="Skor risiko dari 0% sampai 100%">Risiko</th>
                         <th class="px-3 py-3 font-medium">Status EWS</th>
                         <th class="px-3 py-3 font-medium text-right">Engagement</th>
+                        <th class="px-3 py-3 font-medium text-center">Detail</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-200">
                     @foreach ($keaktifan['baris'] as $no => $mhs)
+                        @php $detailId = 'aktif-detail-'.$no; @endphp
                         <tr @class([
-                            'hover:bg-slate-50',
-                            // Baris yang tidak pernah menyentuh LMS sama sekali
-                            // diberi tanda, karena di situlah perhatian paling
-                            // mendesak.
+                            'hover:bg-slate-50 cursor-pointer',
                             'bg-rose-50' => $mhs['course'] + $mhs['materi'] + $mhs['submission'] === 0,
-                        ])>
+                        ]) onclick="toggleAktifDetail('{{ $detailId }}', this)">
                             <td class="px-3 py-2.5 text-center text-slate-700">{{ $no + 1 }}</td>
                             <td class="px-3 py-2.5 font-mono text-[11px] text-slate-700 whitespace-nowrap">{{ $mhs['nim'] }}</td>
                             <td class="px-3 py-2.5 text-slate-700 whitespace-nowrap">{{ $mhs['nama'] }}</td>
@@ -219,6 +227,72 @@
                             </td>
                             <td class="px-3 py-2.5 text-right font-semibold text-slate-700">
                                 {{ $mhs['engagement'] === null ? '—' : round($mhs['engagement'] * 100).'%' }}
+                            </td>
+                            <td class="px-3 py-2.5 text-center">
+                                <button type="button" class="text-slate-400 hover:text-royal transition-colors" aria-label="Lihat detail">
+                                    <i class="fa-solid fa-chevron-down text-xs aktif-detail-icon"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        <tr id="{{ $detailId }}" class="hidden bg-slate-50/70">
+                            <td colspan="15" class="px-4 py-4">
+                                @php
+                                    $komponen = is_array($mhs['komponen'] ?? null) ? $mhs['komponen'] : [];
+                                    $labelKomponen = [
+                                        'frekuensi' => 'Frekuensi aktivitas',
+                                        'konsistensi' => 'Konsistensi hari aktif',
+                                        'tugas' => 'Pengumpulan tugas',
+                                        'variasi' => 'Variasi aktivitas',
+                                    ];
+                                    $adaKomponen = collect($labelKomponen)->keys()->some(fn ($k) => array_key_exists($k, $komponen));
+                                @endphp
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+                                    <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                        <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Insight Risiko (FR-19)</p>
+                                        @if ($adaKomponen)
+                                            <div class="space-y-2.5">
+                                                @foreach ($labelKomponen as $kunci => $label)
+                                                    @php
+                                                        $nilaiKomponen = isset($komponen[$kunci]) ? max(0, min(1, (float) $komponen[$kunci])) : null;
+                                                        $persenKomponen = $nilaiKomponen === null ? null : round($nilaiKomponen * 100);
+                                                    @endphp
+                                                    <div>
+                                                        <div class="flex justify-between text-[11px] mb-1">
+                                                            <span class="text-slate-600">{{ $label }}</span>
+                                                            <span @class([
+                                                                'font-semibold',
+                                                                'text-emerald-600' => $persenKomponen !== null && $persenKomponen >= 70,
+                                                                'text-amber-600' => $persenKomponen !== null && $persenKomponen >= 40 && $persenKomponen < 70,
+                                                                'text-rose-600' => $persenKomponen !== null && $persenKomponen < 40,
+                                                                'text-slate-400' => $persenKomponen === null,
+                                                            ])>{{ $persenKomponen === null ? '—' : $persenKomponen.'%' }}</span>
+                                                        </div>
+                                                        <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                                            <div @class([
+                                                                'h-full rounded-full',
+                                                                'bg-emerald-500' => $persenKomponen !== null && $persenKomponen >= 70,
+                                                                'bg-amber-500' => $persenKomponen !== null && $persenKomponen >= 40 && $persenKomponen < 70,
+                                                                'bg-rose-500' => $persenKomponen !== null && $persenKomponen < 40,
+                                                                'bg-slate-300' => $persenKomponen === null,
+                                                            ]) style="width: {{ $persenKomponen ?? 0 }}%"></div>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @else
+                                            <p class="text-xs text-slate-500">Breakdown komponen model belum tersedia untuk mahasiswa ini.</p>
+                                        @endif
+                                    </div>
+                                    <div class="rounded-xl border border-slate-200 bg-white p-4">
+                                        <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Ringkasan</p>
+                                        <dl class="space-y-1.5 text-xs text-slate-600">
+                                            <div class="flex justify-between"><dt>Klaster</dt><dd class="font-semibold text-navy">{{ $mhs['klaster'] ?? 'Belum dihitung' }}</dd></div>
+                                            <div class="flex justify-between"><dt>Status EWS</dt><dd class="font-semibold text-navy">{{ $mhs['ews']['label'] ?? '—' }}</dd></div>
+                                            <div class="flex justify-between"><dt>Engagement</dt><dd class="font-semibold text-navy">{{ $mhs['engagement'] === null ? '—' : round($mhs['engagement'] * 100).'%' }}</dd></div>
+                                            <div class="flex justify-between"><dt>Risiko</dt><dd class="font-semibold text-navy">{{ $mhs['risk'] === null ? '—' : number_format($mhs['risk'] * 100, 1, ',', '.').'%' }}</dd></div>
+                                        </dl>
+                                    </div>
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -248,4 +322,17 @@
             </span>
         </div>
     </div>
+
+    <script>
+        function toggleAktifDetail(id, row) {
+            const detail = document.getElementById(id);
+            if (!detail) return;
+            const icon = row.querySelector('.aktif-detail-icon');
+            const hidden = detail.classList.toggle('hidden');
+            if (icon) {
+                icon.classList.toggle('fa-chevron-down', hidden);
+                icon.classList.toggle('fa-chevron-up', !hidden);
+            }
+        }
+    </script>
 @endif
