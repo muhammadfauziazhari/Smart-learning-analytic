@@ -64,7 +64,7 @@ class StatistikKeaktifan
 
     /**
      * @param  array{mata_kuliah?: ?string, jenis?: ?string, asal?: ?string, kelas_id?: ?int, q?: ?string, dari?: ?string, sampai?: ?string}  $filter
-     * @param  array<string, array{engagement: ?float, klaster?: ?string, level: ?string, risk: ?float}>  $petaAnalitik  Data per mahasiswa dari
+     * @param  array<string, array{engagement: ?float, komponen?: array<string, mixed>, klaster?: ?string, level: ?string, risk: ?float}>  $petaAnalitik  Data per mahasiswa dari
      *                                                                                                                  tab Dashboard (kunci berawalan "_"). Kalau kosong,
      *                                                                                                                  kolom analitik tampil "—".
      * @return array<string, mixed>
@@ -126,6 +126,7 @@ class StatistikKeaktifan
                 'terlambat' => $k['terlambat'],
                 'tidak' => $k['tidak'],
                 'engagement' => $analitik['engagement'] ?? null,
+                'komponen' => is_array($analitik['komponen'] ?? null) ? $analitik['komponen'] : [],
                 'klaster' => $analitik['klaster'] ?? null,
                 'level' => $analitik['level'] ?? null,
                 'risk' => $analitik['risk'] ?? null,
