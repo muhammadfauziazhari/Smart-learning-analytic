@@ -208,6 +208,190 @@ class DashboardController extends Controller
         return in_array($diminta, self::TAB_PERAN, true) ? $diminta : $bawaan;
     }
 
+    public function exportEws(Request $request)
+    {
+        $user = Auth::user();
+
+        $filter = [
+            'mata_kuliah' => $request->string('mata_kuliah')->trim()->value() ?: null,
+            'jenis' => $request->string('jenis')->trim()->value() ?: null,
+            'asal' => $request->string('asal')->trim()->value() ?: null,
+        ];
+
+        $statistik = $this->statistikDosen->untuk($user, $filter);
+
+        $filterTabel = $filter + [
+            'kelas_id' => $request->integer('kelas_id') ?: null,
+            'q' => $request->string('q')->trim()->value() ?: null,
+        ];
+
+        $keaktifan = $this->statistikKeaktifan->untuk(
+            $user,
+            $filterTabel + [
+                'dari' => $request->string('dari')->trim()->value() ?: null,
+                'sampai' => $request->string('sampai')->trim()->value() ?: null,
+            ],
+            $this->petaAnalitik($statistik),
+        );
+
+        $nimKeaktifan = collect($keaktifan['baris'] ?? [])->pluck('nim')->filter()->values()->all();
+        $tindakLanjut = $nimKeaktifan === []
+            ? collect()
+            : EwsTindakLanjut::query()
+                ->where('dosen_id', $user->id)
+                ->whereIn('nim', $nimKeaktifan)
+                ->get()
+                ->keyBy('nim');
+
+        $baris = collect($keaktifan['baris'] ?? [])->map(function ($baris) use ($tindakLanjut) {
+            $tl = $tindakLanjut->get($baris['nim']);
+            $baris['tindak_lanjut'] = [
+                'status' => $tl?->status ?? 'belum',
+                'catatan' => $tl?->catatan,
+                'ditindaklanjuti_at' => $tl?->ditindaklanjuti_at?->format('d/m/Y H:i'),
+            ];
+            return $baris;
+        })->all();
+
+        $statusEwsFilter = $request->string('status_ews')->trim()->value() ?: 'prioritas';
+        if (! in_array($statusEwsFilter, ['prioritas', 'high', 'medium', 'low', 'belum', 'semua'], true)) {
+            $statusEwsFilter = 'prioritas';
+        }
+
+        $baris = array_values(array_filter($baris, function ($mhs) use ($statusEwsFilter) {
+            $kode = $mhs['ews']['kode'] ?? 'belum';
+            return match ($statusEwsFilter) {
+                'prioritas' => in_array($kode, ['high', 'medium'], true),
+                'semua' => true,
+                default => $kode === $statusEwsFilter,
+            };
+        }));
+
+        $namaFile = 'ews-dosen-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($baris) {
+            $out = fopen('php://output', 'w');
+            // BOM untuk Excel agar UTF-8 terbaca benar
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'No', 'NIM', 'Nama', 'Kelas', 'Engagement (%)', 'Risiko (%)', 'Status EWS',
+                'Klaster', 'Tindak Lanjut', 'Catatan Tindak Lanjut', 'Terakhir Ditindaklanjuti',
+                'Akses Course', 'Akses Materi', 'Forum', 'Submission', 'Tepat Waktu', 'Terlambat', 'Hari Aktif',
+            ]);
+            foreach ($baris as $i => $mhs) {
+                fputcsv($out, [
+                    $i + 1,
+                    $mhs['nim'] ?? '',
+                    $mhs['nama'] ?? '',
+                    $mhs['kelas'] ?? '',
+                    $mhs['engagement'] === null ? '' : round($mhs['engagement'] * 100),
+                    $mhs['risk'] === null ? '' : number_format($mhs['risk'] * 100, 1, '.', ''),
+                    $mhs['ews']['label'] ?? '',
+                    $mhs['klaster'] ?? '',
+                    ($mhs['tindak_lanjut']['status'] ?? 'belum') === 'dihubungi' ? 'Dihubungi' : 'Belum',
+                    $mhs['tindak_lanjut']['catatan'] ?? '',
+                    $mhs['tindak_lanjut']['ditindaklanjuti_at'] ?? '',
+                    $mhs['course'] ?? 0,
+                    $mhs['materi'] ?? 0,
+                    $mhs['forum'] ?? 0,
+                    $mhs['submission'] ?? 0,
+                    $mhs['tepat'] ?? 0,
+                    $mhs['terlambat'] ?? 0,
+                    $mhs['hari'] ?? 0,
+                ]);
+            }
+            fclose($out);
+        }, $namaFile, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function exportEwsPdf(Request $request)
+    {
+        $user = Auth::user();
+
+        $filter = [
+            'mata_kuliah' => $request->string('mata_kuliah')->trim()->value() ?: null,
+            'jenis' => $request->string('jenis')->trim()->value() ?: null,
+            'asal' => $request->string('asal')->trim()->value() ?: null,
+        ];
+
+        $statistik = $this->statistikDosen->untuk($user, $filter);
+
+        $filterTabel = $filter + [
+            'kelas_id' => $request->integer('kelas_id') ?: null,
+            'q' => $request->string('q')->trim()->value() ?: null,
+        ];
+
+        $keaktifan = $this->statistikKeaktifan->untuk(
+            $user,
+            $filterTabel + [
+                'dari' => $request->string('dari')->trim()->value() ?: null,
+                'sampai' => $request->string('sampai')->trim()->value() ?: null,
+            ],
+            $this->petaAnalitik($statistik),
+        );
+
+        $nimKeaktifan = collect($keaktifan['baris'] ?? [])->pluck('nim')->filter()->values()->all();
+        $tindakLanjut = $nimKeaktifan === []
+            ? collect()
+            : EwsTindakLanjut::query()
+                ->where('dosen_id', $user->id)
+                ->whereIn('nim', $nimKeaktifan)
+                ->get()
+                ->keyBy('nim');
+
+        $baris = collect($keaktifan['baris'] ?? [])->map(function ($baris) use ($tindakLanjut) {
+            $tl = $tindakLanjut->get($baris['nim']);
+            $baris['tindak_lanjut'] = [
+                'status' => $tl?->status ?? 'belum',
+                'catatan' => $tl?->catatan,
+                'ditindaklanjuti_at' => $tl?->ditindaklanjuti_at?->format('d/m/Y H:i'),
+            ];
+            return $baris;
+        })->all();
+
+        $statusEwsFilter = $request->string('status_ews')->trim()->value() ?: 'prioritas';
+        $labelStatus = [
+            'prioritas' => 'Prioritas (At-Risk & Perhatian)',
+            'high' => 'At-Risk',
+            'medium' => 'Perhatian',
+            'low' => 'Aman',
+            'belum' => 'Belum dihitung',
+            'semua' => 'Semua status',
+        ];
+        if (! array_key_exists($statusEwsFilter, $labelStatus)) {
+            $statusEwsFilter = 'prioritas';
+        }
+
+        $baris = array_values(array_filter($baris, function ($mhs) use ($statusEwsFilter) {
+            $kode = $mhs['ews']['kode'] ?? 'belum';
+            return match ($statusEwsFilter) {
+                'prioritas' => in_array($kode, ['high', 'medium'], true),
+                'semua' => true,
+                default => $kode === $statusEwsFilter,
+            };
+        }));
+
+        $konteks = [];
+        if ($filter['mata_kuliah']) $konteks[] = 'MK: '.$filter['mata_kuliah'];
+        if ($filter['jenis']) $konteks[] = 'Jenis: '.$filter['jenis'];
+        if ($filterTabel['kelas_id']) $konteks[] = 'Kelas ID: '.$filterTabel['kelas_id'];
+        if ($filterTabel['q']) $konteks[] = 'Cari: '.$filterTabel['q'];
+        $konteks[] = 'Rentang: '.($keaktifan['rentang']['label'] ?? '-');
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('exports.ews-pdf', [
+            'dosen' => $user,
+            'baris' => $baris,
+            'ringkasan' => $keaktifan['ringkasan']['ews'] ?? ['high' => 0, 'medium' => 0, 'low' => 0, 'belum' => 0],
+            'filterLabel' => $labelStatus[$statusEwsFilter],
+            'konteksFilter' => implode(' · ', $konteks),
+            'tanggalCetak' => now()->format('d/m/Y H:i'),
+        ])->setPaper('a4', 'landscape');
+
+        return $pdf->download('ews-dosen-' . now()->format('Ymd-His') . '.pdf');
+    }
+
     public function simpanTindakLanjutEws(Request $request)
     {
         $data = $request->validate([

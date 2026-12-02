@@ -301,7 +301,35 @@
                     Menampilkan {{ count($barisTampil) }} mahasiswa (filter: {{ $labelStatus[$statusEwsFilter] }}) dari {{ number_format($ringkasan['mahasiswa'] ?? 0, 0, ',', '.') }} mahasiswa di {{ $jumlahKelas }} kelas.
                 </p>
             </div>
-            <span class="text-[11px] text-slate-500">Klik baris untuk melihat indikator detail</span>
+            <div class="flex items-center gap-3">
+                <span class="text-[11px] text-slate-500">Klik baris untuk melihat indikator detail</span>
+                <a href="{{ route('dosen.ews.export', array_filter([
+                    'mata_kuliah' => $keaktifan['filter']['mata_kuliah'] ?? null,
+                    'jenis' => $keaktifan['filter']['jenis'] ?? null,
+                    'kelas_id' => $keaktifan['filter']['kelas_id'] ?? null,
+                    'status_ews' => $statusEwsFilter,
+                    'dari' => $keaktifan['rentang']['dari'] ?? null,
+                    'sampai' => $keaktifan['rentang']['sampai'] ?? null,
+                    'q' => $keaktifan['filter']['q'] ?? null,
+                ], fn ($v) => $v !== null && $v !== '')) }}"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-navy transition-colors">
+                    <i class="fa-solid fa-file-csv"></i>
+                    Export CSV
+                </a>
+                <a href="{{ route('dosen.ews.export-pdf', array_filter([
+                    'mata_kuliah' => $keaktifan['filter']['mata_kuliah'] ?? null,
+                    'jenis' => $keaktifan['filter']['jenis'] ?? null,
+                    'kelas_id' => $keaktifan['filter']['kelas_id'] ?? null,
+                    'status_ews' => $statusEwsFilter,
+                    'dari' => $keaktifan['rentang']['dari'] ?? null,
+                    'sampai' => $keaktifan['rentang']['sampai'] ?? null,
+                    'q' => $keaktifan['filter']['q'] ?? null,
+                ], fn ($v) => $v !== null && $v !== '')) }}"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-royal text-xs font-semibold text-white hover:bg-navy transition-colors">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    Export PDF
+                </a>
+            </div>
         </div>
 
         @if ($barisTampil === [])
