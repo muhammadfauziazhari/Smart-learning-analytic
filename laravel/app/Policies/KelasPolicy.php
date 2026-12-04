@@ -15,8 +15,7 @@ use App\Models\User;
  * Aturan:
  * - Admin   : melihat semuanya.
  * - Dosen   : hanya kelas yang ia ampu, dan mahasiswa di kelas itu.
- * - Kaprodi : seluruh kelas, tanpa batas prodi (keputusan pengguna,
- *             18 Okt 2026). Sebelumnya hanya melihat prodi sendiri.
+ * - Kaprodi : seluruh kelas dalam program studi akunnya.
  * - Mahasiswa: hanya kelas yang ia ikuti.
  */
 class KelasPolicy
@@ -28,8 +27,12 @@ class KelasPolicy
 
     public function view(User $pengguna, Kelas $kelas): bool
     {
-        if (in_array($pengguna->role, ['admin', 'kaprodi'], true)) {
+        if ($pengguna->role === 'admin') {
             return true;
+        }
+
+        if ($pengguna->role === 'kaprodi') {
+            return $pengguna->prodi_id !== null && $kelas->prodi_id === $pengguna->prodi_id;
         }
 
         if ($pengguna->role === 'dosen') {

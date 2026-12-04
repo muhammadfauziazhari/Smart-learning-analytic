@@ -41,7 +41,7 @@
                 </button>
                 <div class="h-6 w-px bg-slate-200"></div>
                 <button type="button"
-                    onclick="if (typeof switchTab === 'function') { switchTab('settings'); }"
+                    onclick="if (typeof switchTab === 'function') { switchTab('{{ auth()->user()?->role === 'kaprodi' ? 'dashboard' : 'settings' }}'); }"
                     class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-ivory transition-colors text-left"
                     aria-label="Buka pengaturan profil">
                     <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-sapphire to-royal flex items-center justify-center text-[11px] font-bold text-white ring-2 ring-slate-100">

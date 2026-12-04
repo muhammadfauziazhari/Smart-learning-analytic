@@ -17,9 +17,8 @@ use Illuminate\Support\Collection;
  *   2. menghitung statistik tiap kelas,
  *   3. merangkumnya.
  *
- * Cakupan: Kaprodi melihat SELURUH kelas semua prodi (keputusan pengguna,
- * 18 Okt 2026). Aksesnya lewat `Kelas::scopeUntukPengguna()`, bukan lewat
- * `prodi_id` miliknya sendiri.
+     * Cakupan: Kaprodi melihat seluruh kelas pada program studi yang terhubung
+     * ke akunnya. Aksesnya lewat `Kelas::scopeUntukPengguna()`.
  */
 class StatistikKaprodi
 {
@@ -30,9 +29,9 @@ class StatistikKaprodi
      *
      * @return array<string, mixed>
      */
-    public function untuk(User $kaprodi): array
+    public function untuk(User $kaprodi, array $filter = []): array
     {
-        $kelasList = $this->kelasTerlihat($kaprodi);
+        $kelasList = $this->kelasTerlihat($kaprodi, $filter);
 
         $daftarKelas = [];
 
@@ -48,15 +47,19 @@ class StatistikKaprodi
     }
 
     /**
-     * Kelas milik Kaprodi, urut dari kode mata kuliah.
+     * Kelas milik program studi Kaprodi, urut dari kode mata kuliah.
      *
      * @return Collection<int, Kelas>
      */
-    private function kelasTerlihat(User $kaprodi)
+    private function kelasTerlihat(User $kaprodi, array $filter = [])
     {
         return Kelas::query()
             ->untukPengguna($kaprodi)
             ->with(['mataKuliah'])
+            ->when($filter['semester'] ?? null, fn ($q, $value) => $q->where('semester', $value))
+            ->when($filter['kelas_id'] ?? null, fn ($q, $value) => $q->whereKey($value))
+            ->when($filter['mata_kuliah'] ?? null, fn ($q, $value) => $q->whereHas('mataKuliah', fn ($mk) => $mk->where('kode', $value)))
+            ->when($filter['periode'] ?? null, fn ($q, $value) => $q->whereHas('aktivitas', fn ($log) => $log->where('periode', $value)))
             ->orderBy('kode')
             ->get()
             ->sortBy(fn (Kelas $k) => (string) ($k->mataKuliah?->kode ?? ''))
