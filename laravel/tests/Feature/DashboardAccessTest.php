@@ -78,8 +78,8 @@ class DashboardAccessTest extends TestCase
         // Menu lain tetap memakai gaya default
         $this->assertMatchesRegularExpression('/data-target="dashboard"[^>]*class="[^"]*\btext-slate-400\b/', $html);
 
-        // Identitas user ikut tampil di footer sidebar
-        $this->assertStringContainsString($admin->nama, $html);
+        // Identitas user tidak lagi dirender di sidebar; chip profil ada di header layout.
+        $this->assertStringNotContainsString($admin->nama, $html);
     }
 
     public function test_kaprodi_dashboard_renders_kaprodi_view(): void

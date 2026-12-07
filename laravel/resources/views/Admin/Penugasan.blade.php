@@ -21,11 +21,8 @@
         </div>
     </div>
 
-    {{-- Notifikasi hanya di tab yang aktif. Semua tab dirender sekaligus,
-         jadi tanpa ini pesan yang sama muncul di dua panel. --}}
-    @if (($tabAktif ?? 'dashboard') === 'penugasan')
-        @include('partials.alert')
-    @endif
+    {{-- Notifikasi global sudah dirender sekali oleh AdminDashboard.
+         Jangan di-include lagi di sini supaya pesan tidak muncul dua kali. --}}
 
     {{-- Penjelasan importance --}}
     <div class="rounded-2xl border border-amber/30 bg-cream p-5">

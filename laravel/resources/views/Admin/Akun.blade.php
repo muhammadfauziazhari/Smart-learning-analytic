@@ -35,11 +35,8 @@
         </div>
     </div>
 
-    {{-- Notifikasi hanya di tab yang aktif. Semua tab dirender sekaligus,
-         jadi tanpa ini pesan yang sama muncul di dua panel. --}}
-    @if (($tabAktif ?? 'dashboard') === 'akun')
-        @include('partials.alert')
-    @endif
+    {{-- Notifikasi global sudah dirender sekali oleh AdminDashboard.
+         Jangan di-include lagi di sini supaya pesan tidak muncul dua kali. --}}
 
     {{-- Password acak: hanya tampil sekali, di halaman ini saja --}}
     @if (session('password_baru'))

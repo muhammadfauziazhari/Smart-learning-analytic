@@ -234,7 +234,7 @@ class StatistikAktivitasTest extends TestCase
         $this->assertSame('Modul Praktikum 1', $teratas['nama']);
         $this->assertSame(24, $teratas['akses']);
         $this->assertSame(20.0, $teratas['persen']);
-        $this->assertSame(100, $teratas['lebar']);
+        $this->assertSame(20.0, $teratas['lebar']);
 
         $this->assertCount(5, $data['materiSering']);
         $this->assertSame('Modul Praktikum 5', $data['materiSering'][4]['nama']);
@@ -243,7 +243,7 @@ class StatistikAktivitasTest extends TestCase
         $this->assertSame('Modul Praktikum 12', $terbawah['nama']);
         $this->assertSame(1, $terbawah['akses']);
         $this->assertSame(0.8, $terbawah['persen']);
-        $this->assertSame(20, $terbawah['lebar']);
+        $this->assertSame(0.8, $terbawah['lebar']);
 
         $this->assertCount(5, $data['materiJarang']);
         $this->assertSame('Modul Praktikum 8', $data['materiJarang'][4]['nama']);
