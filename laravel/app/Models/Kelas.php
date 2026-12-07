@@ -73,10 +73,13 @@ class Kelas extends Model
     public function scopeUntukPengguna(Builder $query, User $pengguna): Builder
     {
         return match ($pengguna->role) {
-            // Admin dan Kaprodi sama-sama melihat seluruh kelas. Kaprodi
-            // tidak dibatasi prodi lagi (keputusan pengguna, 18 Okt 2026):
-            // tugasnya mengawasi semua mata kuliah, bukan satu prodi.
-            'admin', 'kaprodi' => $query,
+            // Admin melihat seluruh kelas. Kaprodi hanya memantau kelas
+            // pada program studi yang terhubung ke akunnya.
+            'admin' => $query,
+
+            'kaprodi' => $pengguna->prodi_id === null
+                ? $query->whereRaw('1 = 0')
+                : $query->where('prodi_id', $pengguna->prodi_id),
 
             'dosen' => $query->where(function (Builder $q) use ($pengguna) {
                 // (1) Ditugaskan sebagai pengampu/pembantu pada kelas ini.

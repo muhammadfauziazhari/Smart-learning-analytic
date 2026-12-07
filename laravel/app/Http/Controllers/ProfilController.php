@@ -70,6 +70,6 @@ class ProfilController extends Controller
             default => 'dosen.dashboard',
         };
 
-        return redirect()->route($dashboard, ['tab' => 'settings']);
+        return redirect()->route($dashboard, $user->role === 'kaprodi' ? ['tab' => 'dashboard'] : ['tab' => 'settings']);
     }
 }

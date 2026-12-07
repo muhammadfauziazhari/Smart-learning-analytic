@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\EwsTindakLanjut;
+use App\Models\Kelas;
+use App\Models\MataKuliah;
+use App\Models\User;
 use App\Services\RekapTugas;
 use App\Services\StatistikAktivitas;
 use App\Services\StatistikDosen;
@@ -17,12 +20,15 @@ class DashboardController extends Controller
     /**
      * Tab yang boleh dibuka lewat `?tab=` pada dashboard Dosen/Kaprodi.
      *
-     * Satu daftar untuk dua peran karena keduanya memakai sidebar dengan
-     * lima menu yang sama (dijaga oleh test DashboardAccessTest).
+     * Kaprodi dan Dosen memiliki dashboard tab yang berbeda.
      *
      * @var list<string>
      */
-    private const TAB_PERAN = [
+    private const TAB_KAPRODI = [
+        'dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'ews', 'laporan', 'settings',
+    ];
+
+    private const TAB_DOSEN = [
         'dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'settings',
     ];
 
@@ -73,12 +79,72 @@ class DashboardController extends Controller
 
     public function kaprodiDashboard()
     {
-        $statistik = $this->statistikKaprodi->untuk(Auth::user());
+        $user = Auth::user();
+        $filter = [
+            'semester' => request()->integer('semester') ?: null,
+            'mata_kuliah' => request()->string('mata_kuliah')->trim()->value() ?: null,
+            'kelas_id' => request()->integer('kelas_id') ?: null,
+            'periode' => request()->string('periode')->trim()->value() ?: null,
+        ];
+        $statistik = $this->statistikKaprodi->untuk($user, $filter);
+        $ews = ['high' => 0, 'medium' => 0, 'low' => 0];
+        foreach ($statistik['kelas'] ?? [] as $kelas) {
+            foreach ($kelas['mahasiswa'] ?? [] as $mahasiswa) {
+                $level = $mahasiswa['level'] ?? null;
+                if (array_key_exists($level, $ews)) {
+                    $ews[$level]++;
+                }
+            }
+        }
 
         return view('Kaprodi.Dashboard', [
-            'user' => Auth::user(),
+            'user' => $user,
             'tabAktif' => $this->tabAktif(),
+            'kaprodiData' => $this->dataKaprodi($user, $filter) + ['ews' => $ews, 'filter' => $filter],
         ] + $statistik);
+    }
+
+    /** Data pemantauan non-analitik untuk tab Kaprodi. */
+    private function dataKaprodi(User $kaprodi, array $filter = []): array
+    {
+        $kelas = Kelas::query()
+            ->untukPengguna($kaprodi)
+            ->with(['mataKuliah', 'dosen', 'mahasiswa.kelas.mataKuliah'])
+            ->when($filter['semester'] ?? null, fn ($q, $value) => $q->where('semester', $value))
+            ->when($filter['kelas_id'] ?? null, fn ($q, $value) => $q->whereKey($value))
+            ->when($filter['mata_kuliah'] ?? null, fn ($q, $value) => $q->whereHas('mataKuliah', fn ($mk) => $mk->where('kode', $value)))
+            ->when($filter['periode'] ?? null, fn ($q, $value) => $q->whereHas('aktivitas', fn ($log) => $log->where('periode', $value)))
+            ->orderBy('kode')
+            ->get();
+
+        $mahasiswa = $kelas->flatMap->mahasiswa
+            ->unique('nim')
+            ->sortBy('nama')
+            ->values();
+
+        $dosen = User::query()
+            ->where('role', 'dosen')
+            ->when($kaprodi->prodi_id === null,
+                fn ($query) => $query->whereRaw('1 = 0'),
+                fn ($query) => $query->where('prodi_id', $kaprodi->prodi_id))
+            ->with(['kelasDiampu' => fn ($query) => $query->whereIn('kelas.id', $kelas->modelKeys())])
+            ->orderBy('nama')
+            ->get();
+
+        $mataKuliah = MataKuliah::query()
+            ->untukPengguna($kaprodi)
+            ->with(['kelas.dosen', 'kelas.mahasiswa'])
+            ->when($filter['mata_kuliah'] ?? null, fn ($q, $value) => $q->where('kode', $value))
+            ->when($filter['semester'] ?? null, fn ($q, $value) => $q->whereHas('kelas', fn ($kelas) => $kelas->where('semester', $value)))
+            ->when($filter['kelas_id'] ?? null, fn ($q, $value) => $q->whereHas('kelas', fn ($kelas) => $kelas->whereKey($value)))
+            ->orderBy('kode')
+            ->get();
+
+        return compact('kelas', 'mahasiswa', 'dosen', 'mataKuliah') + [
+            'semesterOptions' => Kelas::query()->untukPengguna($kaprodi)->distinct()->orderBy('semester')->pluck('semester')->filter()->values(),
+            'kelasOptions' => Kelas::query()->untukPengguna($kaprodi)->with('mataKuliah')->orderBy('kode')->get(),
+            'mataKuliahOptions' => MataKuliah::query()->untukPengguna($kaprodi)->orderBy('kode')->get(),
+        ];
     }
 
     /**
@@ -205,7 +271,9 @@ class DashboardController extends Controller
     {
         $diminta = request()->string('tab')->trim()->value();
 
-        return in_array($diminta, self::TAB_PERAN, true) ? $diminta : $bawaan;
+        $allowed = Auth::user()?->role === 'kaprodi' ? self::TAB_KAPRODI : self::TAB_DOSEN;
+
+        return in_array($diminta, $allowed, true) ? $diminta : $bawaan;
     }
 
     public function exportEws(Request $request)

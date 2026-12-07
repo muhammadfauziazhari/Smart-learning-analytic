@@ -3,18 +3,15 @@
 ])
 
 @php
-    // Setiap menu id harus punya view terkait di resources/views/Kaprodi
-    //   dashboard          -> Kaprodi/Dashboard.blade.php
-    //   pengumpulan-tugas  -> Kaprodi/PengumpulanTugas.blade.php
-    //   keaktifan          -> Kaprodi/Keaktifan.blade.php
-    //   ews                -> Kaprodi/Ews.blade.php
-    //   settings           -> Kaprodi/Settings.blade.php
+    // Menu Kaprodi bersifat pemantauan dalam cakupan program studinya.
+    // Konten tiap menu dirender sebagai tab pada Kaprodi/Dashboard.blade.php.
     $menus = [
         ['id' => 'dashboard', 'title' => 'Dashboard', 'label' => 'Dashboard', 'icon' => 'fa-house-chimney'],
-        ['id' => 'pengumpulan-tugas', 'title' => 'Pengumpulan Tugas', 'label' => 'Pengumpulan Tugas', 'icon' => 'fa-folder-open'],
-        ['id' => 'keaktifan', 'title' => 'Keaktifan', 'label' => 'Keaktifan', 'icon' => 'fa-chart-line'],
+        ['id' => 'mahasiswa', 'title' => 'Mahasiswa', 'label' => 'Mahasiswa', 'icon' => 'fa-user-graduate'],
+        ['id' => 'dosen', 'title' => 'Dosen', 'label' => 'Dosen', 'icon' => 'fa-chalkboard-user'],
+        ['id' => 'mata-kuliah', 'title' => 'Mata Kuliah', 'label' => 'Mata Kuliah', 'icon' => 'fa-book-open'],
         ['id' => 'ews', 'title' => 'Early Warning System', 'label' => 'EWS', 'icon' => 'fa-triangle-exclamation'],
-        ['id' => 'settings', 'title' => 'Settings', 'label' => 'Settings', 'icon' => 'fa-gear'],
+        ['id' => 'laporan', 'title' => 'Laporan', 'label' => 'Laporan', 'icon' => 'fa-file-lines'],
     ];
 @endphp
 

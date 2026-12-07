@@ -51,7 +51,9 @@ class MataKuliah extends Model
                 );
             }),
 
-            'kaprodi' => $query,
+            'kaprodi' => $pengguna->prodi_id === null
+                ? $query->whereRaw('1 = 0')
+                : $query->where('prodi_id', $pengguna->prodi_id),
             default => $query->whereRaw('1 = 0'),
         };
     }
