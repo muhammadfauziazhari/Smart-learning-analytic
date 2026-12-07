@@ -400,6 +400,14 @@
         @include('Dosen.Ews')
     </div>
 
+    <!-- Konten: TINDAK LANJUT -->
+    <div id="content-tindak-lanjut" @class([
+        'tab-content space-y-6',
+        'hidden' => ($tabAktif ?? 'dashboard') !== 'tindak-lanjut',
+    ])>
+        @include('Dosen.TindakLanjut')
+    </div>
+
     <!-- Konten: SETTINGS -->
     <div id="content-settings" @class([
         'tab-content space-y-6',

@@ -54,9 +54,22 @@ class Kelas extends Model
             ->withTimestamps();
     }
 
-    public function aktivitas(): HasMany
+    /**
+     * Batasi ke kelas yang mata kuliahnya punya log pada periode tertentu.
+     *
+     * LogAktivitas tidak menyimpan `kelas_id`; keterkaitannya lewat kode
+     * mata kuliah. Relasi hasMany langsung tidak bisa dipakai karena tabel
+     * `kelas` tidak punya kolom `kode_mata_kuliah`.
+     */
+    public function scopeUntukPeriode(Builder $query, string $periode): Builder
     {
-        return $this->hasMany(LogAktivitas::class, 'kode_mata_kuliah', 'kode_mata_kuliah');
+        return $query->whereHas(
+            'mataKuliah',
+            fn (Builder $mk) => $mk->whereIn(
+                'kode',
+                LogAktivitas::query()->where('periode', $periode)->select('kode_mata_kuliah'),
+            ),
+        );
     }
 
     /**
@@ -73,13 +86,10 @@ class Kelas extends Model
     public function scopeUntukPengguna(Builder $query, User $pengguna): Builder
     {
         return match ($pengguna->role) {
-            // Admin melihat seluruh kelas. Kaprodi hanya memantau kelas
-            // pada program studi yang terhubung ke akunnya.
-            'admin' => $query,
-
-            'kaprodi' => $pengguna->prodi_id === null
-                ? $query->whereRaw('1 = 0')
-                : $query->where('prodi_id', $pengguna->prodi_id),
+            // Admin dan Kaprodi melihat seluruh kelas. Kaprodi sengaja
+            // tidak dibatasi prodi (keputusan pengguna 18 Okt 2026):
+            // ia mengawasi semua mata kuliah, termasuk kelas prodi lain.
+            'admin', 'kaprodi' => $query,
 
             'dosen' => $query->where(function (Builder $q) use ($pengguna) {
                 // (1) Ditugaskan sebagai pengampu/pembantu pada kelas ini.

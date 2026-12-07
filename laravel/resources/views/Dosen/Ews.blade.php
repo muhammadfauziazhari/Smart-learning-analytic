@@ -2,9 +2,9 @@
     Tab "Early Warning System" (pengguna Dosen).
 
     Tujuan tab ini: memusatkan mahasiswa yang perlu perhatian (Perhatian /
-    At-Risk) beserta indikatornya. Status EWS saat ini masih SEMENTARA:
-    diterjemahkan dari level risiko analytics (config/services.php bagian
-    `ews`), karena ambang resmi (FR-17) belum ditetapkan.
+    At-Risk) beserta indikatornya. Status EWS dihitung ulang dari skor
+    risiko memakai ambang Dosen di tabel `ews_thresholds` (FR-17), sehingga
+    perubahan ambang oleh Admin langsung terlihat di sini.
 
     Data berasal dari $keaktifan (StatistikKeaktifan), variabel yang sama
     dengan tab Keaktifan, sehingga tidak ada pemanggilan analytics kedua.
@@ -46,6 +46,7 @@
     $ringkasan = $keaktifan['ringkasan'] ?? [];
     $ews = $ringkasan['ews'] ?? ['high' => 0, 'medium' => 0, 'low' => 0, 'belum' => 0];
     $jumlahKelas = count($keaktifan['kelas'] ?? []);
+    $ambangEws = $keaktifan['ambangEws'] ?? ['perhatian' => 0.400, 'at_risk' => 0.650];
 
     $barisTampil = array_values(array_filter($baris, function ($mhs) use ($statusEwsFilter) {
         $kode = $mhs['ews']['kode'] ?? 'belum';
@@ -78,7 +79,7 @@
         <h2 class="text-xl font-bold text-navy">Early Warning System</h2>
         <p class="text-xs text-slate-500 mt-0.5">
             Pemantauan mahasiswa yang perlu perhatian berdasarkan engagement dan skor risiko.
-            Status di bawah ini masih sementara sampai ambang resmi ditetapkan.
+            Status dihitung ulang dari ambang EWS Dosen yang tersimpan.
         </p>
     </div>
     <div class="text-[11px] text-slate-500 bg-white border border-slate-200 rounded-xl px-3 py-2">
@@ -233,13 +234,15 @@
     </div>
 @endif
 
-{{-- -------------------------------------------------- catatan status sementara --}}
-<div class="rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs text-slate-600 flex gap-3">
-    <i class="fa-solid fa-circle-info text-amber-500 mt-0.5"></i>
+{{-- -------------------------------------------------- catatan ambang berlaku --}}
+<div class="rounded-xl border border-emerald-200 bg-emerald-50/60 px-4 py-3 text-xs text-slate-600 flex gap-3">
+    <i class="fa-solid fa-circle-check text-emerald-500 mt-0.5"></i>
     <p>
-        <strong class="text-navy">Status EWS masih sementara.</strong>
-        Status saat ini diterjemahkan dari level risiko analytics. Ambang resmi Early Warning (FR-17) belum ditetapkan,
-        sehingga label ini belum menjadi keputusan EWS final.
+        <strong class="text-navy">Status EWS memakai ambang resmi.</strong>
+        Status dihitung ulang dari skor risiko dengan ambang Dosen:
+        Perhatian ≥ {{ number_format((float) $ambangEws['perhatian'] * 100, 1, ',', '') }}%,
+        At-Risk ≥ {{ number_format((float) $ambangEws['at_risk'] * 100, 1, ',', '') }}%.
+        Ambang dapat diubah Admin melalui Dashboard Admin.
     </p>
 </div>
 

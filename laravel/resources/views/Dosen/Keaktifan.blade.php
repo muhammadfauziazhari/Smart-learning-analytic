@@ -7,7 +7,7 @@
     Dua hal yang sengaja dinyatakan terbuka di halaman ini, karena keduanya
     sering disalahpahami sebagai "mahasiswanya yang bermasalah": kolom
     Forum (log yang diimpor tidak memuat event post forum) dan kolom Status
-    EWS (ambang resminya belum ditetapkan, FR-17).
+    EWS (dihitung dari ambang Dosen yang tersimpan, FR-17).
 
     Bagian ini berada di dalam <div id="content-keaktifan"> milik cangkang
     Dosen/Dashboard.blade.php; jangan menambah div pembungkus dengan id
@@ -315,10 +315,10 @@
         <div class="rounded-xl border border-slate-200 bg-white shadow-sm px-4 py-3 text-[11px] text-slate-600 flex items-start gap-2">
             <i class="fa-solid fa-circle-info mt-0.5 text-slate-400"></i>
             <span>
-                <strong class="text-navy">Status EWS masih sementara.</strong>
-                Angkanya diterjemahkan dari level risiko layanan analytics (At-Risk / Perhatian / Aman).
-                Ambang resmi Early Warning belum ditetapkan — pengaturan ambang (FR-17) belum ada,
-                jadi nilainya masih ditulis di <span class="font-mono">config/services.php</span>.
+                <strong class="text-navy">Status EWS memakai ambang resmi.</strong>
+                Status dihitung ulang dari skor risiko layanan analytics (At-Risk / Perhatian / Aman)
+                memakai ambang Dosen yang tersimpan di tabel <span class="font-mono">ews_thresholds</span>.
+                Admin dapat mengubah ambang itu melalui Dashboard Admin.
             </span>
         </div>
     </div>

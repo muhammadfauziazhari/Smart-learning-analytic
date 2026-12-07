@@ -23,9 +23,8 @@ class MataKuliahPolicy
     public function view(User $pengguna, MataKuliah $mataKuliah): bool
     {
         return match ($pengguna->role) {
-            'admin' => true,
-            'kaprodi' => $pengguna->prodi_id !== null
-                && $mataKuliah->prodi_id === $pengguna->prodi_id,
+            // Kaprodi mengawasi seluruh mata kuliah, tanpa batas prodi.
+            'admin', 'kaprodi' => true,
             'dosen' => $mataKuliah->kelas()->whereHas(
                 'dosen',
                 fn ($q) => $q->where('users.id', $pengguna->id)

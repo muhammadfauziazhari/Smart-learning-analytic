@@ -38,8 +38,9 @@ use Illuminate\Support\Facades\DB;
  *
  * Engagement, klaster, dan risiko juga bukan dihitung di sini. Ketiganya
  * milik layanan analytics dan sudah dihitung untuk tab Dashboard; service
- * ini hanya menerimanya lewat `$petaAnalitik`. Status EWS diturunkan dari
- * level/skor risiko. Kalau layanan mati, hasil analitik tetap tidak tersedia.
+ * ini hanya menerimanya lewat `$petaAnalitik`. Status EWS dihitung ulang
+ * dari skor risiko memakai ambang Dosen di tabel `ews_thresholds`. Kalau
+ * layanan mati, hasil analitik tetap tidak tersedia.
  */
 class StatistikKeaktifan
 {
@@ -60,7 +61,10 @@ class StatistikKeaktifan
      */
     public const KONTEKS_FORUM = 'Forum';
 
-    public function __construct(private RekapTugas $rekapTugas) {}
+    public function __construct(
+        private RekapTugas $rekapTugas,
+        private PenentuStatusEws $penentuEws,
+    ) {}
 
     /**
      * @param  array{mata_kuliah?: ?string, jenis?: ?string, asal?: ?string, kelas_id?: ?int, q?: ?string, dari?: ?string, sampai?: ?string}  $filter
@@ -83,6 +87,7 @@ class StatistikKeaktifan
             'filter' => $filter + $opsi,
             'terakhirDihitung' => null,
             'kosong' => true,
+            'ambangEws' => $this->penentuEws->ambang('dosen'),
         ];
 
         if ($kelas->isEmpty()) {
@@ -176,6 +181,7 @@ class StatistikKeaktifan
             'filter' => $filter + $opsi,
             'terakhirDihitung' => $terakhirDihitung,
             'kosong' => false,
+            'ambangEws' => $this->penentuEws->ambang('dosen'),
         ];
     }
 
@@ -306,56 +312,25 @@ class StatistikKeaktifan
     // ------------------------------------------------------------------- EWS
 
     /**
-     * Status EWS sementara, dari level risiko yang sudah dihitung layanan
-     * analytics (lihat config/services.php bagian `ews`).
+     * Status EWS dari skor risiko dan ambang Dosen yang tersimpan.
      *
-     * Kalau levelnya belum ada tapi skornya ada, ambang di config yang
-     * dipakai. Kalau keduanya belum ada, status-nya "belum" — bukan
-     * "aman". Menampilkan aman untuk mahasiswa yang belum pernah dianalisis
-     * adalah kesalahan yang paling berbahaya di halaman ini.
+     * Skor risiko selalu dipakai lebih dulu supaya perubahan ambang oleh
+     * Admin benar-benar mengubah status. Level analytics hanya cadangan
+     * untuk data lama yang belum punya skor. Kalau keduanya tidak ada,
+     * statusnya "belum" — bukan "aman". Menampilkan aman untuk mahasiswa
+     * yang belum pernah dianalisis adalah kesalahan paling berbahaya di
+     * halaman ini.
      *
      * @param  array{engagement: ?float, level: ?string, risk: ?float}|null  $analitik
      * @return array{kode: string, label: string, warna: string}
      */
     private function statusEws(?array $analitik): array
     {
-        $level = $analitik['level'] ?? null;
-
-        if ($level === null && ($analitik['risk'] ?? null) !== null) {
-            $level = $this->levelDariSkor((float) $analitik['risk']);
-        }
-
-        if ($level === null) {
-            return ['kode' => 'belum', 'label' => 'Belum dihitung', 'warna' => 'abu'];
-        }
-
-        $label = config("services.ews.label.$level");
-
-        return [
-            'kode' => $level,
-            'label' => is_string($label) ? $label : ucfirst((string) $level),
-            'warna' => match ($level) {
-                'high' => 'merah',
-                'medium' => 'kuning',
-                default => 'hijau',
-            },
-        ];
-    }
-
-    private function levelDariSkor(float $skor): ?string
-    {
-        $atRisk = (float) config('services.ews.ambang.at_risk', 0.6);
-        $perhatian = (float) config('services.ews.ambang.perhatian', 0.35);
-
-        if ($skor >= $atRisk) {
-            return 'high';
-        }
-
-        if ($skor >= $perhatian) {
-            return 'medium';
-        }
-
-        return 'low';
+        return $this->penentuEws->status(
+            $analitik['level'] ?? null,
+            isset($analitik['risk']) ? (float) $analitik['risk'] : null,
+            'dosen',
+        );
     }
 
     // ------------------------------------------------------------- ringkasan

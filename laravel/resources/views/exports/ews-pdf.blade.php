@@ -122,7 +122,10 @@
     </table>
 
     <div class="note">
-        <strong>Catatan:</strong> Status EWS pada laporan ini masih sementara (diterjemahkan dari level risiko analytics) karena ambang resmi (FR-17) belum ditetapkan.
+        <strong>Catatan:</strong> Status EWS pada laporan ini dihitung ulang dari skor risiko memakai ambang Dosen
+        yang tersimpan: Perhatian &ge; {{ number_format((float) ($ambangEws['perhatian'] ?? 0.400) * 100, 1, ',', '') }}%,
+        At-Risk &ge; {{ number_format((float) ($ambangEws['at_risk'] ?? 0.650) * 100, 1, ',', '') }}%.
+        Ambang dapat diubah Admin melalui Dashboard Admin.
     </div>
 
     <div class="footer">

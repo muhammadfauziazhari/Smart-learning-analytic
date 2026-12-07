@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\EwsThreshold;
 use App\Models\EwsTindakLanjut;
 use App\Models\Kelas;
 use App\Models\MataKuliah;
@@ -29,7 +30,7 @@ class DashboardController extends Controller
     ];
 
     private const TAB_DOSEN = [
-        'dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'settings',
+        'dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'tindak-lanjut', 'settings',
     ];
 
     public function __construct(
@@ -100,6 +101,7 @@ class DashboardController extends Controller
         return view('Kaprodi.Dashboard', [
             'user' => $user,
             'tabAktif' => $this->tabAktif(),
+            'ewsThresholds' => EwsThreshold::semua(),
             'kaprodiData' => $this->dataKaprodi($user, $filter) + ['ews' => $ews, 'filter' => $filter],
         ] + $statistik);
     }
@@ -113,7 +115,7 @@ class DashboardController extends Controller
             ->when($filter['semester'] ?? null, fn ($q, $value) => $q->where('semester', $value))
             ->when($filter['kelas_id'] ?? null, fn ($q, $value) => $q->whereKey($value))
             ->when($filter['mata_kuliah'] ?? null, fn ($q, $value) => $q->whereHas('mataKuliah', fn ($mk) => $mk->where('kode', $value)))
-            ->when($filter['periode'] ?? null, fn ($q, $value) => $q->whereHas('aktivitas', fn ($log) => $log->where('periode', $value)))
+            ->when($filter['periode'] ?? null, fn ($q, $value) => $q->untukPeriode($value))
             ->orderBy('kode')
             ->get();
 
@@ -455,6 +457,7 @@ class DashboardController extends Controller
             'filterLabel' => $labelStatus[$statusEwsFilter],
             'konteksFilter' => implode(' · ', $konteks),
             'tanggalCetak' => now()->format('d/m/Y H:i'),
+            'ambangEws' => $keaktifan['ambangEws'] ?? ['perhatian' => 0.400, 'at_risk' => 0.650],
         ])->setPaper('a4', 'landscape');
 
         return $pdf->download('ews-dosen-' . now()->format('Ymd-His') . '.pdf');

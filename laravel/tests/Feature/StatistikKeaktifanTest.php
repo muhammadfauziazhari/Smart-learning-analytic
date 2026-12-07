@@ -20,7 +20,7 @@ use Tests\TestCase;
  * Yang diuji:
  *   - pemetaan kolom ke `context_type` di log (Course / materi / Forum)
  *   - penyaringan rentang tanggal
- *   - status EWS sementara: belum dihitung TIDAK boleh tampil sebagai aman
+ *   - status EWS dari ambang tersimpan: belum dihitung TIDAK boleh tampil sebagai aman
  *   - kelas milik dosen lain tidak boleh bocor
  */
 class StatistikKeaktifanTest extends TestCase
@@ -362,6 +362,6 @@ class StatistikKeaktifanTest extends TestCase
             ->assertSee('3312501001')
             // Dua keterbatasan yang harus terlihat, bukan disembunyikan.
             ->assertSee('Kolom Forum tidak bisa dinilai')
-            ->assertSee('Status EWS masih sementara');
+            ->assertSee('Status EWS memakai ambang resmi');
     }
 }

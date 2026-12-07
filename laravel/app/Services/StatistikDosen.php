@@ -35,7 +35,10 @@ class StatistikDosen
     /** Berapa mahasiswa berisiko yang ditampilkan di daftar kerjaan. */
     private const BATAS_PERLU_PERHATIAN = 10;
 
-    public function __construct(private StatistikKelas $statistikKelas) {}
+    public function __construct(
+        private StatistikKelas $statistikKelas,
+        private PenentuStatusEws $penentuEws,
+    ) {}
 
     /**
      * Susun seluruh data dashboard Dosen.
@@ -62,7 +65,10 @@ class StatistikDosen
                 $dosen,
             );
 
-            $daftarKelas[] = $data;
+            // Level dari analytics memakai batas tetap. Ganti dengan ambang
+            // Dosen yang tersimpan supaya daftar "Perlu perhatian" dan kartu
+            // risiko tinggi memakai aturan yang sama dengan tab EWS.
+            $daftarKelas[] = $this->penentuEws->selaraskanKelas($data, 'dosen');
         }
 
         $rekap = $this->statistikKelas->ringkasan($kelasList, $daftarKelas);

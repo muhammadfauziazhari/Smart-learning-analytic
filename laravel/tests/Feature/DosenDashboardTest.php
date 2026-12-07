@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Enrollment;
+use App\Models\EwsTindakLanjut;
 use App\Models\Fakultas;
 use App\Models\ImportBatch;
 use App\Models\Kelas;
@@ -289,6 +290,51 @@ class DosenDashboardTest extends TestCase
             ->assertSee('35%');
 
         Http::assertSentCount(1);
+    }
+
+    public function test_tab_tindak_lanjut_menampilkan_riwayat_dan_menyaring_status(): void
+    {
+        $dosen = $this->dosen();
+        $kelas = $this->buatKelas('IF209', 'Jaringan Komputer', [
+            '3312501013' => 'Ririn Anisa Sihite',
+        ]);
+        $kelas->dosen()->attach($dosen->id, ['peran' => 'pengampu']);
+
+        Http::fake(['*/analyze' => Http::response([
+            'results' => [[
+                'nim' => '3312501013',
+                'kelas_id' => $kelas->id,
+                'engagement_rate' => 0.35,
+                'cluster' => 1,
+                'cluster_label' => 'Pasif',
+                'risk_score' => 0.88,
+                'risk_level' => 'high',
+            ]],
+        ], 200)]);
+
+        EwsTindakLanjut::create([
+            'dosen_id' => $dosen->id,
+            'nim' => '3312501013',
+            'kode_mata_kuliah' => 'IF209',
+            'status' => 'dihubungi',
+            'catatan' => 'Sudah dihubungi lewat WhatsApp',
+            'ditindaklanjuti_at' => now(),
+        ]);
+
+        // Tab "semua" menampilkan mahasiswa yang sudah dihubungi beserta catatannya.
+        $this->actingAs($dosen)
+            ->get('/dosen/dashboard?tab=tindak-lanjut')
+            ->assertOk()
+            ->assertSee('Riwayat mahasiswa berisiko yang sudah dihubungi')
+            ->assertSee('Sudah dihubungi lewat WhatsApp')
+            ->assertSee('Sudah dihubungi')
+            ->assertDontSee('Tidak ada tindak lanjut pada filter ini.');
+
+        // Satu-satunya mahasiswa berisiko sudah dihubungi, jadi filter
+        // "belum ditindaklanjuti" harus kosong.
+        $this->get('/dosen/dashboard?tab=tindak-lanjut&status_tl=perlu')
+            ->assertOk()
+            ->assertSee('Tidak ada tindak lanjut pada filter ini.');
     }
 
     public function test_hasil_analytics_tersimpan_dan_tetap_tampil_saat_layanan_mati(): void

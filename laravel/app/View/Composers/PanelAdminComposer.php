@@ -2,6 +2,7 @@
 
 namespace App\View\Composers;
 
+use App\Models\EwsThreshold;
 use App\Models\MataKuliah;
 use App\Support\DaftarAkun;
 use App\Support\DaftarPenugasan;
@@ -30,6 +31,7 @@ class PanelAdminComposer
             $this->ringkasan(),
             DaftarAkun::data($request),
             DaftarPenugasan::data($request),
+            ['thresholds' => EwsThreshold::semua()],
         );
 
         // Yang sudah diisi controller (mis. $akun di /admin/akun) dipakai

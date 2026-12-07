@@ -101,42 +101,17 @@ return [
     | Status EWS (FR-16) dan ambangnya (FR-17)
     |--------------------------------------------------------------------------
     |
-    | PENTING: ini belum aturan resmi Early Warning.
+    | Ambang EWS TIDAK lagi ditulis di berkas ini. Nilainya disimpan di
+    | tabel `ews_thresholds`, satu baris untuk `dosen` dan satu untuk
+    | `kaprodi`, lalu dibaca lewat App\Services\PenentuStatusEws. Admin
+    | mengubah kedua nilai dari dashboard Admin; Kaprodi mengubah ambang
+    | perannya dari tab Settings.
     |
-    | Halaman pengaturan ambang (FR-17) belum ada, dan siapa pun belum
-    | menetapkan ambang academically. Yang dipakai sekarang hanyalah
-    | penerjemahan level risiko yang sudah dihitung layanan analytics
-    | menjadi tiga status, supaya kolom "Status EWS" tidak kosong total.
-    |
-    | `ambang` dipakai kalau layanan analytics tidak memberikan level
-    | sehingga hanya skor risikonya yang ada. Nilainya
-    | diambil dari batas atas yang dipakai layanan analytics.
-    |
-    | Keputusan pengguna 18 Okt 2026: pakai status sementara ini dulu,
-    | dengan ambang yang bisa diubah lewat berkas ini.
-    |
-    | Ganti bagian ini dengan aturan resmi begitu FR-17 selesai; semua
-    | tempat yang membaca status EWS memakai konstanta di
-    | app/Services/StatistikKeaktifan.php, jadi perubahannya hanya di sini.
+    | Jangan menambahkan nilai ambang di sini: status EWS dihitung ulang
+    | setiap permintaan dari skor risiko dan ambang yang tersimpan, supaya
+    | perubahan pengaturan langsung terlihat tanpa deploy ulang.
     |
     */
-
-    'ews' => [
-        'sementara' => true,
-
-        // Terjemahan level risiko -> status EWS.
-        'label' => [
-            'low' => 'Aman',
-            'medium' => 'Perhatian',
-            'high' => 'At-Risk',
-        ],
-
-        // Cadangan: dipakai hanya bila level risiko tidak tersedia.
-        'ambang' => [
-            'perhatian' => 0.35,
-            'at_risk' => 0.60,
-        ],
-    ],
 
     /*
     |--------------------------------------------------------------------------

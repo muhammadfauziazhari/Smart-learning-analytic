@@ -22,7 +22,10 @@ use Illuminate\Support\Collection;
  */
 class StatistikKaprodi
 {
-    public function __construct(private StatistikKelas $statistikKelas) {}
+    public function __construct(
+        private StatistikKelas $statistikKelas,
+        private PenentuStatusEws $penentuEws,
+    ) {}
 
     /**
      * Susun seluruh data dashboard Kaprodi.
@@ -38,7 +41,9 @@ class StatistikKaprodi
         // Semua kelas dihitung dalam satu panggilan supaya agregasi log dan
         // layanan analytics tidak diulang untuk tiap kelas.
         foreach ($this->statistikKelas->untukBanyak($kelasList) as $data) {
-            $daftarKelas[] = $data;
+            // Status EWS Kaprodi memakai ambang peran `kaprodi`, yang bisa
+            // berbeda dari ambang Dosen (FRK-13).
+            $daftarKelas[] = $this->penentuEws->selaraskanKelas($data, 'kaprodi');
         }
 
         return $this->statistikKelas->ringkasan($kelasList, $daftarKelas) + [
@@ -59,7 +64,7 @@ class StatistikKaprodi
             ->when($filter['semester'] ?? null, fn ($q, $value) => $q->where('semester', $value))
             ->when($filter['kelas_id'] ?? null, fn ($q, $value) => $q->whereKey($value))
             ->when($filter['mata_kuliah'] ?? null, fn ($q, $value) => $q->whereHas('mataKuliah', fn ($mk) => $mk->where('kode', $value)))
-            ->when($filter['periode'] ?? null, fn ($q, $value) => $q->whereHas('aktivitas', fn ($log) => $log->where('periode', $value)))
+            ->when($filter['periode'] ?? null, fn ($q, $value) => $q->untukPeriode($value))
             ->orderBy('kode')
             ->get()
             ->sortBy(fn (Kelas $k) => (string) ($k->mataKuliah?->kode ?? ''))

@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AkunController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LogImportController;
 use App\Http\Controllers\Admin\PenugasanController;
+use App\Http\Controllers\Admin\ThresholdEwsController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
@@ -46,11 +47,15 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/admin/penugasan/kelas/{kelas}/dosen/{user}', [PenugasanController::class, 'hapusDosen'])->name('admin.penugasan.dosen.hapus');
     Route::post('/admin/penugasan/kelas/{kelas}/mahasiswa', [PenugasanController::class, 'tambahMahasiswa'])->name('admin.penugasan.mahasiswa');
     Route::delete('/admin/penugasan/kelas/{kelas}/mahasiswa/{enrollment}', [PenugasanController::class, 'hapusMahasiswa'])->name('admin.penugasan.mahasiswa.hapus');
+
+    // Ambang EWS resmi (FR-17): Admin mengatur Dosen dan Kaprodi.
+    Route::put('/admin/threshold-ews', [ThresholdEwsController::class, 'update'])->name('admin.threshold-ews.update');
 });
 
 // Route Khusus Kaprodi
 Route::middleware(['auth', 'role:kaprodi'])->group(function () {
     Route::get('/kaprodi/dashboard', [DashboardController::class, 'kaprodiDashboard'])->name('kaprodi.dashboard');
+    Route::put('/kaprodi/threshold-ews', [ThresholdEwsController::class, 'updateKaprodi'])->name('kaprodi.threshold-ews.update');
 });
 
 // Route Khusus Dosen

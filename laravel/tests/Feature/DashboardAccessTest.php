@@ -132,17 +132,21 @@ class DashboardAccessTest extends TestCase
         ];
     }
 
-    public function test_dosen_and_kaprodi_sidebar_have_five_menus(): void
+    public function test_dosen_and_kaprodi_sidebar_have_expected_menus(): void
     {
-        $expected = ['dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'settings'];
-
         $dosen = $this->createUser('dosen');
         $dosenHtml = $this->actingAs($dosen)->get('/dosen/dashboard')->assertOk()->getContent();
-        $this->assertSame($expected, $this->menuIdsFrom($dosenHtml));
+        $this->assertSame(
+            ['dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'tindak-lanjut', 'settings'],
+            $this->menuIdsFrom($dosenHtml),
+        );
 
         $kaprodi = $this->createUser('kaprodi');
         $kaprodiHtml = $this->actingAs($kaprodi)->get('/kaprodi/dashboard')->assertOk()->getContent();
-        $this->assertSame($expected, $this->menuIdsFrom($kaprodiHtml));
+        $this->assertSame(
+            ['dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'ews', 'laporan', 'settings'],
+            $this->menuIdsFrom($kaprodiHtml),
+        );
     }
 
     /** Ambil id menu dari sidebar (bagian sebelum <main>). */

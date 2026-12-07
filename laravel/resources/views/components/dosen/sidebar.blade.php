@@ -8,13 +8,15 @@
     //   pengumpulan-tugas  -> Dosen/PengumpulanTugas.blade.php
     //   keaktifan          -> Dosen/Keaktifan.blade.php
     //   ews                -> Dosen/Ews.blade.php
+    //   tindak-lanjut      -> Dosen/TindakLanjut.blade.php
     //   settings           -> Dosen/Settings.blade.php
     $menus = [
         ['id' => 'dashboard', 'title' => 'Dashboard', 'label' => 'Dashboard', 'icon' => 'fa-house-chimney'],
         ['id' => 'pengumpulan-tugas', 'title' => 'Pengumpulan Tugas', 'label' => 'Pengumpulan Tugas', 'icon' => 'fa-folder-open'],
-        ['id' => 'keaktifan', 'title' => 'Keaktifan', 'label' => 'Keaktifan', 'icon' => 'fa-chart-line'],
+        ['id' => 'keaktifan', 'title' => 'Keaktifan Mahasiswa', 'label' => 'Keaktifan Mahasiswa', 'icon' => 'fa-chart-line'],
         ['id' => 'ews', 'title' => 'Early Warning System', 'label' => 'EWS', 'icon' => 'fa-triangle-exclamation'],
-        ['id' => 'settings', 'title' => 'Settings', 'label' => 'Settings', 'icon' => 'fa-gear'],
+        ['id' => 'tindak-lanjut', 'title' => 'Tindak Lanjut', 'label' => 'Tindak Lanjut', 'icon' => 'fa-list-check'],
+        ['id' => 'settings', 'title' => 'Pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
     ];
 @endphp
 

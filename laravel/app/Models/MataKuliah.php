@@ -37,7 +37,9 @@ class MataKuliah extends Model
     public function scopeUntukPengguna(Builder $query, User $pengguna): Builder
     {
         return match ($pengguna->role) {
-            'admin' => $query,
+            // Admin dan Kaprodi melihat seluruh mata kuliah. Kaprodi
+            // mengawasi semua prodi (keputusan pengguna 18 Okt 2026).
+            'admin', 'kaprodi' => $query,
 
             // Izin lewat Kelola Akun (mata kuliah) ATAU penugasan pengampu
             // per kelas. Sama seperti scope-nya di model Kelas.
@@ -51,9 +53,6 @@ class MataKuliah extends Model
                 );
             }),
 
-            'kaprodi' => $pengguna->prodi_id === null
-                ? $query->whereRaw('1 = 0')
-                : $query->where('prodi_id', $pengguna->prodi_id),
             default => $query->whereRaw('1 = 0'),
         };
     }
