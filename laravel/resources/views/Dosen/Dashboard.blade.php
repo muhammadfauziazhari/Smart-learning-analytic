@@ -125,7 +125,11 @@
                     </div>
                     <p class="text-sm font-medium text-slate-200">Kelas diawasi</p>
                 </div>
-                <p class="text-4xl font-extrabold mt-3">{{ $ringkasan['kelas'] }}</p>
+                <p class="text-4xl font-extrabold mt-3">
+                    <span data-counter="{{ (int) $ringkasan['kelas'] }}"
+                        data-counter-format="number"
+                        aria-label="{{ number_format($ringkasan['kelas'], 0, ',', '.') }}">0</span>
+                </p>
                 <i class="fa-solid fa-chalkboard absolute -bottom-2 right-3 text-6xl text-white/5"></i>
             </div>
 
@@ -137,7 +141,11 @@
                     </div>
                     <p class="text-sm font-medium text-white/80">Mahasiswa unik</p>
                 </div>
-                <p class="text-4xl font-extrabold mt-3">{{ number_format($ringkasan['mahasiswaUnik'], 0, ',', '.') }}</p>
+                <p class="text-4xl font-extrabold mt-3">
+                    <span data-counter="{{ (int) $ringkasan['mahasiswaUnik'] }}"
+                        data-counter-format="number"
+                        aria-label="{{ number_format($ringkasan['mahasiswaUnik'], 0, ',', '.') }}">0</span>
+                </p>
                 <i class="fa-solid fa-users absolute -bottom-2 right-3 text-6xl text-white/10"></i>
             </div>
 
@@ -149,7 +157,15 @@
                     </div>
                     <p class="text-sm font-semibold">Rata-rata engagement</p>
                 </div>
-                <p class="text-4xl font-extrabold mt-3">{{ $engPersen === null ? '—' : $engPersen.'%' }}</p>
+                <p class="text-4xl font-extrabold mt-3">
+                    @if ($engPersen === null)
+                        —
+                    @else
+                        <span data-counter="{{ (int) $engPersen }}"
+                            data-counter-format="percent"
+                            aria-label="{{ $engPersen }}%">0%</span>
+                    @endif
+                </p>
                 <i class="fa-solid fa-arrow-trend-up absolute -bottom-2 right-3 text-6xl text-white/30"></i>
             </div>
 
@@ -170,7 +186,9 @@
                     <p class="text-sm font-semibold">Risiko tinggi</p>
                 </div>
                 <p class="text-4xl font-extrabold mt-3">
-                    {{ number_format($ringkasan['risikoTinggi'], 0, ',', '.') }}
+                    <span data-counter="{{ (int) $ringkasan['risikoTinggi'] }}"
+                        data-counter-format="number"
+                        aria-label="{{ number_format($ringkasan['risikoTinggi'], 0, ',', '.') }}">0</span>
                     <span class="text-sm font-semibold opacity-70">mahasiswa</span>
                 </p>
             </div>
@@ -400,6 +418,14 @@
         @include('Dosen.Ews')
     </div>
 
+    <!-- Konten: TINDAK LANJUT -->
+    <div id="content-tindak-lanjut" @class([
+        'tab-content space-y-6',
+        'hidden' => ($tabAktif ?? 'dashboard') !== 'tindak-lanjut',
+    ])>
+        @include('Dosen.TindakLanjut')
+    </div>
+
     <!-- Konten: SETTINGS -->
     <div id="content-settings" @class([
         'tab-content space-y-6',
@@ -415,4 +441,99 @@
          form ganti password dikirim (?tab=settings). --}}
     <script>window.tabAwal = @json($tabAktif ?? 'dashboard');</script>
     @include('partials.tab-switcher')
+
+    {{-- Animasi angka kartu ringkasan: mulai dari 0 lalu naik ke nilai asli.
+         Angka final tetap dibaca pembaca layar lewat aria-label, dan
+         pengguna yang meminta gerak minimal langsung melihat nilai final. --}}
+    <script>
+        (function () {
+            const counters = document.querySelectorAll('[data-counter]');
+            if (counters.length === 0) {
+                return;
+            }
+
+            const format = (value, mode) => {
+                const rounded = Math.round(value);
+
+                return mode === 'percent'
+                    ? rounded + '%'
+                    : new Intl.NumberFormat('id-ID').format(rounded);
+            };
+
+            const animate = (el) => {
+                if (el.dataset.animasi === 'mulai') {
+                    return;
+                }
+                el.dataset.animasi = 'mulai';
+
+                const target = Number(el.dataset.counter || 0);
+                const mode = el.dataset.counterFormat || 'number';
+                const selesai = () => {
+                    el.textContent = format(target, mode);
+                };
+
+                if (!Number.isFinite(target) || target <= 0) {
+                    selesai();
+                    return;
+                }
+
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    selesai();
+                    return;
+                }
+
+                const duration = 1000;
+                const mulai = performance.now();
+
+                // Jaring aman: sebagian browser menahan requestAnimationFrame
+                // saat jendela diminimalkan. Tanpa ini, angka bisa tertahan di 0.
+                const jaringAman = window.setTimeout(selesai, duration + 300);
+
+                const langkah = (sekarang) => {
+                    const progres = Math.min((sekarang - mulai) / duration, 1);
+                    const halus = 1 - Math.pow(1 - progres, 3);
+
+                    el.textContent = format(target * halus, mode);
+
+                    if (progres < 1) {
+                        requestAnimationFrame(langkah);
+                    } else {
+                        window.clearTimeout(jaringAman);
+                        selesai();
+                    }
+                };
+
+                requestAnimationFrame(langkah);
+            };
+
+            // Kartu yang sudah terlihat saat halaman dimuat langsung dianimasikan.
+            counters.forEach((el) => {
+                const kotak = el.getBoundingClientRect();
+
+                if (kotak.top < window.innerHeight && kotak.bottom > 0) {
+                    animate(el);
+                }
+            });
+
+            if (!('IntersectionObserver' in window)) {
+                counters.forEach(animate);
+                return;
+            }
+
+            // Kartu di tab lain dianimasikan saat tabnya dibuka,
+            // bukan saat halaman dimuat dalam keadaan tersembunyi.
+            const pengamat = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) {
+                        return;
+                    }
+
+                    observer.unobserve(entry.target);
+                    animate(entry.target);
+                });
+            }, { threshold: 0.25 });
+
+            counters.forEach((el) => pengamat.observe(el));
+        })();
+    </script>
 @endsection

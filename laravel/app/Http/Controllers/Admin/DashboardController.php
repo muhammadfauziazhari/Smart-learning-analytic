@@ -29,7 +29,7 @@ class DashboardController extends Controller
     ];
 
     private const TAB_DOSEN = [
-        'dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'settings',
+        'dashboard', 'pengumpulan-tugas', 'keaktifan', 'ews', 'tindak-lanjut', 'settings',
     ];
 
     public function __construct(
@@ -140,11 +140,101 @@ class DashboardController extends Controller
             ->orderBy('kode')
             ->get();
 
-        return compact('kelas', 'mahasiswa', 'dosen', 'mataKuliah') + [
+        $logDosen = $this->ringkasanLogDosen($dosen);
+
+        return compact('kelas', 'mahasiswa', 'dosen', 'mataKuliah', 'logDosen') + [
             'semesterOptions' => Kelas::query()->untukPengguna($kaprodi)->distinct()->orderBy('semester')->pluck('semester')->filter()->values(),
             'kelasOptions' => Kelas::query()->untukPengguna($kaprodi)->with('mataKuliah')->orderBy('kode')->get(),
             'mataKuliahOptions' => MataKuliah::query()->untukPengguna($kaprodi)->orderBy('kode')->get(),
         ];
+    }
+
+    /**
+     * Ringkasan log LMS untuk daftar dosen pada tab Kaprodi > Dosen.
+     *
+     * Kunci utama: actor_user_id. Cadangan: actor_identifier yang sama dengan
+     * nomor_induk dosen. Hanya log dengan actor_role=dosen yang dihitung.
+     *
+     * @param  \Illuminate\Support\Collection<int, User>  $dosen
+     * @return array<int, array{total_event:int,hari_aktif:int,terakhir_aktif:?string,aksi_utama:?string,aksi_teratas:list<array{event_name:string,jumlah:int}>}>
+     */
+    private function ringkasanLogDosen($dosen): array
+    {
+        $dosenIds = $dosen->pluck('id')->filter()->values()->all();
+        $nomorInduk = $dosen->pluck('nomor_induk')->filter()->values()->all();
+
+        if ($dosenIds === [] && $nomorInduk === []) {
+            return [];
+        }
+
+        $cocok = function ($q) use ($dosenIds, $nomorInduk) {
+            $q->where(function ($inner) use ($dosenIds, $nomorInduk) {
+                if ($dosenIds !== []) {
+                    $inner->whereIn('actor_user_id', $dosenIds);
+                }
+                if ($nomorInduk !== []) {
+                    $inner->orWhereIn('actor_identifier', $nomorInduk);
+                }
+            });
+        };
+
+        $rows = \App\Models\LogAktivitas::query()
+            ->where('actor_role', \App\Models\LogAktivitas::PERAN_DOSEN)
+            ->where($cocok)
+            ->selectRaw('actor_user_id, actor_identifier, COUNT(*) as total_event, COUNT(DISTINCT DATE(occurred_at)) as hari_aktif, MAX(occurred_at) as terakhir_aktif')
+            ->groupBy('actor_user_id', 'actor_identifier')
+            ->get();
+
+        $aksi = \App\Models\LogAktivitas::query()
+            ->where('actor_role', \App\Models\LogAktivitas::PERAN_DOSEN)
+            ->where($cocok)
+            ->selectRaw('actor_user_id, actor_identifier, event_name, COUNT(*) as n')
+            ->groupBy('actor_user_id', 'actor_identifier', 'event_name')
+            ->orderByDesc('n')
+            ->get();
+
+        $aksiPerDosen = [];
+        foreach ($aksi as $row) {
+            if (! $row->event_name) {
+                continue;
+            }
+            foreach ([$row->actor_user_id ? 'id:' . $row->actor_user_id : null, $row->actor_identifier ? 'nidn:' . $row->actor_identifier : null] as $key) {
+                if ($key === null) {
+                    continue;
+                }
+                $aksiPerDosen[$key] ??= [];
+                if (count($aksiPerDosen[$key]) < 5) {
+                    $aksiPerDosen[$key][] = ['event_name' => (string) $row->event_name, 'jumlah' => (int) $row->n];
+                }
+            }
+        }
+
+        $hasil = [];
+        foreach ($rows as $row) {
+            $aksiTeratas = [];
+            foreach ([$row->actor_user_id ? 'id:' . $row->actor_user_id : null, $row->actor_identifier ? 'nidn:' . $row->actor_identifier : null] as $key) {
+                if ($key !== null && isset($aksiPerDosen[$key])) {
+                    $aksiTeratas = $aksiPerDosen[$key];
+                    break;
+                }
+            }
+
+            $payload = [
+                'total_event' => (int) $row->total_event,
+                'hari_aktif' => (int) $row->hari_aktif,
+                'terakhir_aktif' => $row->terakhir_aktif ? (string) $row->terakhir_aktif : null,
+                'aksi_utama' => $aksiTeratas[0]['event_name'] ?? null,
+                'aksi_teratas' => $aksiTeratas,
+            ];
+            if ($row->actor_user_id) {
+                $hasil['id:' . $row->actor_user_id] = $payload;
+            }
+            if ($row->actor_identifier) {
+                $hasil['nidn:' . $row->actor_identifier] = $payload;
+            }
+        }
+
+        return $hasil;
     }
 
     /**

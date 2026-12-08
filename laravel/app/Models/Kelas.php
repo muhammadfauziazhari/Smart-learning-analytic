@@ -81,17 +81,17 @@ class Kelas extends Model
                 ? $query->whereRaw('1 = 0')
                 : $query->where('prodi_id', $pengguna->prodi_id),
 
-            'dosen' => $query->where(function (Builder $q) use ($pengguna) {
-                // (1) Ditugaskan sebagai pengampu/pembantu pada kelas ini.
-                $q->whereHas(
-                    'dosen',
-                    fn (Builder $d) => $d->where('users.id', $pengguna->id)
-                )
-                // (2) Atau mata kuliahnya diberi izin lewat Kelola Akun.
-                //     Syarat ini yang membuat kelas yang dibuat belakangan
-                //     otomatis ikut terlihat tanpa ditandai ulang.
-                    ->orWhereHas('mataKuliah.aksesDosen', fn (Builder $m) => $m
-                        ->where('users.id', $pengguna->id));
+            // Dosen bisa melihat seluruh kelas pada mata kuliah yang dia ampu.
+            // "Ampu" berarti: punya izin akses MK, atau ditugaskan pada salah
+            // satu kelas MK tersebut.
+            'dosen' => $query->whereHas('mataKuliah', function (Builder $mk) use ($pengguna) {
+                $mk->whereHas(
+                    'aksesDosen',
+                    fn (Builder $a) => $a->where('users.id', $pengguna->id)
+                )->orWhereHas(
+                    'kelas.dosen',
+                    fn (Builder $k) => $k->where('users.id', $pengguna->id)
+                );
             }),
 
             default => $query->whereRaw('1 = 0'),

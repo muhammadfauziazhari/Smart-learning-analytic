@@ -201,6 +201,30 @@ class DosenDashboardTest extends TestCase
         $this->assertNotContains($kelasLain->id, $idsKelas);
     }
 
+    public function test_kartu_ringkasan_dosen_mulai_dari_nol_lalu_dianimasikan(): void
+    {
+        $dosen = $this->dosen();
+        $this->matikanAnalytics();
+
+        $kelas = $this->buatKelas('IF209', 'Jaringan Komputer', [
+            '3312501013' => 'Ririn Anisa Sihite',
+        ]);
+        $kelas->dosen()->attach($dosen->id, ['peran' => 'pengampu']);
+
+        $respons = $this->actingAs($dosen)->get('/dosen/dashboard');
+
+        $respons->assertOk();
+
+        // Angka final disimpan di data-counter untuk animasi dan di aria-label
+        // untuk pembaca layar, sementara yang tampil pertama kali adalah 0.
+        $respons->assertSee('data-counter="1"', escape: false);
+        $respons->assertSee('aria-label="1"', escape: false);
+        $respons->assertSeeInOrder(['data-counter="1"', '>0</span>'], escape: false);
+
+        // Engagement belum tersedia, jadi tidak ada counter persen.
+        $respons->assertDontSee('data-counter-format="percent"', escape: false);
+    }
+
     public function test_asal_akses_kelas_ditandai(): void
     {
         $dosen = $this->dosen();
