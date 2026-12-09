@@ -107,15 +107,179 @@
 
     <!-- Konten: DOSEN -->
     <div id="content-dosen" @class(['tab-content space-y-6', 'hidden' => ($tabAktif ?? 'dashboard') !== 'dosen'])>
-        <div><h2 class="text-xl font-bold text-navy">Dosen Program Studi</h2><p class="text-xs text-slate-500 mt-0.5">Pemantauan aktivitas dosen tanpa hak mengubah nilai atau aktivitas pembelajaran.</p></div>
+        @php
+            $statKelas = collect($kelas ?? [])->keyBy('id');
+            $logDosen = $kaprodiData['logDosen'] ?? [];
+            $daftarDosen = collect($kaprodiData['dosen'])->map(function ($dosen) use ($statKelas, $logDosen) {
+                $kelasDosen = $dosen->kelasDiampu;
+                $stat = $kelasDosen->map(fn ($k) => $statKelas->get($k->id))->filter();
+                $mahasiswa = $stat->flatMap(fn ($k) => collect($k['mahasiswa'] ?? []));
+                $engagement = $mahasiswa->pluck('engagement')->filter(fn ($v) => $v !== null);
+                $log = $logDosen['id:' . $dosen->id] ?? ($dosen->nomor_induk ? ($logDosen['nidn:' . $dosen->nomor_induk] ?? null) : null);
+
+                return [
+                    'nomor_induk' => $dosen->nomor_induk,
+                    'nama' => $dosen->nama,
+                    'email' => $dosen->email,
+                    'jumlah_kelas' => $kelasDosen->count(),
+                    'jumlah_mahasiswa' => $mahasiswa->pluck('nim')->filter()->unique()->count(),
+                    'total_event' => $stat->sum(fn ($k) => (int) ($k['totalEvent'] ?? 0)),
+                    'rata_engagement' => $engagement->isNotEmpty() ? round($engagement->avg() * 100) : null,
+                    'risiko_tinggi' => $mahasiswa->filter(fn ($m) => ($m['level'] ?? null) === 'high')->count(),
+                    'perhatian' => $mahasiswa->filter(fn ($m) => ($m['level'] ?? null) === 'medium')->count(),
+                    'ada_data' => $stat->isNotEmpty(),
+                    'log_total' => $log['total_event'] ?? 0,
+                    'log_hari' => $log['hari_aktif'] ?? 0,
+                    'log_terakhir' => $log['terakhir_aktif'] ?? null,
+                    'log_aksi' => $log['aksi_utama'] ?? null,
+                    'log_aksi_teratas' => $log['aksi_teratas'] ?? [],
+                ];
+            });
+            $totalDosenBerisiko = $daftarDosen->filter(fn ($d) => $d['risiko_tinggi'] > 0 || $d['perhatian'] > 0)->count();
+            $dosenAktifLog = $daftarDosen->filter(fn ($d) => $d['log_total'] > 0)->count();
+        @endphp
+
+        <div>
+            <h2 class="text-xl font-bold text-navy">Dosen Program Studi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pemantauan aktivitas dosen dan sebaran risiko mahasiswa pada kelas yang diampu. Kolom aktivitas menampilkan event LMS yang dilakukan dosen (dari log yang diimpor). Halaman ini untuk pemantauan, bukan mengubah nilai atau aktivitas pembelajaran.</p>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-[11px] uppercase tracking-wider text-slate-500">Total dosen</p>
+                <p class="text-2xl font-bold text-navy mt-1">{{ number_format($daftarDosen->count(), 0, ',', '.') }}</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-[11px] uppercase tracking-wider text-slate-500">Dosen aktif (ada log)</p>
+                <p class="text-2xl font-bold text-emerald-600 mt-1">{{ number_format($dosenAktifLog, 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-500 mt-1">Dari log LMS yang diimpor.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-[11px] uppercase tracking-wider text-slate-500">Aktivitas LMS dosen</p>
+                <p class="text-2xl font-bold text-navy mt-1">{{ number_format($daftarDosen->sum('log_total'), 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-500 mt-1">Total event dosen tercatat.</p>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+                <p class="text-[11px] uppercase tracking-wider text-slate-500">Dosen perlu perhatian</p>
+                <p class="text-2xl font-bold text-amber-600 mt-1">{{ number_format($totalDosenBerisiko, 0, ',', '.') }}</p>
+                <p class="text-[11px] text-slate-500 mt-1">Memiliki mahasiswa At-Risk/Perhatian.</p>
+            </div>
+        </div>
+
         <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto">
-            <table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3">Nomor induk</th><th class="px-5 py-3">Nama</th><th class="px-5 py-3">Email</th><th class="px-5 py-3">Kelas diajar</th><th class="px-5 py-3">Status data</th></tr></thead><tbody class="divide-y divide-slate-100">
-            @forelse ($kaprodiData['dosen'] as $dosen)
-                <tr><td class="px-5 py-3 font-mono text-xs">{{ $dosen->nomor_induk ?: '—' }}</td><td class="px-5 py-3 font-semibold text-navy">{{ $dosen->nama }}</td><td class="px-5 py-3">{{ $dosen->email }}</td><td class="px-5 py-3">{{ $dosen->kelasDiampu->count() }}</td><td class="px-5 py-3 text-slate-500">Log aktivitas dipantau dari data impor.</td></tr>
-            @empty
-                <tr><td colspan="5" class="px-5 py-8 text-center text-slate-500">Belum ada data dosen pada program studi ini.</td></tr>
-            @endforelse
-            </tbody></table>
+            <table class="w-full text-sm">
+                <thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500">
+                    <tr>
+                        <th class="px-5 py-3">Dosen</th>
+                        <th class="px-5 py-3">Nomor induk</th>
+                        <th class="px-5 py-3">Kelas</th>
+                        <th class="px-5 py-3">Mahasiswa</th>
+                        <th class="px-5 py-3">Aktivitas LMS</th>
+                        <th class="px-5 py-3">Hari aktif</th>
+                        <th class="px-5 py-3">Terakhir aktif</th>
+                        <th class="px-5 py-3">Aktivitas yang dilakukan (top 5)</th>
+                        <th class="px-5 py-3">Rata-rata engagement</th>
+                        <th class="px-5 py-3">At-Risk/Perhatian</th>
+                        <th class="px-5 py-3">Status data</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                @forelse ($daftarDosen as $d)
+                    <tr class="align-top">
+                        <td class="px-5 py-3">
+                            <p class="font-semibold text-navy">{{ $d['nama'] }}</p>
+                            <p class="text-xs text-slate-500">{{ $d['email'] }}</p>
+                        </td>
+                        <td class="px-5 py-3 font-mono text-xs text-slate-600">{{ $d['nomor_induk'] ?: '—' }}</td>
+                        <td class="px-5 py-3">{{ number_format($d['jumlah_kelas'], 0, ',', '.') }}</td>
+                        <td class="px-5 py-3">{{ number_format($d['jumlah_mahasiswa'], 0, ',', '.') }}</td>
+                        <td class="px-5 py-3">
+                            @if ($d['log_total'] > 0)
+                                <span class="font-semibold text-navy">{{ number_format($d['log_total'], 0, ',', '.') }}</span>
+                            @else
+                                <span class="text-slate-400">Belum ada log</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3">{{ $d['log_hari'] > 0 ? number_format($d['log_hari'], 0, ',', '.') : '—' }}</td>
+                        <td class="px-5 py-3 text-xs text-slate-600">
+                            {{ $d['log_terakhir'] ? \Illuminate\Support\Carbon::parse($d['log_terakhir'])->format('d/m/Y H:i') : '—' }}
+                        </td>
+                        <td class="px-5 py-3 text-xs text-slate-600 min-w-[240px]">
+                            @php
+                                $labelAksi = [
+                                    'Course viewed' => 'Melihat halaman course',
+                                    'Course module viewed' => 'Melihat modul/materi',
+                                    'Course module created' => 'Membuat modul/materi',
+                                    'Course module updated' => 'Memperbarui modul/materi',
+                                    'Course module deleted' => 'Menghapus modul/materi',
+                                    'Course section created' => 'Membuat section/topik',
+                                    'Course section updated' => 'Memperbarui section/topik',
+                                    'Course section deleted' => 'Menghapus section/topik',
+                                    'Section viewed' => 'Melihat section/topik',
+                                    'Grade item created' => 'Membuat item nilai',
+                                    'Grade item updated' => 'Memperbarui nilai',
+                                    'Grading table viewed' => 'Melihat tabel penilaian',
+                                    'Grading form viewed' => 'Membuka form penilaian',
+                                    'The status of the submission has been viewed.' => 'Melihat status pengumpulan tugas',
+                                    'The submission has been graded.' => 'Menilai pengumpulan tugas',
+                                    'A submission has been submitted.' => 'Mengumpulkan tugas',
+                                    'User graded' => 'Memberi nilai',
+                                    'Calendar event created' => 'Membuat agenda kalender',
+                                    'Calendar event updated' => 'Memperbarui agenda kalender',
+                                    'Group created' => 'Membuat grup',
+                                    'Group member added' => 'Menambahkan anggota grup',
+                                    'User enrolled in course' => 'Mendaftarkan peserta ke course',
+                                    'Role assigned' => 'Menetapkan peran pengguna',
+                                    'User list viewed' => 'Melihat daftar peserta',
+                                    'Log report viewed' => 'Melihat laporan log',
+                                    'Live log report viewed' => 'Melihat log langsung',
+                                    'Activity report viewed' => 'Melihat laporan aktivitas',
+                                    'Course activities overview page viewed' => 'Melihat ringkasan aktivitas course',
+                                    'Course activity completion updated' => 'Memperbarui penyelesaian aktivitas',
+                                    'Course updated' => 'Memperbarui pengaturan course',
+                                    'Enrolment instance created' => 'Membuat metode pendaftaran',
+                                    'Enrolment instance updated' => 'Memperbarui metode pendaftaran',
+                                    'Course created' => 'Membuat course',
+                                    'Item created' => 'Membuat item (recycle bin)',
+                                    'Tour started' => 'Memulai tur antarmuka',
+                                    'Tour ended' => 'Mengakhiri tur antarmuka',
+                                ];
+                            @endphp
+                            @if (! empty($d['log_aksi_teratas']))
+                                <ul class="space-y-1">
+                                    @foreach ($d['log_aksi_teratas'] as $aksi)
+                                        <li class="flex items-start justify-between gap-2">
+                                            <span class="leading-snug">{{ $labelAksi[$aksi['event_name']] ?? $aksi['event_name'] }}</span>
+                                            <span class="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 font-semibold text-slate-600">{{ number_format($aksi['jumlah'], 0, ',', '.') }}</span>
+                                        </li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                <span class="text-slate-400">—</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3">
+                            @if ($d['rata_engagement'] === null)
+                                <span class="text-slate-400">Belum ada data</span>
+                            @else
+                                <span class="font-semibold text-navy">{{ $d['rata_engagement'] }}%</span>
+                            @endif
+                        </td>
+                        <td class="px-5 py-3">
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="inline-flex rounded-full bg-rose-50 px-2 py-0.5 text-[11px] font-semibold text-rose-700">At-Risk {{ number_format($d['risiko_tinggi'], 0, ',', '.') }}</span>
+                                <span class="inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">Perhatian {{ number_format($d['perhatian'], 0, ',', '.') }}</span>
+                            </div>
+                        </td>
+                        <td class="px-5 py-3 text-xs text-slate-500">
+                            {{ $d['log_total'] > 0 ? 'Log dosen tersedia' : ($d['ada_data'] ? 'Log dosen belum ada' : 'Belum ada data log') }}
+                        </td>
+                    </tr>
+                @empty
+                    <tr><td colspan="11" class="px-5 py-8 text-center text-slate-500">Belum ada data dosen pada program studi ini.</td></tr>
+                @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 

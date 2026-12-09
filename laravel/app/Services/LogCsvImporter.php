@@ -54,10 +54,12 @@ class LogCsvImporter
         User $admin,
         ?string $format = null,
         ?string $namaFile = null,
+        ?string $tahunAkademik = null,
+        ?string $semesterLabel = null,
     ): ImportBatch {
         $format = strtolower($format ?? pathinfo($pathToFile, PATHINFO_EXTENSION));
         $namaFile ??= basename($pathToFile);
-        $batch = $this->buatBatch($pathToFile, $admin, $namaFile);
+        $batch = $this->buatBatch($pathToFile, $admin, $namaFile, $tahunAkademik, $semesterLabel);
 
         if ($format === 'xlsx') {
             try {
@@ -316,7 +318,7 @@ class LogCsvImporter
         };
     }
 
-    private function buatBatch(string $pathToFile, User $admin, string $namaFile): ImportBatch
+    private function buatBatch(string $pathToFile, User $admin, string $namaFile, ?string $tahunAkademik = null, ?string $semesterLabel = null): ImportBatch
     {
         $path = null;
         try {
@@ -336,6 +338,8 @@ class LogCsvImporter
             'admin_id' => $admin->id,
             'nama_file' => $namaFile,
             'path' => $path,
+            'tahun_akademik' => $tahunAkademik ?: null,
+            'semester_label' => $semesterLabel ?: null,
             'status' => ImportBatch::STATUS_MENUNGGU,
         ]);
     }

@@ -38,8 +38,12 @@ class LogImportController extends Controller
                 'required',
                 'file',
             ],
+            'tahun_akademik' => ['nullable', 'string', 'max:16'],
+            'semester_label' => ['nullable', 'string', 'in:Ganjil,Genap'],
         ], [], [
             'file_csv' => 'file log',
+            'tahun_akademik' => 'tahun ajaran',
+            'semester_label' => 'semester',
         ]);
 
         $file = $validated['file_csv'];
@@ -54,6 +58,8 @@ class LogImportController extends Controller
             $request->user(),
             $format,
             $file->getClientOriginalName(),
+            $validated['tahun_akademik'] ?? null,
+            $validated['semester_label'] ?? null,
         );
 
         if ($batch->status === ImportBatch::STATUS_GAGAL) {

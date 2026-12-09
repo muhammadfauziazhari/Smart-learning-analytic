@@ -15,6 +15,21 @@
         </a>
     </div>
 
+    @php
+        $tahunDariDb = \App\Models\Kelas::query()
+            ->whereNotNull('tahun_akademik')
+            ->where('tahun_akademik', '<>', '')
+            ->distinct()
+            ->orderByDesc('tahun_akademik')
+            ->pluck('tahun_akademik');
+        $tahunSekarang = (int) now()->year;
+        $tahunOpsi = collect();
+        for ($y = $tahunSekarang + 1; $y >= 2018; $y--) {
+            $tahunOpsi->push($y . '/' . ($y + 1));
+        }
+        $tahunOpsi = $tahunOpsi->merge($tahunDariDb)->filter()->unique()->values();
+    @endphp
+
     <form id="uploadLogForm" action="{{ route('admin.logs.import') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
         @csrf
         @error('file_csv')
@@ -22,6 +37,38 @@
                 {{ $message }}
             </div>
         @enderror
+        @if ($errors->has('tahun_akademik') || $errors->has('semester_label'))
+            <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                {{ $errors->first('tahun_akademik') ?: $errors->first('semester_label') }}
+            </div>
+        @endif
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-sm font-bold text-[#0B1B3D]">Konteks Log (Opsional)</p>
+            <p class="mt-1 text-xs text-slate-500">Tandai log ini berasal dari tahun ajaran dan semester berapa. Informasi ini tidak dibaca dari isi file log.</p>
+            <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label for="tahun_akademik" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">Tahun Ajaran</label>
+                    <input id="tahun_akademik" name="tahun_akademik" list="tahun_akademik_opsi" value="{{ old('tahun_akademik') }}"
+                        placeholder="Pilih atau ketik tahun ajaran (opsional)"
+                        class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#0B1B3D] focus:border-royal focus:bg-white focus:outline-none">
+                    <datalist id="tahun_akademik_opsi">
+                        @foreach ($tahunOpsi as $tahun)
+                            <option value="{{ $tahun }}"></option>
+                        @endforeach
+                    </datalist>
+                    <p class="mt-1 text-[11px] text-slate-400">Contoh: 2025/2026. Bisa pilih dari daftar atau ketik manual.</p>
+                </div>
+                <div>
+                    <label for="semester_label" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">Semester</label>
+                    <select id="semester_label" name="semester_label" class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#0B1B3D] focus:border-royal focus:bg-white focus:outline-none">
+                        <option value="">Pilih semester (opsional)</option>
+                        <option value="Ganjil" @selected(old('semester_label') === 'Ganjil')>Ganjil</option>
+                        <option value="Genap" @selected(old('semester_label') === 'Genap')>Genap</option>
+                    </select>
+                </div>
+            </div>
+        </div>
 
         <!-- AREA UPLOAD -->
         <div id="dropZone"
@@ -113,17 +160,26 @@
         </p>
     </form>
 
-    <!-- RIWAYAT UPLOAD (contoh) -->
+    <!-- RIWAYAT UPLOAD -->
+    @php
+        $riwayatUpload = \App\Models\ImportBatch::query()
+            ->with('admin')
+            ->latest()
+            ->limit(5)
+            ->get();
+    @endphp
     <div class="rounded-2xl bg-white border border-slate-200 shadow-sm overflow-hidden">
         <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
             <p class="text-sm font-bold text-[#0B1B3D]">Riwayat Upload</p>
-            <span class="text-[10px] uppercase tracking-wider bg-slate-100 text-slate-500 px-2 py-1 rounded-md">Contoh data</span>
+            <a href="{{ route('admin.logs.index') }}" class="text-[11px] font-semibold text-royal hover:text-navy transition-colors">Lihat semua</a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-xs">
                 <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider">
                     <tr>
                         <th class="text-left font-medium px-5 py-3">File</th>
+                        <th class="text-left font-medium px-5 py-3">Tahun Ajaran</th>
+                        <th class="text-left font-medium px-5 py-3">Semester</th>
                         <th class="text-left font-medium px-5 py-3">Baris</th>
                         <th class="text-left font-medium px-5 py-3">Diunggah</th>
                         <th class="text-left font-medium px-5 py-3">Oleh</th>
@@ -131,27 +187,31 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-slate-700">
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-5 py-3 font-medium"><i class="fa-solid fa-file-csv text-emerald-500 mr-2"></i>log_aktivitas_maret.csv</td>
-                        <td class="px-5 py-3">1.204</td>
-                        <td class="px-5 py-3 text-slate-500">01 Sep 2026, 08:12</td>
-                        <td class="px-5 py-3 text-slate-500">admin</td>
-                        <td class="px-5 py-3"><span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">Berhasil</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-5 py-3 font-medium"><i class="fa-solid fa-file-csv text-emerald-500 mr-2"></i>log_aktivitas_februari.csv</td>
-                        <td class="px-5 py-3">1.178</td>
-                        <td class="px-5 py-3 text-slate-500">01 Agu 2026, 07:55</td>
-                        <td class="px-5 py-3 text-slate-500">admin</td>
-                        <td class="px-5 py-3"><span class="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">Berhasil</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-5 py-3 font-medium"><i class="fa-solid fa-file-csv text-amber-500 mr-2"></i>log_aktivitas_januari.csv</td>
-                        <td class="px-5 py-3">0</td>
-                        <td class="px-5 py-3 text-slate-500">01 Jan 2026, 09:02</td>
-                        <td class="px-5 py-3 text-slate-500">admin</td>
-                        <td class="px-5 py-3"><span class="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-600">Gagal - format kolom</span></td>
-                    </tr>
+                    @forelse ($riwayatUpload as $batch)
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-5 py-3 font-medium">
+                                <i class="fa-solid fa-file-csv {{ $batch->status === 'berhasil' ? 'text-emerald-500' : ($batch->status === 'gagal' ? 'text-rose-500' : 'text-amber-500') }} mr-2"></i>
+                                <span class="truncate max-w-[220px] inline-block align-bottom" title="{{ $batch->nama_file }}">{{ $batch->nama_file }}</span>
+                            </td>
+                            <td class="px-5 py-3 text-slate-600">{{ $batch->tahun_akademik ?: '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600">{{ $batch->semester_label ?: '-' }}</td>
+                            <td class="px-5 py-3">{{ number_format($batch->jumlah_baris, 0, ',', '.') }}</td>
+                            <td class="px-5 py-3 text-slate-500">{{ $batch->finished_at?->translatedFormat('d M Y H:i') ?? $batch->created_at->translatedFormat('d M Y H:i') }}</td>
+                            <td class="px-5 py-3 text-slate-500">{{ $batch->admin?->name ?? $batch->admin?->nama ?? 'admin' }}</td>
+                            <td class="px-5 py-3">
+                                <span @class([
+                                    'rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                                    'border-emerald-200 bg-emerald-50 text-emerald-600' => $batch->status === 'berhasil',
+                                    'border-rose-200 bg-rose-50 text-rose-600' => $batch->status === 'gagal',
+                                    'border-amber-200 bg-amber-50 text-amber-600' => ! in_array($batch->status, ['berhasil', 'gagal'], true),
+                                ])>{{ ucfirst($batch->status ?? '-') }}</span>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-5 py-8 text-center text-slate-500">Belum ada riwayat upload.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

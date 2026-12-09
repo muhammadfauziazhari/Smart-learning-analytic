@@ -1,0 +1,432 @@
+﻿
+Laporan — Output Minggu ke-9 · IF314 Proyek Inovasi Agile
+Penuntasan Fitur Sprint 2, Eksekusi Matriks Pengujian, dan Evaluasi Sprint pada Prototipe Translasi Dua Arah Bahasa Isyarat SIBI dan Bahasa Indonesia
+Rahmat Assidik, Adrian Septiaji
+Program Studi D3 Informatika, Politeknik Negeri Batam · Kelas IF3D-PAGI
+Tim PBL: Rancang Bangun Prototipe Translasi Dua Arah Bahasa Isyarat dan Bahasa Indonesia (PBLIF3-PD07)
+Batam, Desember 2026
+91440076656
+Abstrak
+Dokumen ini melaporkan luaran Minggu ke-9 (Sprint 2) pada proyek PBL kelompok prototipe translasi dua arah Sistem Isyarat Bahasa Indonesia (SIBI) dan bahasa Indonesia berbasis computer vision dan speech processing. Pekan ini difokuskan pada tiga hal: (1) penuntasan dan integrasi fitur Sprint 2, termasuk tindak lanjut masukan Asesmen Tengah Semester (ATS), melalui Pull Request dan peer code review; (2) eksekusi matriks pengujian penerimaan beserta pengujian khusus bidang proyek (kompatibilitas web dan evaluasi metrik model AI); dan (3) retrospektif Sprint 2 dengan format Stop–Start–Continue. Tiga luaran yang dihasilkan adalah rilis produk v2.0, matriks pengujian terisi yang siap ditempatkan pada Subbab 4.2 laporan, serta notulen retrospektif beserta action items untuk Sprint 3. Seluruh pengujian mengacu pada acceptance criteria tiap user story dan Definition of Done yang disepakati tim.
+Kata kunci— Scrum; Sprint 2; Pull Request; acceptance testing; Definition of Done; retrospektif; bahasa isyarat SIBI
+Abstract
+This report documents the Week 9 (Sprint 2) deliverables of a team project building a two-way prototype that translates Indonesian Sign System (SIBI) and spoken or written Indonesian using computer vision and speech processing. The sprint closes with the integration of Sprint 2 features through pull requests and peer code review, the execution of an acceptance-test matrix with field-specific tests (web compatibility and model-metric evaluation), and a Stop–Start–Continue retrospective. The deliverables are release v2.0, a completed test matrix, and retrospective minutes with action items for Sprint 3.
+Keywords— Scrum, acceptance testing, sign language translation, retrospective
+
+	Pendahuluan
+	Latar Belakang
+Tim mengembangkan prototipe translasi dua arah bahasa isyarat SIBI dan bahasa Indonesia dengan kerangka kerja Agile (Scrum) dalam pendekatan CDIO [1], [6]. Pada Sprint 0 (Minggu 1–3) tim menyusun logbook dan product backlog berformat user story lengkap dengan acceptance criteria [2], yang diurutkan berdasarkan prioritas dan dimasukkan ke aplikasi Siap PBL. Pada Sprint 1 (Minggu 4–7) tim merancang mockup antarmuka untuk modul inti lalu mengimplementasikannya menjadi tampilan dan fungsi yang berjalan.
+Pada presentasi ATS, penguji memberikan masukan mengenai kejelasan masalah dan nilai solusi, kelengkapan fitur dan kualitas antarmuka, serta arsitektur sistem. Masukan tersebut diubah menjadi kartu backlog baru atau perbaikan acceptance criteria dan dikerjakan pada Sprint 2 (Minggu 8–10). Minggu ke-9 merupakan pekan penuntasan: seluruh fitur Sprint 2 diintegrasikan, diuji secara formal, dan ditinjau melalui retrospektif sebelum tim memasuki Sprint 3 yang berfokus pada stabilisasi dan rilis.
+
+	Tujuan dan Luaran
+Dokumen ini disusun untuk memenuhi tiga luaran wajib Minggu ke-9, masing-masing dipetakan ke capaian pembelajaran mata kuliah (CLO) pekan ini.
+	Rilis Produk v2.0 (CLO-4 dan CLO-5): seluruh fitur inti dan fitur perluasan Sprint 2 berfungsi stabil dan terintegrasi dalam satu alur aplikasi, melalui Pull Request dan peer code review yang bersih.
+	Matriks Pengujian Terisi (CLO-6): dokumentasi hasil uji penerimaan dan uji khusus bidang yang siap dilampirkan pada Subbab 4.2 laporan.
+	Notulen Retrospektif Sprint 2 (CLO-10): catatan evaluasi tim dan daftar action items perbaikan menuju Sprint 3 (penguatan kualitas dan deployment).
+
+	Metode
+	Kerangka Kerja, Peran, dan Teknologi
+Tim bekerja dengan siklus sprint mengikuti jadwal perkuliahan. Rahmat Assidik berperan sebagai Scrum Master dan Adrian Septiaji sebagai Product Owner. Koordinasi dilakukan melalui standup sync, pembaruan papan Siap PBL, dan pengisian logbook secara rutin. Sisi klien dibangun dengan Next.js, sisi layanan dengan FastAPI, dan komunikasi real-time memakai WebSocket. Pengenalan gestur memanfaatkan pendekatan deteksi objek keluarga YOLO [3] (model YOLOv11n) dan kerangka MediaPipe [4].
+	Alur Integrasi Kode
+Setiap kartu backlog dikerjakan pada feature branch tersendiri. Setelah selesai, pengembang membuat Pull Request ke branch integrasi. Peer code review dilakukan oleh anggota lain dengan daftar periksa berikut.
+	Perubahan sesuai dengan acceptance criteria kartu yang dikerjakan.
+	Tidak ada konflik penggabungan; konflik diselesaikan sebelum merge dan aplikasi tetap dapat dijalankan.
+	Penamaan, struktur berkas, dan komentar kode konsisten; tidak ada kredensial atau berkas sementara yang ikut ter-commit.
+	Uji lokal pada fitur terkait lulus sebelum merge.
+Setelah seluruh Pull Request Sprint 2 digabungkan, branch integrasi diuji menyeluruh lalu diberi tag rilis v2.0.0.
+	Strategi Pengujian
+Pengujian terdiri dari dua lapis. Lapis pertama adalah acceptance testing fungsional: setiap kasus uji diturunkan dari acceptance criteria kartu dan dicatat statusnya sebagai Lulus atau Gagal beserta hasil aktual. Lapis kedua adalah pengujian khusus bidang proyek AI, yaitu uji kompatibilitas dan keamanan dasar aplikasi web serta evaluasi metrik model (accuracy, precision, recall, F1-score, dan latensi) [5]. Setiap bug yang ditemukan dicatat pada log perbaikan, diperbaiki, lalu diuji ulang. Tingkat kelulusan dihitung sebagai jumlah kasus Lulus dibagi total kasus uji dikali 100%.
+	Definition of Done
+	Acceptance criteria kartu terpenuhi dan kasus uji terkait berstatus Lulus.
+	Pull Request telah ditinjau, digabungkan tanpa konflik, dan branch integrasi dapat dijalankan.
+
+	Tidak ada bug berkeparahan tinggi yang masih terbuka.
+	Kartu dipindahkan ke kolom selesai pada papan Siap PBL dan logbook diperbarui.
+
+	Hasil Penuntasan dan Integrasi Fitur Sprint 2
+	Tindak Lanjut Masukan ATS
+Tabel 1 memetakan masukan penguji ATS ke tindak lanjut yang dikerjakan pada Sprint 2 beserta statusnya.
+Tabel 1. Pemetaan masukan ATS ke tindak lanjut Sprint 2
+
+Masukan penguji
+Tindak lanjut
+Kartu / modul
+Status
+
+Kejelasan masalah dan nilai solusi
+Merevisi bagian manfaat pada user story dan menambahkan acceptance criteria yang terukur pada kartu terkait agar nilai solusi bagi pengguna jelas dan dapat diuji.
+
+US-01 s.d. US-08
+
+Proses
+
+Kelengkapan fitur dan kualitas antarmuka
+Menuntaskan kartu yang belum selesai: input suara (US-02), keluaran suara (US-06), lampiran foto gestur (US-07), dan indikator status proses (US-08); menyempurnakan tata letak serta umpan balik antarmuka.
+
+US-02, US-06, US-07, US-08
+In Progress (US-02, US-08);
+Backlog (US-06, US-07)
+
+Arsitektur
+Memisahkan lapisan klien (Next.js) dan layanan (FastAPI), mengatur komunikasi REST/WebSocket, serta mengintegrasikan basis data untuk menyimpan riwayat translasi.
+
+Arsitektur, basis data
+
+Selesai
+Catatan: status mengikuti papan Siap PBL. Masukan ATS yang belum berupa kartu ditambahkan sebagai kartu backlog baru.
+	Rilis Produk v2.0
+Rilis v2.0 menggabungkan kartu berstatus Done (US-01, US-03, US-04, US-05) dengan kartu Sprint 2 lain yang lolos Definition of Done sebelum tag rilis dibuat (US-02, US-06, US-07, US-08). Identitas rilis disajikan pada Tabel 2 dan status kartu pada papan Siap PBL disajikan pada Tabel 3.
+Tabel 2. Identitas rilis produk v2.0
+
+Atribut
+Keterangan
+Versi
+v2.0.0
+Tautan Git repository
+https://github.com/AdrianSA2009/AVI
+Branch rilis
+main
+Tanggal rilis
+26/10/2026
+Lingkungan uji
+Browser
+Tabel 3. Status kartu backlog pada papan Siap PBL
+
+ID
+Backlog
+Assignee
+SP
+Status
+% Complete
+US-01
+Input Gestur Isyarat via Kamera
+Rahmat Assidik
+3
+Done
+100%
+US-02
+Input Suara via Mikrofon
+Rahmat Assidik
+3
+In Progress
+0%
+US-03
+Input Teks Melalui Antarmuka
+Adrian Septiaji
+1
+Done
+100%
+US-04
+Translasi Gestur Isyarat menjadi Teks
+Adrian Septiaji
+5
+Done
+100%
+US-05
+Visualisasi Isyarat dengan Video atau Avatar
+Rahmat Assidik
+3
+Done
+100%
+US-06
+Hasil Gestur Dibacakan sebagai Suara
+Adrian Septiaji
+3
+Backlog
+0%
+US-07
+Lampiran Foto Gestur Tidak Dikenali
+Adrian Septiaji
+2
+Backlog
+0%
+
+
+ID
+Backlog
+Assignee
+SP
+Status
+% Complete
+US-08
+Indikator Status Proses Sistem
+Rahmat Assidik
+3
+In Progress
+0%
+Sumber: papan Siap PBL. Empat dari delapan kartu berstatus Done (31 dari 42 story point yang tercatat; US-06 belum memiliki nilai SP). Perbarui tabel ini bila status kartu berubah.
+	Rekap Pull Request dan Peer Code Review
+Tabel 4. Rekap Pull Request Sprint 2
+
+Indikator
+Nilai
+Jumlah Pull Request dibuat
+5
+Jumlah Pull Request digabung (merge)
+2 dari 5
+Konflik yang diselesaikan sebelum merge
+0 dari 5
+Temuan review yang diperbaiki
+0 dari 5
+
+	Matriks Pengujian
+Bagian ini merupakan isi Matriks Pengujian yang dilampirkan pada Subbab 4.2 laporan. Kolom Hasil Aktual dan Status diisi setelah kasus uji dijalankan pada branch rilis.
+	Pengujian Penerimaan Fungsional
+Tabel 5. Matriks pengujian penerimaan berdasarkan acceptance criteria
+
+ID Uji
+Story
+Skenario uji
+Hasil diharapkan (acceptance criteria)
+Hasil aktual
+Status
+
+TC-01
+
+US-01
+Pengguna mengaktifkan kamera dan memperagakan gestur di area kamera.
+Kamera dapat diaktifkan; video diterima realtime; status kamera tampil; gestur pada area kamera terdeteksi.
+Sesuai dengan hasil yang diharapkan.
+
+Lulus
+
+TC-02
+
+US-02
+Pengguna mengaktifkan mikrofon dan berbicara; diuji juga saat mikrofon tidak tersedia.
+Mikrofon aktif; suara diterima; status perekaman tampil; pesan muncul jika mikrofon tidak tersedia.
+
+Masih dalam proses pengerjaan.
+
+Gagal
+
+TC-03
+
+US-03
+Pengguna mengetik teks lalu mengirim; diuji juga dengan teks kosong.
+Kolom input tersedia; teks kosong ditolak atau muncul validasi; teks valid dikirim untuk diproses.
+Sesuai dengan hasil yang diharapkan.
+
+Lulus
+
+TC-04
+
+US-04
+Gestur yang ada dan yang tidak ada dalam dataset diperagakan.
+Gestur dalam dataset menghasilkan teks Bahasa Indonesia secara realtime/ mendekati realtime; pesan muncul jika tidak dikenali.
+
+Sesuai dengan hasil yang diharapkan.
+
+Lulus
+
+TC-05
+
+US-05
+Pengguna meminta visualisasi isyarat dari hasil translasi.
+Video atau avatar tampil, sesuai hasil translasi, dapat diputar; pesan muncul jika visualisasi tidak tersedia.
+Sesuai dengan hasil yang diharapkan.
+
+Lulus
+
+TC-06
+
+US-06
+
+Pengguna menekan tombol putar suara pada hasil gestur.
+Teks dihasilkan dari gestur; tombol putar tersedia; suara berbahasa Indonesia; tidak diputar berulang tanpa tindakan pengguna.
+
+Masih dalam proses pengerjaan.
+
+Gagal
+
+TC-07
+
+US-07
+Pengguna mengambil foto atau memilih berkas, termasuk berkas berformat tidak didukung.
+Foto dapat diambil atau dipilih; format divalidasi; berkas tidak didukung ditolak.
+
+Masih dalam proses pengerjaan
+
+Gagal
+
+TC-08
+
+US-08
+Kamera/mikrofon diaktifkan lalu translasi dijalankan, termasuk simulasi kegagalan perangkat.
+Status kamera aktif, mikrofon aktif, memproses, dan input terdeteksi sesuai kondisi aktual secara realtime; pesan kesalahan jelas saat gagal.
+
+Masih dalam proses pengerjaan
+
+Gagal
+
+TC-09
+
+Alur
+Teks diketik lalu divisualisasikan sebagai isyarat (US-03 ke US-05).
+Seluruh alur berjalan tanpa galat dalam satu sesi.
+Masih dalam proses pengerjaan
+
+Gagal
+
+
+ID Uji
+Story
+Skenario uji
+Hasil diharapkan (acceptance criteria)
+Hasil aktual
+Status
+
+TC-10
+
+Alur
+Gestur diperagakan lalu hasil teks ditampilkan (US-01 ke US-04).
+Seluruh alur berjalan tanpa galat dalam satu sesi.
+Masih dalam proses pengerjaan.
+
+Gagal
+Catatan: ID story mengacu pada kartu US-01 s.d. US-08 di Siap PBL; hasil diharapkan diambil dari acceptance criteria pada kolom Detail Backlog. Kartu yang belum Done baru dapat dinyatakan Lulus setelah selesai dikerjakan.
+	Pengujian Kompatibilitas dan Keamanan Web
+Tabel 6. Hasil pengujian kompatibilitas dan keamanan dasar
+
+Aspek
+Skenario
+Status
+Browser desktop
+Seluruh alur utama dijalankan pada Chrome, Edge, dan Firefox.
+Lulus
+Multi-perangkat
+Antarmuka dan akses kamera/mikrofon diuji pada peramban ponsel.
+Lulus
+Izin perangkat
+Izin kamera dan mikrofon diminta dan ditangani dengan benar saat disetujui maupun ditolak.
+Lulus
+Validasi masukan
+Batas panjang teks, tipe, dan ukuran berkas divalidasi di sisi klien dan layanan.
+Lulus
+Pembatasan akses layanan
+Layanan FastAPI hanya menerima permintaan dari asal (origin) yang diizinkan.
+Lulus
+	Evaluasi Metrik Model AI
+Model pengenal gestur dievaluasi pada data uji yang terpisah dari data pelatihan. Metrik dihitung dari confusion matrix per kelas isyarat lalu dirata-ratakan [5]. Latensi diukur dari gambar diterima layanan hingga hasil dikirim kembali ke klien. Jumlah data uji dan ambang target ditetapkan tim pada awal pengujian.
+Tabel 7. Metrik evaluasi model pengenalan gestur
+
+Metrik
+Definisi
+Target tim
+Hasil
+mAP50
+Rata-rata akurasi deteksi objek pada ambang batas IoU ≥ 0,50
+≥ 80%
+0,984
+Precision
+TP / (TP+FP)
+≥ 0,80
+0,970
+Recall
+TP / (TP+FN)
+≥ 0,80
+0,962
+F1-score
+2 × (Precision × Recall) / (Precision + Recall)
+≥ 0,80
+0,966
+Latensi
+Waktu dari gambar diterima hingga hasil dikirim ke klien
+≤ 1 detik
+0,20 detik
+	Rekap Hasil dan Log Perbaikan Bug
+Tabel 8. Rekap hasil pengujian
+
+Indikator
+Nilai
+Total kasus uji (Tabel 5 dan 6)
+15
+Kasus Lulus
+9
+Kasus Gagal
+6
+Tingkat kelulusan
+60 %
+
+	Notulen Retrospektif Sprint 2
+	Informasi Pertemuan
+Tabel 9. Informasi retrospektif
+
+Atribut
+Keterangan
+Tanggal dan durasi
+01/12/2026 4 jam
+Fasilitator
+Rahmat Assidik (Scrum Master)
+Peserta
+Rahmat Assidik, Adrian Septiaji (Product Owner)
+Format
+Stop–Start–Continue
+	Hasil Evaluasi Proses
+Tabel 10. Hasil Stop–Start–Continue Sprint 2
+
+Stop (dihentikan)
+Start (dimulai)
+Continue (dilanjutkan)
+	Membiarkan persentase kartu In Progress tetap 0% dan menunda pembaruan papan Siap PBL.
+	Menggabungkan kode tanpa review.
+	Menulis acceptance criteria yang sulit diukur.
+	Menulis kasus uji bersamaan dengan pembuatan kartu.
+	Menyiapkan data uji gestur yang lebih beragam.
+	Membatasi jumlah kartu yang dikerjakan bersamaan.
+	Standup sync rutin.
+	Pengisian logbook berkala.
+	Peer code review melalui Pull Request.
+	Menyesuaikan kapasitas sprint dengan hasil sprint sebelumnya.
+Catatan: sesuaikan butir dengan hasil diskusi tim yang sebenarnya.
+	Action Items menuju Sprint 3
+Tabel 11. Daftar action items
+
+No
+Action item
+PIC
+Target
+Indikator selesai
+1
+Memperbaiki seluruh bug berstatus terbuka dan menguji ulang.
+Tim
+Minggu 11
+Semua kasus uji terkait berstatus Lulus
+2
+Memperkuat validasi masukan pada klien dan layanan.
+Tim
+Minggu 11
+TC-03 dan TC-07 Lulus
+
+3
+Menambah kartu baru dari masukan ATS dan memperbarui persentase serta status kartu US-02, US-06, US-07, US-08 di Siap PBL.
+
+Product Owner
+
+Minggu 10
+
+Kartu baru dan status terbaru tampil di papan
+4
+Menyiapkan deployment sistem demo.
+Tim
+Minggu 12–
+13
+Demo dapat diakses melalui tautan
+5
+Menyusun dokumentasi teknis ringkas dan materi final showcase.
+Scrum Master
+Minggu 13–
+14
+Dokumen dan materi siap
+
+	Kesimpulan
+Minggu ke-9 menutup Sprint 2 dengan tiga luaran: rilis produk v2.0 yang mengintegrasikan fitur inti dan fitur perluasan, matriks pengujian terisi yang siap menjadi Subbab 4.2 laporan, serta notulen retrospektif dengan action items yang terukur. Hasil pengujian dan retrospektif menjadi landasan Sprint 3 (Minggu 11–14) yang berfokus pada perbaikan bug, penguatan validasi masukan, uji fungsional berdasarkan skenario penerimaan, deployment sistem demo, dokumentasi teknis, dan persiapan final showcase.
+
+Daftar Pustaka
+	K. Schwaber and J. Sutherland, The Scrum Guide: The Definitive Guide to Scrum. Scrum.org, 2020.
+		M. Cohn, User Stories Applied: For Agile Software Development. Boston, MA, USA: Addison-Wesley, 2004.
+		J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, “You only look once: Unified, real-time object detection,” in Proc. IEEE Conf. Computer Vision and Pattern Recognition (CVPR), 2016, pp. 779–788.
+	C. Lugaresi et al., “MediaPipe: A framework for building perception pipelines,” arXiv:1906.08172, 2019.
+		D. M. W. Powers, “Evaluation: From precision, recall and F-measure to ROC, informedness, markedness and correlation,” J. Mach. Learn. Technol., vol. 2, no. 1, pp. 37–63, 2011.
+		E. F. Crawley, J. Malmqvist, S. Östlund, D. R. Brodeur, and K. Edström, Rethinking Engineering Education: The CDIO Approach, 2nd ed. Cham, Switzerland: Springer, 2014.
+

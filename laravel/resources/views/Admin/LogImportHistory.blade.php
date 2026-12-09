@@ -37,6 +37,8 @@
                         <tr>
                             <th class="text-left font-medium px-5 py-3">File</th>
                             <th class="text-left font-medium px-5 py-3">Mata Kuliah</th>
+                            <th class="text-left font-medium px-5 py-3">Tahun Ajaran</th>
+                            <th class="text-left font-medium px-5 py-3">Semester</th>
                             <th class="text-left font-medium px-5 py-3">Baris</th>
                             <th class="text-left font-medium px-5 py-3">Tersimpan</th>
                             <th class="text-left font-medium px-5 py-3">Duplikat</th>
@@ -71,6 +73,14 @@
                                         <span class="text-slate-600">-</span>
                                     @endif
                                 </td>
+                                <td class="px-5 py-3 text-slate-600">{{ $batch->tahun_akademik ?: '-' }}</td>
+                                <td class="px-5 py-3">
+                                    @if ($batch->semester_label)
+                                        <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">{{ $batch->semester_label }}</span>
+                                    @else
+                                        <span class="text-slate-600">-</span>
+                                    @endif
+                                </td>
                                 <td class="px-5 py-3">{{ number_format($batch->jumlah_baris, 0, ',', '.') }}</td>
                                 <td class="px-5 py-3 text-emerald-600">
                                     {{ number_format($batch->jumlah_berhasil, 0, ',', '.') }}
@@ -99,7 +109,7 @@
 
                             @if ($batch->pesan)
                                 <tr class="bg-slate-50">
-                                    <td colspan="9" class="px-5 py-2 text-[11px] text-slate-500">
+                                    <td colspan="11" class="px-5 py-2 text-[11px] text-slate-500">
                                         {{ $batch->pesan }}
                                     </td>
                                 </tr>

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'admin_id', 'nama_file', 'path',
     'kode_mata_kuliah', 'nama_mata_kuliah', 'periode',
+    'tahun_akademik', 'semester_label',
     'jumlah_baris', 'jumlah_berhasil', 'jumlah_duplikat', 'jumlah_gagal',
     'jumlah_terkenal', 'jumlah_tak_dikenal',
     'status', 'pesan', 'started_at', 'finished_at',

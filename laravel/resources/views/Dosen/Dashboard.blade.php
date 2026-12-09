@@ -1,4 +1,4 @@
-@extends('layouts.dosen')
+﻿@extends('layouts.dosen')
 
 @section('title', 'Dashboard Dosen - EduTrack')
 @section('page-title', 'Dashboard')
@@ -33,7 +33,7 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-extrabold text-[#0B1B3D]">
-                    Halo, {{ auth()->user()?->name ?? 'Dosen' }} 👋
+                    Halo, {{ auth()->user()?->name ?? 'Dosen' }} ðŸ‘‹
                 </h2>
                 <p class="text-sm text-royal mt-1">
                     Berikut adalah ringkasan aktivitas pembelajaran kelas Anda.
@@ -125,19 +125,27 @@
                     </div>
                     <p class="text-sm font-medium text-slate-200">Kelas diawasi</p>
                 </div>
-                <p class="text-4xl font-extrabold mt-3">{{ $ringkasan['kelas'] }}</p>
+                <p class="text-4xl font-extrabold mt-3">
+                    <span data-counter="{{ (int) $ringkasan['kelas'] }}"
+                        data-counter-format="number"
+                        aria-label="{{ number_format($ringkasan['kelas'], 0, ',', '.') }}">0</span>
+                </p>
                 <i class="fa-solid fa-chalkboard absolute -bottom-2 right-3 text-6xl text-white/5"></i>
             </div>
 
-            {{-- Mahasiswa unik (biru) --}}
+            {{-- Mahasiswa/i (biru) --}}
             <div class="relative overflow-hidden rounded-2xl bg-royal p-5 text-white shadow-md">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-full bg-white/20 flex items-center justify-center">
                         <i class="fa-solid fa-user-group"></i>
                     </div>
-                    <p class="text-sm font-medium text-white/80">Mahasiswa unik</p>
+                    <p class="text-sm font-medium text-white/80">Mahasiswa/i</p>
                 </div>
-                <p class="text-4xl font-extrabold mt-3">{{ number_format($ringkasan['mahasiswaUnik'], 0, ',', '.') }}</p>
+                <p class="text-4xl font-extrabold mt-3">
+                    <span data-counter="{{ (int) $ringkasan['mahasiswaUnik'] }}"
+                        data-counter-format="number"
+                        aria-label="{{ number_format($ringkasan['mahasiswaUnik'], 0, ',', '.') }}">0</span>
+                </p>
                 <i class="fa-solid fa-users absolute -bottom-2 right-3 text-6xl text-white/10"></i>
             </div>
 
@@ -149,7 +157,15 @@
                     </div>
                     <p class="text-sm font-semibold">Rata-rata engagement</p>
                 </div>
-                <p class="text-4xl font-extrabold mt-3">{{ $engPersen === null ? '—' : $engPersen.'%' }}</p>
+                <p class="text-4xl font-extrabold mt-3">
+                    @if ($engPersen === null)
+                        â€”
+                    @else
+                        <span data-counter="{{ (int) $engPersen }}"
+                            data-counter-format="percent"
+                            aria-label="{{ $engPersen }}%">0%</span>
+                    @endif
+                </p>
                 <i class="fa-solid fa-arrow-trend-up absolute -bottom-2 right-3 text-6xl text-white/30"></i>
             </div>
 
@@ -170,7 +186,9 @@
                     <p class="text-sm font-semibold">Risiko tinggi</p>
                 </div>
                 <p class="text-4xl font-extrabold mt-3">
-                    {{ number_format($ringkasan['risikoTinggi'], 0, ',', '.') }}
+                    <span data-counter="{{ (int) $ringkasan['risikoTinggi'] }}"
+                        data-counter-format="number"
+                        aria-label="{{ number_format($ringkasan['risikoTinggi'], 0, ',', '.') }}">0</span>
                     <span class="text-sm font-semibold opacity-70">mahasiswa</span>
                 </p>
             </div>
@@ -196,10 +214,18 @@
                         $engDeg = $engDonut * 3.6;
                         $riskDeg = $riskDonut * 3.6;
                     @endphp
-                    <div class="relative w-40 h-40 rounded-full shrink-0"
-                        style="background: conic-gradient(#16A34A 0deg {{ $engDeg }}deg, #F43F5E {{ $engDeg }}deg {{ $engDeg + $riskDeg }}deg, #E2E8F0 {{ $engDeg + $riskDeg }}deg 360deg);">
+                    <div class="relative w-40 h-40 rounded-full shrink-0 js-donut"
+                        data-donut-eng="{{ $engDeg }}"
+                        data-donut-risk="{{ $riskDeg }}"
+                        style="background: conic-gradient(#16A34A 0deg 0deg, #F43F5E 0deg 0deg, #E2E8F0 0deg 360deg);">
                         <div class="absolute inset-4 rounded-full bg-white flex flex-col items-center justify-center">
-                            <span class="text-2xl font-extrabold text-[#0B1B3D]">{{ $engPersen === null ? '—' : $engPersen.'%' }}</span>
+                            <span class="text-2xl font-extrabold text-[#0B1B3D]">
+                                @if ($engPersen === null)
+                                    â€”
+                                @else
+                                    <span data-counter="{{ (int) $engPersen }}" data-counter-format="percent" aria-label="{{ $engPersen }}%">0%</span>
+                                @endif
+                            </span>
                             <span class="text-[10px] text-slate-500">Rata-rata<br>Engagement</span>
                         </div>
                     </div>
@@ -208,19 +234,25 @@
                         <div>
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium"><span class="w-2 h-2 rounded-full bg-[#16A34A]"></span>Engagement</span>
-                                <span class="font-bold text-[#0B1B3D]">{{ $engPersen === null ? '—' : $engPersen.'%' }}</span>
+                                <span class="font-bold text-[#0B1B3D]">
+                                    @if ($engPersen === null)
+                                        â€”
+                                    @else
+                                        <span data-counter="{{ (int) $engPersen }}" data-counter-format="percent" aria-label="{{ $engPersen }}%">0%</span>
+                                    @endif
+                                </span>
                             </div>
                             <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full rounded-full bg-[#16A34A]" style="width: {{ $engPersen ?? 0 }}%"></div>
+                                <div class="h-full rounded-full bg-[#16A34A] js-bar" data-bar-width="{{ $engPersen ?? 0 }}" style="width: 0%"></div>
                             </div>
                         </div>
                         <div>
                             <div class="flex justify-between text-xs mb-1">
                                 <span class="inline-flex items-center gap-1.5 text-slate-600 font-medium"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Mahasiswa risiko tinggi</span>
-                                <span class="font-bold text-rose-600">{{ $risikoPersen }}%</span>
+                                <span class="font-bold text-rose-600"><span data-counter="{{ (int) $risikoPersen }}" data-counter-format="percent" aria-label="{{ $risikoPersen }}%">0%</span></span>
                             </div>
                             <div class="h-2 rounded-full bg-slate-100 overflow-hidden">
-                                <div class="h-full rounded-full bg-rose-500" style="width: {{ $risikoPersen }}%"></div>
+                                <div class="h-full rounded-full bg-rose-500 js-bar" data-bar-width="{{ $risikoPersen }}" style="width: 0%"></div>
                             </div>
                         </div>
                         @if (($aktivitas['totalAkses'] ?? 0) > 0)
@@ -248,7 +280,7 @@
                 <p class="text-xs leading-relaxed text-slate-600 mt-3 flex-1">
                     @if ($ringkasan['risikoTinggi'] > 0)
                         Ada {{ number_format($ringkasan['risikoTinggi'], 0, ',', '.') }} mahasiswa berisiko tinggi
-                        ({{ $risikoPersen }}% dari mahasiswa unik). Tinjau daftar perlu perhatian dan
+                        ({{ $risikoPersen }}% dari mahasiswa/i). Tinjau daftar perlu perhatian dan
                         pertimbangkan menghubungi mereka lebih awal.
                     @elseif ($engPersen !== null)
                         Tidak ada mahasiswa berisiko tinggi. Rata-rata engagement berada di {{ $engPersen }}%,
@@ -334,7 +366,7 @@
                                         'text-emerald-600' => $m['engagement'] !== null && $m['engagement'] >= 0.5,
                                         'text-rose-600' => $m['engagement'] !== null && $m['engagement'] < 0.5,
                                     ])>
-                                        {{ $m['engagement'] === null ? '—' : round($m['engagement'] * 100).'%' }}
+                                        {{ $m['engagement'] === null ? 'â€”' : round($m['engagement'] * 100).'%' }}
                                     </td>
                                     <td class="px-5 py-2.5">
                                         {{-- @class, bukan ekspresi {{ }} multi-baris:
@@ -344,7 +376,7 @@
                                             'bg-rose-50 text-rose-600 border-rose-200' => ($m['level'] ?? '') === 'high',
                                             'bg-amber-50 text-amber-600 border-amber-200' => ($m['level'] ?? '') !== 'high',
                                         ])>
-                                            {{ $m['level'] }} · {{ round(($m['risk'] ?? 0) * 100).'%' }}
+                                            {{ $m['level'] }} Â· {{ round(($m['risk'] ?? 0) * 100).'%' }}
                                         </span>
                                     </td>
                                 </tr>
@@ -423,4 +455,107 @@
          form ganti password dikirim (?tab=settings). --}}
     <script>window.tabAwal = @json($tabAktif ?? 'dashboard');</script>
     @include('partials.tab-switcher')
+
+    {{-- Animasi angka/bar/donut: mulai dari 0 lalu naik ke nilai asli.
+         Nilai final tetap dibaca pembaca layar lewat aria-label/teks,
+         dan pengguna yang meminta gerak minimal langsung melihat nilai final. --}}
+    <script>
+        (function () {
+            const counters = Array.from(document.querySelectorAll('[data-counter]'));
+            const bars = Array.from(document.querySelectorAll('.js-bar[data-bar-width]'));
+            const donuts = Array.from(document.querySelectorAll('.js-donut[data-donut-eng]'));
+            if (counters.length === 0 && bars.length === 0 && donuts.length === 0) {
+                return;
+            }
+
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const format = (value, mode) => {
+                const rounded = Math.round(value);
+                return mode === 'percent' ? rounded + '%' : new Intl.NumberFormat('id-ID').format(rounded);
+            };
+
+            const animateCounter = (el) => {
+                if (el.dataset.animasi === 'mulai') return;
+                el.dataset.animasi = 'mulai';
+                const target = Number(el.dataset.counter || 0);
+                const mode = el.dataset.counterFormat || 'number';
+                const selesai = () => { el.textContent = format(target, mode); };
+                if (!Number.isFinite(target) || target <= 0 || reduceMotion) { selesai(); return; }
+                const duration = 1000;
+                const mulai = performance.now();
+                const jaringAman = window.setTimeout(selesai, duration + 300);
+                const langkah = (sekarang) => {
+                    const progres = Math.min((sekarang - mulai) / duration, 1);
+                    const halus = 1 - Math.pow(1 - progres, 3);
+                    el.textContent = format(target * halus, mode);
+                    if (progres < 1) requestAnimationFrame(langkah);
+                    else { window.clearTimeout(jaringAman); selesai(); }
+                };
+                requestAnimationFrame(langkah);
+            };
+
+            const animateBar = (el) => {
+                if (el.dataset.animasi === 'mulai') return;
+                el.dataset.animasi = 'mulai';
+                const target = Math.max(0, Math.min(100, Number(el.dataset.barWidth || 0)));
+                if (reduceMotion || target <= 0) { el.style.width = target + '%'; return; }
+                const duration = 1000;
+                const mulai = performance.now();
+                const jaringAman = window.setTimeout(() => { el.style.width = target + '%'; }, duration + 300);
+                const langkah = (sekarang) => {
+                    const progres = Math.min((sekarang - mulai) / duration, 1);
+                    const halus = 1 - Math.pow(1 - progres, 3);
+                    el.style.width = (target * halus) + '%';
+                    if (progres < 1) requestAnimationFrame(langkah);
+                    else { window.clearTimeout(jaringAman); el.style.width = target + '%'; }
+                };
+                requestAnimationFrame(langkah);
+            };
+
+            const animateDonut = (el) => {
+                if (el.dataset.animasi === 'mulai') return;
+                el.dataset.animasi = 'mulai';
+                const eng = Math.max(0, Number(el.dataset.donutEng || 0));
+                const risk = Math.max(0, Number(el.dataset.donutRisk || 0));
+                const gambar = (e, r) => {
+                    el.style.background = 'conic-gradient(#16A34A 0deg ' + e + 'deg, #F43F5E ' + e + 'deg ' + (e + r) + 'deg, #E2E8F0 ' + (e + r) + 'deg 360deg)';
+                };
+                if (reduceMotion || (eng <= 0 && risk <= 0)) { gambar(eng, risk); return; }
+                const duration = 1000;
+                const mulai = performance.now();
+                const jaringAman = window.setTimeout(() => { gambar(eng, risk); }, duration + 300);
+                const langkah = (sekarang) => {
+                    const progres = Math.min((sekarang - mulai) / duration, 1);
+                    const halus = 1 - Math.pow(1 - progres, 3);
+                    gambar(eng * halus, risk * halus);
+                    if (progres < 1) requestAnimationFrame(langkah);
+                    else { window.clearTimeout(jaringAman); gambar(eng, risk); }
+                };
+                requestAnimationFrame(langkah);
+            };
+
+            const run = (el) => {
+                if (el.matches('[data-counter]')) animateCounter(el);
+                if (el.matches('.js-bar')) animateBar(el);
+                if (el.matches('.js-donut')) animateDonut(el);
+            };
+
+            const targets = [...counters, ...bars, ...donuts];
+            targets.forEach((el) => {
+                const box = el.getBoundingClientRect();
+                if (box.top < window.innerHeight && box.bottom > 0) run(el);
+            });
+
+            if (!('IntersectionObserver' in window)) { targets.forEach(run); return; }
+            const obs = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    observer.unobserve(entry.target);
+                    run(entry.target);
+                });
+            }, { threshold: 0.25 });
+            targets.forEach((el) => obs.observe(el));
+        })();
+    </script>
 @endsection
+
