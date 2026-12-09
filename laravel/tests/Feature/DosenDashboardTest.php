@@ -228,6 +228,25 @@ class DosenDashboardTest extends TestCase
         $respons->assertSee('data-counter-format="percent"', escape: false);
     }
 
+    public function test_sapaan_dashboard_memakai_nama_dosen_yang_login(): void
+    {
+        // Kolom nama pengguna bernama `nama` (bukan `name`). Sapaan harus
+        // memakai nama dosen yang sedang login, bukan fallback "Dosen".
+        $dosen = User::create([
+            'nama' => 'Kevin Riady, A.Md.Kom',
+            'email' => 'kevin-'.uniqid().'@test.local',
+            'password' => 'rahasia123',
+            'role' => 'dosen',
+        ]);
+        $this->matikanAnalytics();
+
+        $respons = $this->actingAs($dosen)->get('/dosen/dashboard');
+
+        $respons->assertOk();
+        $respons->assertSee('Halo, Kevin Riady, A.Md.Kom', escape: false);
+        $respons->assertDontSee('Halo, Dosen', escape: false);
+    }
+
     public function test_asal_akses_kelas_ditandai(): void
     {
         $dosen = $this->dosen();

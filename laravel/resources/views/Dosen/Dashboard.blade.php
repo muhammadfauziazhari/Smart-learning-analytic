@@ -1,4 +1,4 @@
-﻿@extends('layouts.dosen')
+@extends('layouts.dosen')
 
 @section('title', 'Dashboard Dosen - EduTrack')
 @section('page-title', 'Dashboard')
@@ -33,7 +33,7 @@
         <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
                 <h2 class="text-2xl font-extrabold text-[#0B1B3D]">
-                    Halo, {{ auth()->user()?->name ?? 'Dosen' }} ðŸ‘‹
+                    Halo, {{ auth()->user()?->nama ?? 'Dosen' }} 👋
                 </h2>
                 <p class="text-sm text-royal mt-1">
                     Berikut adalah ringkasan aktivitas pembelajaran kelas Anda.
