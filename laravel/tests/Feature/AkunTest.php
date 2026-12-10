@@ -391,6 +391,9 @@ class AkunTest extends TestCase
 
         $this->assertStringContainsString('window.tabAwal = "akun"', $halamanKedua);
         $this->assertStringContainsString('Dosen 15', $halamanKedua);
+        $this->assertStringContainsString('table-fixed', $halamanKedua);
+        $this->assertStringContainsString('aria-label="Pagination Navigation"', $halamanKedua);
+        $this->assertStringContainsString('bg-amber-400', $halamanKedua);
     }
 
     public function test_semua_tab_admin_bisa_dipindah_tanpa_memuat_ulang(): void

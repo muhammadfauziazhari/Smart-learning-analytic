@@ -186,23 +186,23 @@
         </header>
 
         <div class="overflow-x-auto xl:overflow-visible">
-            <table class="w-full text-sm">
+            <table class="w-full min-w-[1100px] table-fixed text-sm xl:min-w-0">
                 <thead class="text-left text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
                     <tr>
-                        <th class="px-5 py-3 font-medium">Nama</th>
-                        <th class="px-3 py-3 font-medium">Email</th>
-                        <th class="px-3 py-3 font-medium">Nomor Induk</th>
-                        <th class="px-3 py-3 font-medium">Peran</th>
-                        <th class="px-3 py-3 font-medium text-right">Kelas Diampu</th>
-                        <th class="px-3 py-3 font-medium text-center">Mata Kuliah Terpantau</th>
-                        <th class="px-5 py-3 font-medium text-right">Aksi</th>
+                        <th class="w-[14%] px-3 py-3 font-medium">Nama</th>
+                        <th class="w-[16%] px-3 py-3 font-medium">Email</th>
+                        <th class="w-[14%] px-3 py-3 font-medium">Nomor Induk</th>
+                        <th class="w-[8%] px-3 py-3 font-medium">Peran</th>
+                        <th class="w-[8%] px-3 py-3 font-medium text-right">Kelas Diampu</th>
+                        <th class="w-[16%] px-3 py-3 font-medium text-center">Mata Kuliah Terpantau</th>
+                        <th class="w-[24%] px-3 py-3 font-medium text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($akun as $a)
-                        <tr class="hover:bg-slate-50/80 transition-colors">
-                            <td class="px-5 py-3">
-                                <div class="flex items-center gap-3">
+                        <tr class="align-middle hover:bg-slate-50/80 transition-colors">
+                            <td class="px-3 py-3">
+                                <div class="flex min-w-0 items-center gap-3">
                                     <div @class([
                                         'w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold shrink-0',
                                         'bg-gradient-to-tr from-sapphire to-royal text-white' => $a->is_active,
@@ -210,18 +210,20 @@
                                     ])>
                                         {{ str($a->nama)->substr(0, 2)->upper() }}
                                     </div>
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="font-semibold text-slate-800">{{ $a->nama }}</span>
+                                    <div class="min-w-0">
+                                        <span class="block truncate font-semibold text-slate-800" title="{{ $a->nama }}">{{ $a->nama }}</span>
                                         @unless ($a->is_active)
-                                            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">NONAKTIF</span>
+                                            <span class="mt-1 inline-flex text-[10px] font-semibold px-1.5 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">NONAKTIF</span>
                                         @endunless
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-3 py-3 text-slate-500 font-mono text-xs">{{ $a->email }}</td>
+                            <td class="px-3 py-3 text-slate-500 font-mono text-xs">
+                                <span class="block truncate" title="{{ $a->email }}">{{ $a->email }}</span>
+                            </td>
                             <td class="px-3 py-3 font-mono text-xs">
                                 @if ($a->nomor_induk)
-                                    <span class="text-slate-700">{{ $a->nomor_induk }}</span>
+                                    <span class="block truncate text-slate-700" title="{{ $a->nomor_induk }}">{{ $a->nomor_induk }}</span>
                                 @else
                                     <span class="text-amber-600">belum diisi</span>
                                 @endif
@@ -236,7 +238,7 @@
                                 @endphp
                                 <span class="text-[11px] font-semibold capitalize rounded-full border px-2.5 py-0.5 {{ $gaya }}">{{ $a->role }}</span>
                             </td>
-                            <td class="px-3 py-3 text-right text-slate-700 font-semibold">
+                            <td class="whitespace-nowrap px-3 py-3 text-right text-slate-700 font-semibold">
                                 {{ $a->kelas_diampu_count }}
                                 @if ($a->role === 'dosen' && $a->kelas_diampu_count === 0)
                                     <span class="block text-[10px] font-medium text-amber-600">belum ditugaskan</span>
@@ -245,7 +247,7 @@
                             <td class="px-3 py-3 text-center">
                                 @if ($a->role === 'dosen')
                                     <details class="relative inline-block text-left">
-                                        <summary class="{{ $tombolSekunder }} cursor-pointer list-none">
+                                        <summary class="{{ $tombolSekunder }} cursor-pointer list-none whitespace-nowrap">
                                             <i class="fa-solid fa-book-open text-amber-500"></i>
                                             {{ $a->mata_kuliah_akses_count }} mata kuliah
                                             <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
@@ -301,8 +303,8 @@
                                     <span class="text-slate-400 text-[11px]">-</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3">
-                                <div class="flex items-center justify-end gap-2">
+                            <td class="px-3 py-3">
+                                <div class="flex flex-wrap items-center justify-end gap-2">
                                     <details class="relative">
                                         <summary class="{{ $tombolSekunder }} cursor-pointer list-none">
                                             <i class="fa-solid fa-pen text-royal"></i>
@@ -378,7 +380,7 @@
 
         @if ($akun->hasPages())
             <div class="px-5 py-3 border-t border-slate-100">
-                {{ $akun->links() }}
+                {{ $akun->links('Admin.pagination-amber', ['paginationLabel' => 'akun']) }}
             </div>
         @endif
     </section>

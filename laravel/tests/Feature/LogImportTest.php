@@ -468,10 +468,17 @@ class LogImportTest extends TestCase
 
     public function test_admin_bisa_mengakses_riwayat(): void
     {
-        $this->actingAs($this->admin())
-            ->get('/admin/log-import')
+        $response = $this->actingAs($this->admin())
+            ->get('/admin/log-import');
+
+        $response
             ->assertOk()
             ->assertViewIs('Admin.LogImportHistory');
+
+        $this->assertMatchesRegularExpression(
+            '/data-target="uploadlog"[^>]*class="[^"]*\bbg-indigo-600\b/',
+            $response->getContent()
+        );
     }
 
     public function test_riwayat_menampilkan_batch_yang_sudah_selesai(): void

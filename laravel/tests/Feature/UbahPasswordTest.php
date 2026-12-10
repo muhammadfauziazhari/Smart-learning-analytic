@@ -164,15 +164,42 @@ class UbahPasswordTest extends TestCase
     {
         $dosen = $this->buat();
 
-        $this->actingAs($dosen)
-            ->get('/dosen/dashboard')
+        $html = $this->actingAs($dosen)
+            ->get('/dosen/dashboard?tab=settings')
             ->assertOk()
             ->assertSee('Ganti Password', escape: false)
             ->assertSee('action="'.route('akun.password.ubah').'"', escape: false)
             ->assertSee('name="password_lama"', escape: false)
             ->assertSee('name="password_baru"', escape: false)
             ->assertSee('name="password_baru_confirmation"', escape: false)
-            ->assertSee($dosen->email);
+            ->assertSee($dosen->email)
+            ->getContent();
+
+        $document = new \DOMDocument();
+        $document->loadHTML($html, LIBXML_NOERROR | LIBXML_NOWARNING);
+        $settings = $document->getElementById('content-settings');
+
+        $this->assertNotNull($settings);
+        $this->assertDoesNotMatchRegularExpression(
+            '/(?:^|\s)hidden(?:\s|$)/',
+            $settings->getAttribute('class'),
+            'Tab Settings harus terlihat ketika dipilih.',
+        );
+
+        for ($parent = $settings->parentNode; $parent instanceof \DOMElement; $parent = $parent->parentNode) {
+            $classes = preg_split('/\s+/', trim($parent->getAttribute('class'))) ?: [];
+
+            if (in_array('tab-content', $classes, true)) {
+                $this->assertNotContains(
+                    'hidden',
+                    $classes,
+                    sprintf(
+                        'Tab Settings tidak boleh berada di dalam tab tersembunyi (id="%s").',
+                        $parent->getAttribute('id'),
+                    ),
+                );
+            }
+        }
     }
 
     public function test_tab_settings_kaprodi_menampilkan_form_ganti_password(): void

@@ -78,6 +78,37 @@ class PenugasanTest extends TestCase
             ->assertSee($this->kelas->label());
     }
 
+    public function test_daftar_kelas_menggunakan_tabel_dan_paginasi_amber(): void
+    {
+        for ($i = 1; $i <= 10; $i++) {
+            Kelas::create([
+                'kode' => sprintf('2B%02d', $i),
+                'nama' => sprintf('Kelas Tambahan %02d', $i),
+                'mata_kuliah_id' => $this->kelas->mata_kuliah_id,
+                'prodi_id' => $this->prodi->id,
+                'tahun_akademik' => '2026/2027',
+                'semester' => 1,
+            ]);
+        }
+
+        $html = $this->actingAs($this->admin)
+            ->get('/admin/penugasan')
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('table-fixed', $html);
+        $this->assertStringContainsString('Kelas / Mata Kuliah', $html);
+        $this->assertStringContainsString('/admin/penugasan?page=2', $html);
+
+        $halamanKedua = $this->get('/admin/penugasan?page=2')
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('aria-label="Pagination Navigation"', $halamanKedua);
+        $this->assertStringContainsString('dari <span class="font-semibold text-slate-700">11</span> kelas', $halamanKedua);
+        $this->assertStringContainsString('bg-amber-400', $halamanKedua);
+    }
+
     public function test_dosen_tidak_bisa_membuka_halaman_penugasan(): void
     {
         $this->actingAs($this->dosen)

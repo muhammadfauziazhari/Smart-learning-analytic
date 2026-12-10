@@ -77,35 +77,56 @@
             <p class="text-sm">Belum ada kelas. Jalankan <span class="font-mono text-slate-600">php artisan db:seed --class=Database\Seeders\DataMasterSeeder</span></p>
         </div>
     @else
-        <div class="space-y-4">
+        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div class="overflow-x-auto xl:overflow-visible">
+                <table class="w-full min-w-[1050px] table-fixed text-xs xl:min-w-0">
+                    <thead class="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="w-[30%] px-3 py-3 font-medium">Kelas / Mata Kuliah</th>
+                            <th class="w-[14%] px-3 py-3 font-medium">Tahun Akademik</th>
+                            <th class="w-[9%] px-3 py-3 font-medium">Semester</th>
+                            <th class="w-[10%] px-3 py-3 font-medium">Prodi</th>
+                            <th class="w-[8%] px-3 py-3 font-medium text-center">Dosen</th>
+                            <th class="w-[8%] px-3 py-3 font-medium text-center">Mahasiswa</th>
+                            <th class="w-[10%] px-3 py-3 font-medium text-center">Status</th>
+                            <th class="w-[11%] px-3 py-3 font-medium text-center">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
             @foreach ($kelas as $k)
-                <details class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden group" @if (request('buka') == $k->id) open @endif>
-                    <summary class="cursor-pointer select-none list-none px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-xl bg-[#0B1B3D] text-amber-400 flex items-center justify-center shrink-0">
-                                <i class="fa-solid fa-chalkboard"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-sm font-bold text-[#0B1B3D] truncate">{{ $k->label() }}</p>
-                                <p class="text-[11px] text-slate-500 mt-0.5">
-                                    {{ $k->tahun_akademik }} - Semester {{ $k->semester }}
-                                    @if ($k->prodi) · {{ $k->prodi->kode }} @endif
-                                </p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-2 text-[11px] shrink-0">
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-cream border border-amber/30 px-2.5 py-1 font-semibold text-royal">
-                                <i class="fa-solid fa-chalkboard-user"></i>{{ $k->dosen->count() }} dosen
-                            </span>
-                            <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 border border-slate-200 px-2.5 py-1 font-semibold text-slate-600">
-                                <i class="fa-solid fa-users"></i>{{ $k->mahasiswa->count() }} mhs
-                            </span>
-                            @if ($k->dosen->isEmpty())
-                                <span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-600 text-[10px] font-semibold uppercase tracking-wider">Tanpa dosen</span>
-                            @endif
-                            <i class="fa-solid fa-chevron-down text-slate-400 ml-1 group-open:rotate-180 transition-transform"></i>
-                        </div>
-                    </summary>
+                <tr>
+                    <td colspan="8" class="p-0">
+                        <details class="group" @if (request('buka') == $k->id) open @endif>
+                            <summary aria-label="Kelola {{ $k->label() }}"
+                                class="grid cursor-pointer select-none list-none grid-cols-[30%_14%_9%_10%_8%_8%_10%_11%] items-center text-xs transition-colors hover:bg-slate-50">
+                                <span class="flex min-w-0 items-center gap-3 px-3 py-4">
+                                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B1B3D] text-amber-400">
+                                        <i class="fa-solid fa-chalkboard"></i>
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="block truncate font-bold text-[#0B1B3D]" title="{{ $k->label() }}">{{ $k->label() }}</span>
+                                        <span class="mt-0.5 block text-[11px] text-slate-500">Kode kelas: {{ $k->kode }}</span>
+                                    </span>
+                                </span>
+                                <span class="truncate px-3 py-4 text-slate-600" title="{{ $k->tahun_akademik }}">{{ $k->tahun_akademik }}</span>
+                                <span class="px-3 py-4">
+                                    <span class="inline-flex whitespace-nowrap rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">{{ $k->semester }}</span>
+                                </span>
+                                <span class="truncate px-3 py-4 text-slate-600" title="{{ $k->prodi?->kode ?? '-' }}">{{ $k->prodi?->kode ?? '-' }}</span>
+                                <span class="px-3 py-4 text-center font-semibold text-slate-700">{{ $k->dosen->count() }}</span>
+                                <span class="px-3 py-4 text-center font-semibold text-slate-700">{{ $k->mahasiswa->count() }}</span>
+                                <span class="px-2 py-4 text-center">
+                                    @if ($k->dosen->isEmpty())
+                                        <span class="inline-flex rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700">Tanpa dosen</span>
+                                    @else
+                                        <span class="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">Ditugaskan</span>
+                                    @endif
+                                </span>
+                                <span class="flex items-center justify-center gap-1 px-2 py-4 font-semibold text-royal">
+                                    Kelola
+                                    <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform group-open:rotate-180"></i>
+                                </span>
+                            </summary>
 
                     <div class="border-t border-slate-100 p-5 space-y-6 bg-slate-50/70">
 
@@ -227,12 +248,17 @@
                             </form>
                         </div>
                     </div>
-                </details>
+                        </details>
+                    </td>
+                </tr>
             @endforeach
+                    </tbody>
+                </table>
+            </div>
         </div>
 
         <div class="flex justify-end">
-            {{ $kelas->links() }}
+            {{ $kelas->links('Admin.pagination-amber', ['paginationLabel' => 'kelas']) }}
         </div>
     @endif
 </div>
