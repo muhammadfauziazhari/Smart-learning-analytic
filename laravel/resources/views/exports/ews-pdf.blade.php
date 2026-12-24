@@ -125,7 +125,7 @@
         <strong>Catatan:</strong> Status EWS pada laporan ini dihitung ulang dari skor risiko memakai ambang Dosen
         yang tersimpan: Perhatian &ge; {{ number_format((float) ($ambangEws['perhatian'] ?? 0.400) * 100, 1, ',', '') }}%,
         At-Risk &ge; {{ number_format((float) ($ambangEws['at_risk'] ?? 0.650) * 100, 1, ',', '') }}%.
-        Ambang dapat diubah Admin melalui Dashboard Admin.
+        Ambang dapat diubah Admin melalui menu Ambang EWS di panel Admin.
     </div>
 
     <div class="footer">

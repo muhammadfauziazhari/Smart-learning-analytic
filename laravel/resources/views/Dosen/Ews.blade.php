@@ -242,7 +242,7 @@
         Status dihitung ulang dari skor risiko dengan ambang Dosen:
         Perhatian ≥ {{ number_format((float) $ambangEws['perhatian'] * 100, 1, ',', '') }}%,
         At-Risk ≥ {{ number_format((float) $ambangEws['at_risk'] * 100, 1, ',', '') }}%.
-        Ambang dapat diubah Admin melalui Dashboard Admin.
+        Ambang dapat diubah Admin melalui menu Ambang EWS di panel Admin.
     </p>
 </div>
 

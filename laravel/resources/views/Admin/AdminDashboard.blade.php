@@ -57,6 +57,14 @@
     ])>
         @include('Admin.Penugasan')
     </div>
+
+    <!-- Konten: AMBANG EWS (resources/views/Admin/AmbangEws.blade.php) -->
+    <div id="content-ambang-ews" @class([
+        'tab-content space-y-6',
+        'hidden' => ($tabAktif ?? 'dashboard') !== 'ambang-ews',
+    ])>
+        @include('Admin.AmbangEws')
+    </div>
 @endsection
 
 @section('scripts')

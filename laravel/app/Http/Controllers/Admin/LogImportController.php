@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ImportBatch;
+use App\Models\LogAktivitas;
+use App\Models\LogImportError;
 use App\Services\LogCsvImporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -83,5 +86,44 @@ class LogImportController extends Controller
         abort_unless($batch->path !== null && Storage::exists($batch->path), 404);
 
         return response()->download(Storage::path($batch->path), $batch->nama_file);
+    }
+
+    /**
+     * Hapus satu batch import beserta log aktivitas, baris error, dan
+     * file arsipnya.
+     *
+     * Batch yang masih menunggu/diproses tidak dihapus supaya proses
+     * impor yang sedang berjalan tidak kehilangan induknya.
+     */
+    public function destroy(ImportBatch $batch): RedirectResponse
+    {
+        if (! $batch->selesai()) {
+            return back()->with(
+                'error',
+                "Import {$batch->nama_file} masih diproses sehingga belum dapat dihapus."
+            );
+        }
+
+        $namaFile = $batch->nama_file;
+        $jumlahLog = $batch->aktivitas()->count();
+        $path = $batch->path;
+
+        DB::transaction(function () use ($batch) {
+            LogImportError::where('import_batch_id', $batch->id)->delete();
+            LogAktivitas::where('import_batch_id', $batch->id)->delete();
+            $batch->delete();
+        });
+
+        if ($path !== null && $path !== '' && Storage::disk('local')->exists($path)) {
+            Storage::disk('local')->delete($path);
+        }
+
+        return redirect()
+            ->route('admin.logs.index')
+            ->with('success', sprintf(
+                'Import %s dihapus beserta %s baris log aktivitas dan file arsipnya.',
+                $namaFile,
+                number_format($jumlahLog, 0, ',', '.')
+            ));
     }
 }

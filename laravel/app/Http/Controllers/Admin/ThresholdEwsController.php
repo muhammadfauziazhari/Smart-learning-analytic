@@ -7,6 +7,7 @@ use App\Models\EwsThreshold;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 /**
  * Pengaturan ambang EWS (FR-17 / FRK-13).
@@ -18,6 +19,17 @@ use Illuminate\Support\Facades\Auth;
  */
 class ThresholdEwsController extends Controller
 {
+    /**
+     * Tab "Ambang EWS" di dalam halaman dashboard Admin.
+     */
+    public function index(): View
+    {
+        return view('Admin.AdminDashboard', [
+            'user' => Auth::user(),
+            'tabAktif' => 'ambang-ews',
+        ]);
+    }
+
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -33,7 +45,7 @@ class ThresholdEwsController extends Controller
         $this->simpan('kaprodi', (float) $data['kaprodi_perhatian'], (float) $data['kaprodi_at_risk']);
 
         return redirect()
-            ->to(route('admin.dashboard').'#threshold-ews')
+            ->route('admin.ambang-ews')
             ->with('success', 'Ambang EWS Dosen dan Kaprodi berhasil diperbarui.');
     }
 

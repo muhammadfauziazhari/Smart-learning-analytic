@@ -46,6 +46,7 @@
                             <th class="text-left font-medium px-5 py-3">Dikenal</th>
                             <th class="text-left font-medium px-5 py-3">Waktu</th>
                             <th class="text-left font-medium px-5 py-3">Status</th>
+                            <th class="text-right font-medium px-5 py-3">Aksi</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -105,11 +106,29 @@
                                         'bg-amber-50 text-amber-700' => in_array($batch->status, ['menunggu', 'diproses'], true),
                                     ])>{{ $batch->status }}</span>
                                 </td>
+                                <td class="px-5 py-3 text-right">
+                                    @if ($batch->selesai())
+                                        <form method="POST" action="{{ route('admin.logs.destroy', $batch) }}"
+                                            class="inline"
+                                            onsubmit="return confirm('Hapus log ini beserta seluruh baris aktivitas dan file arsipnya? Tindakan ini tidak dapat dibatalkan.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors"
+                                                title="Hapus log {{ $batch->nama_file }}">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-[11px] text-slate-400">Diproses</span>
+                                    @endif
+                                </td>
                             </tr>
 
                             @if ($batch->pesan)
                                 <tr class="bg-slate-50">
-                                    <td colspan="11" class="px-5 py-2 text-[11px] text-slate-500">
+                                    <td colspan="12" class="px-5 py-2 text-[11px] text-slate-500">
                                         {{ $batch->pesan }}
                                     </td>
                                 </tr>

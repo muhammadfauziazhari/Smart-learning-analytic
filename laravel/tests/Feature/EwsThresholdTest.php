@@ -104,7 +104,7 @@ class EwsThresholdTest extends TestCase
             'kaprodi_at_risk' => 0.800,
         ]);
 
-        $respons->assertRedirect(route('admin.dashboard').'#threshold-ews');
+        $respons->assertRedirect(route('admin.ambang-ews'));
 
         $this->assertEqualsWithDelta(0.300, EwsThreshold::untuk('dosen')->perhatian, 0.0001);
         $this->assertEqualsWithDelta(0.700, EwsThreshold::untuk('dosen')->at_risk, 0.0001);
@@ -157,12 +157,18 @@ class EwsThresholdTest extends TestCase
         ])->assertForbidden();
     }
 
-    public function test_form_ambang_tampil_di_dashboard_admin_dan_settings_kaprodi(): void
+    public function test_form_ambang_tampil_di_tab_ambang_ews_dan_settings_kaprodi(): void
     {
         $adminHtml = $this->actingAs($this->admin)->get('/admin/dashboard')->assertOk()->getContent();
         $this->assertStringContainsString('Ambang Early Warning System', $adminHtml);
         $this->assertStringContainsString('name="dosen_perhatian"', $adminHtml);
         $this->assertStringContainsString('name="kaprodi_at_risk"', $adminHtml);
+        $this->assertStringContainsString('data-target="ambang-ews"', $adminHtml);
+        $this->assertStringContainsString('id="content-ambang-ews"', $adminHtml);
+
+        $tabHtml = $this->actingAs($this->admin)->get('/admin/ambang-ews')->assertOk()->getContent();
+        $this->assertStringContainsString('window.tabAwal = "ambang-ews"', $tabHtml);
+        $this->assertStringContainsString('name="dosen_perhatian"', $tabHtml);
 
         $kaprodiHtml = $this->actingAs($this->kaprodi)
             ->get('/kaprodi/dashboard?tab=settings')

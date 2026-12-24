@@ -11,11 +11,13 @@
     //   uploadlog -> Admin/UploadLog.blade.php
     //   akun      -> Admin/Akun.blade.php
     //   penugasan -> Admin/Penugasan.blade.php
+    //   ambang-ews -> Admin/AmbangEws.blade.php
     $menus = [
         ['id' => 'dashboard', 'title' => 'Dashboard', 'label' => 'Dashboard', 'icon' => 'fa-house-chimney'],
         ['id' => 'uploadlog', 'title' => 'Upload Log', 'label' => 'Upload Log', 'icon' => 'fa-upload'],
         ['id' => 'akun', 'title' => 'Kelola Akun', 'label' => 'Kelola Akun', 'icon' => 'fa-users-gear'],
         ['id' => 'penugasan', 'title' => 'Penugasan Akademik', 'label' => 'Penugasan', 'icon' => 'fa-chalkboard-user'],
+        ['id' => 'ambang-ews', 'title' => 'Ambang EWS', 'label' => 'Ambang EWS', 'icon' => 'fa-sliders'],
     ];
 @endphp
 

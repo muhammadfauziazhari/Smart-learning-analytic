@@ -32,6 +32,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin/log-import', [LogImportController::class, 'index'])->name('admin.logs.index');
     Route::post('/admin/log-import', [LogImportController::class, 'store'])->name('admin.logs.import');
     Route::get('/admin/log-import/{batch}/unduh', [LogImportController::class, 'unduh'])->name('admin.logs.download');
+    Route::delete('/admin/log-import/{batch}', [LogImportController::class, 'destroy'])->name('admin.logs.destroy');
 
     // Kelola akun Dosen & Kaprodi
     Route::get('/admin/akun', [AkunController::class, 'index'])->name('admin.akun');
@@ -49,6 +50,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::delete('/admin/penugasan/kelas/{kelas}/mahasiswa/{enrollment}', [PenugasanController::class, 'hapusMahasiswa'])->name('admin.penugasan.mahasiswa.hapus');
 
     // Ambang EWS resmi (FR-17): Admin mengatur Dosen dan Kaprodi.
+    Route::get('/admin/ambang-ews', [ThresholdEwsController::class, 'index'])->name('admin.ambang-ews');
     Route::put('/admin/threshold-ews', [ThresholdEwsController::class, 'update'])->name('admin.threshold-ews.update');
 });
 

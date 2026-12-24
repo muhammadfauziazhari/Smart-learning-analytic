@@ -403,13 +403,13 @@ class AkunTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        // Empat menu, empat panel, urutan sama.
+        // Lima menu, lima panel, urutan sama.
         // Menu dibaca dari bagian sidebar saja; seluruh HTML mengandung
         // [data-target="${tabId}"] di dalam JavaScript switchTab.
         preg_match_all('/data-target="([^"]+)"/', $this->sidebarHtml($html), $menu);
         preg_match_all('/id="content-([^"]+)"/', $html, $tab);
 
-        $this->assertSame(['dashboard', 'uploadlog', 'akun', 'penugasan'], $menu[1]);
+        $this->assertSame(['dashboard', 'uploadlog', 'akun', 'penugasan', 'ambang-ews'], $menu[1]);
         $this->assertSame($menu[1], $tab[1]);
 
         // Tidak ada lagi menu yang berupa tautan ke halaman lain.

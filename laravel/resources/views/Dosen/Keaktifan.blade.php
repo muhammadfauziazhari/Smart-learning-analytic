@@ -318,7 +318,7 @@
                 <strong class="text-navy">Status EWS memakai ambang resmi.</strong>
                 Status dihitung ulang dari skor risiko layanan analytics (At-Risk / Perhatian / Aman)
                 memakai ambang Dosen yang tersimpan di tabel <span class="font-mono">ews_thresholds</span>.
-                Admin dapat mengubah ambang itu melalui Dashboard Admin.
+                Admin dapat mengubah ambang itu melalui menu Ambang EWS di panel Admin.
             </span>
         </div>
     </div>
