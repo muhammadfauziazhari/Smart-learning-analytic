@@ -123,7 +123,7 @@
     @if (! ($rekapTugas['kosong'] ?? true))
         <span class="ml-auto text-slate-500">
             {{ number_format($rekapTugas['ringkasan']['tugas'], 0, ',', '.') }} tugas ·
-            {{ count($rekapTugas['baris']) }} mahasiswa ·
+            {{ $rekapTugas['jumlahMahasiswa'] ?? count($rekapTugas['baris']) }} mahasiswa ·
             {{ $rekapTugas['ringkasan']['tepat'] }} tepat waktu,
             {{ $rekapTugas['ringkasan']['terlambat'] }} terlambat,
             {{ $rekapTugas['ringkasan']['tidak'] }} tidak mengumpulkan

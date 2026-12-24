@@ -13,6 +13,7 @@ use App\Services\StatistikAktivitas;
 use App\Services\StatistikDosen;
 use App\Services\StatistikKaprodi;
 use App\Services\StatistikKeaktifan;
+use App\Services\StatistikMahasiswaKaprodi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -39,6 +40,7 @@ class DashboardController extends Controller
         private StatistikAktivitas $statistikAktivitas,
         private RekapTugas $rekapTugas,
         private StatistikKeaktifan $statistikKeaktifan,
+        private StatistikMahasiswaKaprodi $statistikMahasiswaKaprodi,
     ) {}
 
     /**
@@ -88,22 +90,159 @@ class DashboardController extends Controller
             'periode' => request()->string('periode')->trim()->value() ?: null,
         ];
         $statistik = $this->statistikKaprodi->untuk($user, $filter);
-        $ews = ['high' => 0, 'medium' => 0, 'low' => 0];
+
+        // Satu mahasiswa bisa terdaftar di beberapa kelas/mata kuliah.
+        // Distribusi dan kartu risiko prodi menghitung sekali per NIM
+        // (pakai level terberat), supaya angkanya sama dengan mahasiswa unik.
+        $ews = ['high' => 0, 'medium' => 0, 'low' => 0, 'belum' => 0];
+        $urutLevel = ['low' => 1, 'medium' => 2, 'high' => 3];
+        $levelPerNim = [];
+
         foreach ($statistik['kelas'] ?? [] as $kelas) {
             foreach ($kelas['mahasiswa'] ?? [] as $mahasiswa) {
+                $nim = $mahasiswa['nim'] ?? null;
+
+                if ($nim === null) {
+                    continue;
+                }
+
                 $level = $mahasiswa['level'] ?? null;
-                if (array_key_exists($level, $ews)) {
-                    $ews[$level]++;
+                $skor = $urutLevel[$level] ?? 0;
+
+                if (! isset($levelPerNim[$nim]) || $skor > $levelPerNim[$nim]['skor']) {
+                    $levelPerNim[$nim] = ['level' => $level, 'skor' => $skor];
                 }
             }
         }
+
+        foreach ($levelPerNim as $item) {
+            $kunci = array_key_exists($item['level'], $ews) ? $item['level'] : 'belum';
+            $ews[$kunci]++;
+        }
+
+        $aktivitas = $this->statistikAktivitas->untuk($statistik['kelas'] ?? []);
+
+        // Donut clustering memakai mahasiswa unik (bukan baris per kelas)
+        // agar konsisten dengan kartu ringkasan Kaprodi.
+        $aktivitas['risiko'] = [
+            'aktif' => $ews['low'],
+            'sedang' => $ews['medium'],
+            'atRisk' => $ews['high'],
+            'belum' => $ews['belum'],
+            'total' => array_sum($ews),
+        ];
+
+        // Sub-tab di dalam menu Mahasiswa: "Daftar Mahasiswa" (bawaan) atau
+        // "Pengumpulan Tugas". Matriks tugas hanya dihitung saat diminta
+        // supaya dashboard harian tidak menanggung beban matriks.
+        $bagianMahasiswa = request()->string('bagian')->trim()->value() === 'tugas' ? 'tugas' : 'daftar';
+        $rekapTugasKaprodi = $bagianMahasiswa === 'tugas'
+            ? $this->rekapTugas->untuk($user, [
+                'mata_kuliah' => request()->string('mata_kuliah')->trim()->value() ?: null,
+                'jenis' => request()->string('jenis')->trim()->value() ?: null,
+                'kelas_id' => request()->integer('kelas_id') ?: null,
+                'q' => request()->string('q')->trim()->value() ?: null,
+            ])
+            : null;
 
         return view('Kaprodi.Dashboard', [
             'user' => $user,
             'tabAktif' => $this->tabAktif(),
             'ewsThresholds' => EwsThreshold::semua(),
+            'aktivitas' => $aktivitas,
+            'mahasiswaKaprodi' => $this->dataMahasiswaKaprodi($statistik),
+            'bagianMahasiswa' => $bagianMahasiswa,
+            'rekapTugasKaprodi' => $rekapTugasKaprodi,
             'kaprodiData' => $this->dataKaprodi($user, $filter) + ['ews' => $ews, 'filter' => $filter],
         ] + $statistik);
+    }
+
+    /**
+     * Data tab "Mahasiswa" Kaprodi (read-only).
+     *
+     * Memakai blok kelas yang sudah dihitung StatistikKaprodi supaya tidak
+     * memanggil layanan analytics dua kali, lalu menyaring per NIM untuk
+     * pencarian dan status EWS.
+     *
+     * @param  array<string, mixed>  $statistik
+     * @return array<string, mixed>
+     */
+    private function dataMahasiswaKaprodi(array $statistik): array
+    {
+        return $this->statistikMahasiswaKaprodi->untuk($statistik['kelas'] ?? [], [
+            'q' => request()->string('q')->trim()->value() ?: null,
+            'status_ews' => request()->string('status_ews')->trim()->value() ?: null,
+            'detail' => request()->string('detail')->trim()->value() ?: null,
+        ]);
+    }
+
+    /**
+     * Export CSV daftar mahasiswa prodi untuk Kaprodi (read-only).
+     *
+     * Mengikuti filter yang sama dengan tab Mahasiswa: semester, mata kuliah,
+     * kelas, pencarian, dan status EWS. Tidak ada aksi tulis apa pun.
+     */
+    public function exportMahasiswaKaprodi(Request $request)
+    {
+        $user = Auth::user();
+
+        $filter = [
+            'semester' => $request->integer('semester') ?: null,
+            'mata_kuliah' => $request->string('mata_kuliah')->trim()->value() ?: null,
+            'kelas_id' => $request->integer('kelas_id') ?: null,
+        ];
+
+        $statistik = $this->statistikKaprodi->untuk($user, $filter);
+        $data = $this->statistikMahasiswaKaprodi->untuk($statistik['kelas'] ?? [], [
+            'q' => $request->string('q')->trim()->value() ?: null,
+            'status_ews' => $request->string('status_ews')->trim()->value() ?: null,
+        ]);
+
+        $namaFile = 'mahasiswa-kaprodi-' . now()->format('Ymd-His') . '.csv';
+
+        return response()->streamDownload(function () use ($data) {
+            $out = fopen('php://output', 'w');
+            // BOM untuk Excel agar UTF-8 terbaca benar
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, [
+                'No', 'NIM', 'Nama', 'Kelas / Mata Kuliah', 'Engagement (%)', 'Klaster',
+                'Risiko (%)', 'Status EWS', 'Tindak Lanjut', 'Catatan Tindak Lanjut',
+                'Terakhir Ditindaklanjuti', 'Event', 'Hari Aktif', 'Tugas',
+            ]);
+
+            foreach ($data['baris'] as $i => $mhs) {
+                $kelas = collect($mhs['kelas_list'])
+                    ->map(fn ($k) => $k['label_kelas'])
+                    ->unique()
+                    ->join('; ');
+                $tl = $mhs['tindak_lanjut'];
+
+                fputcsv($out, [
+                    $i + 1,
+                    $mhs['nim'],
+                    $mhs['nama'],
+                    $kelas,
+                    $mhs['engagement'] === null ? '' : round($mhs['engagement'] * 100, 1),
+                    $mhs['klaster'] ?? '',
+                    $mhs['risk'] === null ? '' : number_format($mhs['risk'] * 100, 1, '.', ''),
+                    $mhs['ews']['label'] ?? '',
+                    match ($tl['status']) {
+                        'dihubungi' => 'Sudah dihubungi',
+                        'belum' => 'Belum ditindaklanjuti',
+                        default => 'Belum ada catatan',
+                    },
+                    $tl['catatan'] ?? '',
+                    $tl['waktu'] ?? '',
+                    $mhs['event'],
+                    $mhs['hari'],
+                    $mhs['tugas'],
+                ]);
+            }
+
+            fclose($out);
+        }, $namaFile, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
     }
 
     /** Data pemantauan non-analitik untuk tab Kaprodi. */
@@ -146,7 +285,16 @@ class DashboardController extends Controller
 
         return compact('kelas', 'mahasiswa', 'dosen', 'mataKuliah', 'logDosen') + [
             'semesterOptions' => Kelas::query()->untukPengguna($kaprodi)->distinct()->orderBy('semester')->pluck('semester')->filter()->values(),
-            'kelasOptions' => Kelas::query()->untukPengguna($kaprodi)->with('mataKuliah')->orderBy('kode')->get(),
+            'kelasOptions' => Kelas::query()->untukPengguna($kaprodi)
+                ->with('mataKuliah')
+                ->get()
+                ->sortBy(fn (Kelas $kelas) => sprintf(
+                    '%s|%s|%s',
+                    $kelas->mataKuliah?->kode ?? '',
+                    $kelas->kode ?? '',
+                    $kelas->nama ?? '',
+                ))
+                ->values(),
             'mataKuliahOptions' => MataKuliah::query()->untukPengguna($kaprodi)->orderBy('kode')->get(),
         ];
     }

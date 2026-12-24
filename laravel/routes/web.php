@@ -55,6 +55,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 // Route Khusus Kaprodi
 Route::middleware(['auth', 'role:kaprodi'])->group(function () {
     Route::get('/kaprodi/dashboard', [DashboardController::class, 'kaprodiDashboard'])->name('kaprodi.dashboard');
+    Route::get('/kaprodi/mahasiswa/export', [DashboardController::class, 'exportMahasiswaKaprodi'])->name('kaprodi.mahasiswa.export');
     Route::put('/kaprodi/threshold-ews', [ThresholdEwsController::class, 'updateKaprodi'])->name('kaprodi.threshold-ews.update');
 });
 

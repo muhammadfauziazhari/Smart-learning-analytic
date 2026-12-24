@@ -147,7 +147,7 @@ class KaprodiDashboardTest extends TestCase
         $respons = $this->actingAs($kaprodi)->get('/kaprodi/dashboard');
 
         $respons->assertOk();
-        $respons->assertSee('Statistik Analitik Mahasiswa');
+        $respons->assertSee('Ringkasan Engagement');
         $respons->assertSee('Ririn Anisa Sihite');
         $respons->assertSee('Aliya Putri Ramadhani');
         $respons->assertSee('Jaringan Komputer');

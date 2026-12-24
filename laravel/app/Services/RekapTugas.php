@@ -129,9 +129,21 @@ class RekapTugas
 
         foreach ($dasar['mahasiswa'] as $kunci => $dataMhs) {
             $sel = [];
+            $kelasMhs = $dataMhs['kelas_ids'] ?? null;
 
             foreach ($perMinggu as $nomorMinggu => $daftarTugas) {
-                $hasil = $this->statusMahasiswa($kunci, $daftarTugas, $kirim);
+                // Tugas kelas lain yang tidak diikuti mahasiswa ini tidak
+                // boleh dihitung sebagai "tidak mengumpulkan". Saat Kaprodi
+                // memantau semua kelas, tiap mahasiswa hanya dinilai untuk
+                // tugas kelasnya sendiri.
+                $tugasMhs = $kelasMhs === null
+                    ? $daftarTugas
+                    : array_filter(
+                        $daftarTugas,
+                        fn ($t) => array_intersect($t['kelas_ids'] ?? [], $kelasMhs) !== []
+                    );
+
+                $hasil = $this->statusMahasiswa($kunci, $tugasMhs, $kirim);
 
                 // Minggu tanpa tugas dihitung abu-abu, bukan "tidak
                 // mengumpulkan" — tidak ada apa-apa yang terlewat di sana.
@@ -200,8 +212,14 @@ class RekapTugas
 
         $hasil = [];
 
-        foreach (array_keys($dasar['mahasiswa']) as $kunci) {
-            $hasil[$kunci] = $this->rekapKirim($kunci, $dasar['tugas'], $dasar['kirim']);
+        foreach ($dasar['mahasiswa'] as $kunci => $dataMhs) {
+            $tugasMhs = array_values(array_filter(
+                $dasar['tugas'],
+                fn ($t) => isset($dataMhs['kelas_ids'])
+                    && array_intersect($t['kelas_ids'] ?? [], $dataMhs['kelas_ids']) !== []
+            ));
+
+            $hasil[$kunci] = $this->rekapKirim($kunci, $tugasMhs, $dasar['kirim']);
         }
 
         return $hasil;
@@ -378,7 +396,7 @@ class RekapTugas
      * mata kuliah sudah tercermin di filter dan kolom kode MK.
      *
      * @param  Collection<int, Kelas>  $kelas
-     * @return array<string, array{nama: string, kelas: string}>
+     * @return array<string, array{nama: string, kelas: string, kelas_ids: list<int>}>
      */
     public function mahasiswaTerpilih(Collection $kelas, ?string $cari): array
     {
@@ -404,7 +422,10 @@ class RekapTugas
             $hasil[$kunci] ??= [
                 'nama' => (string) ($b->nama ?: $b->nim),
                 'labelKelas' => [],
+                'kelas_ids' => [],
             ];
+
+            $hasil[$kunci]['kelas_ids'][(int) $b->kelas_id] = (int) $b->kelas_id;
 
             if (($label = $labelKelas->get($b->kelas_id)) !== null) {
                 $hasil[$kunci]['labelKelas'][$b->kelas_id] = $label;
@@ -413,6 +434,7 @@ class RekapTugas
 
         foreach ($hasil as &$data) {
             $data['kelas'] = implode(', ', $data['labelKelas']);
+            $data['kelas_ids'] = array_values($data['kelas_ids']);
             unset($data['labelKelas']);
         }
 
@@ -428,37 +450,48 @@ class RekapTugas
      *
      * @param  list<string>  $kodeMk
      * @param  Collection<int, Kelas>  $kelas
-     * @return list<array{nama: string, dibuat: string, tenggat: string, minggu: int, kelas: string}>
+     * @return list<array{nama: string, dibuat: string, tenggat: string, minggu: int, kelas: string, kelas_ids: list<int>}>
      */
     private function kumpulkanTugas(array $kodeMk, Collection $kelas, string $mingguAwal): array
     {
         $dibuat = DB::table('log_aktivitas')
-            ->select('context_name')
+            ->select('context_name', 'kode_mata_kuliah')
             ->selectRaw('MIN(occurred_at) as dibuat')
             ->where('event_name', LogAktivitas::EVENT_TUGAS_DIBUAT)
             ->where('context_type', LogAktivitas::KONTEKS_TUGAS)
             ->whereIn('kode_mata_kuliah', $kodeMk)
             ->whereNotNull('context_name')
-            ->groupBy('context_name')
-            ->get()
-            ->keyBy('context_name');
+            ->groupBy('context_name', 'kode_mata_kuliah')
+            ->get();
 
         if ($dibuat->isEmpty()) {
             return [];
         }
 
+        // Pemilik tugas dicocokkan dengan pola kelas DAN kode mata kuliahnya,
+        // supaya kelas "A Pagi" IF209 tidak dianggap pemilik tugas kelas
+        // "A Pagi" IF207 saat Kaprodi memantau seluruh kelas.
         $polaKelas = $kelas
-            ->map(fn (Kelas $k) => $this->kunciKelas($k))
-            ->filter()
-            ->unique()
+            ->map(fn (Kelas $k) => [
+                'id' => (int) $k->id,
+                'kode' => $k->mataKuliah?->kode,
+                'pola' => $this->kunciKelas($k),
+            ])
+            ->filter(fn ($k) => $k['pola'] !== '')
             ->values();
 
         $hasil = [];
 
-        foreach ($dibuat as $nama => $baris) {
-            $kelasPemilik = $this->kelasPemilik((string) $nama, $polaKelas);
+        foreach ($dibuat as $baris) {
+            $nama = (string) $baris->context_name;
+            $kode = (string) $baris->kode_mata_kuliah;
+            $samar = $this->kunciKelas(null, $nama);
 
-            if ($kelasPemilik === null) {
+            $pemilik = $polaKelas
+                ->filter(fn ($k) => $k['kode'] === $kode && str_contains($samar, $k['pola']))
+                ->values();
+
+            if ($pemilik->isEmpty()) {
                 continue;
             }
 
@@ -469,12 +502,13 @@ class RekapTugas
             // Tugas tanpa nomor (ATS, AAS, dan sebagian tugas IF207) tetap
             // tampil, diletakkan di minggu semester saat tugasnya dibuat.
             $hasil[] = [
-                'nama' => (string) $nama,
+                'nama' => $nama,
                 'dibuat' => $tanggalDibuat,
                 'tenggat' => $tenggat,
-                'minggu' => $this->nomorDariNama((string) $nama)
+                'minggu' => $this->nomorDariNama($nama)
                     ?? $this->nomorMinggu($tanggalDibuat, $mingguAwal),
-                'kelas' => $kelasPemilik,
+                'kelas' => $pemilik->first()['pola'],
+                'kelas_ids' => $pemilik->pluck('id')->all(),
             ];
         }
 
