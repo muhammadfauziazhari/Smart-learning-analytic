@@ -36,11 +36,6 @@
             <!-- Header Right Actions -->
             <div class="flex items-center gap-3">
                 <button type="button"
-                    class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-navy hover:bg-ivory transition-colors">
-                    <i class="fa-regular fa-bell text-sm"></i>
-                </button>
-                <div class="h-6 w-px bg-slate-200"></div>
-                <button type="button"
                     onclick="if (typeof switchTab === 'function') { switchTab('{{ auth()->user()?->role === 'kaprodi' ? 'dashboard' : 'settings' }}'); }"
                     class="flex items-center gap-2.5 px-2 py-1.5 rounded-xl hover:bg-ivory transition-colors text-left"
                     aria-label="Buka pengaturan profil">

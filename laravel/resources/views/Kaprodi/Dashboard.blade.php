@@ -115,11 +115,21 @@
                     class="px-4 py-2.5 rounded-xl text-xs text-slate-500 hover:text-slate-900 transition-all">
                     Reset
                 </a>
-                <span class="text-[11px] text-slate-500 self-center pb-1">
-                    Menampilkan {{ count($kelas) }} kelas sesuai filter.
-                </span>
             @endif
         </form>
+
+        @if ($adaFilter)
+            <div id="filter-results-notice" role="status" aria-live="polite"
+                class="fixed right-4 top-20 z-[70] flex max-w-sm items-start gap-3 rounded-xl border border-blue-200 bg-white px-4 py-3 shadow-lg">
+                <i class="fa-solid fa-circle-info mt-0.5 text-royal" aria-hidden="true"></i>
+                <p class="text-sm text-slate-700">Menampilkan {{ count($kelas) }} kelas sesuai filter.</p>
+                <button type="button" onclick="this.closest('#filter-results-notice').remove()"
+                    class="ml-auto text-slate-400 transition-colors hover:text-slate-600"
+                    aria-label="Tutup pemberitahuan">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+        @endif
 
         {{-- ------------------------------------------------ kartu ringkasan --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -429,11 +439,18 @@
                 $mahasiswa = $stat->flatMap(fn ($k) => collect($k['mahasiswa'] ?? []));
                 $engagement = $mahasiswa->pluck('engagement')->filter(fn ($v) => $v !== null);
                 $log = $logDosen['id:' . $dosen->id] ?? ($dosen->nomor_induk ? ($logDosen['nidn:' . $dosen->nomor_induk] ?? null) : null);
+                $kodeMataKuliah = $kelasDosen
+                    ->map(fn ($kelas) => $kelas->mataKuliah?->kode)
+                    ->filter()
+                    ->unique()
+                    ->values()
+                    ->all();
 
                 return [
                     'nomor_induk' => $dosen->nomor_induk,
                     'nama' => $dosen->nama,
                     'email' => $dosen->email,
+                    'kode_mata_kuliah' => $kodeMataKuliah,
                     'jumlah_kelas' => $kelasDosen->count(),
                     'jumlah_mahasiswa' => $mahasiswa->pluck('nim')->filter()->unique()->count(),
                     'total_event' => $stat->sum(fn ($k) => (int) ($k['totalEvent'] ?? 0)),
@@ -448,6 +465,12 @@
                     'log_aksi_teratas' => $log['aksi_teratas'] ?? [],
                 ];
             });
+            $mkDosenDipilih = (string) request()->query('dosen_mata_kuliah', '');
+            if ($mkDosenDipilih !== '') {
+                $daftarDosen = $daftarDosen
+                    ->filter(fn ($dosen) => in_array($mkDosenDipilih, $dosen['kode_mata_kuliah'], true))
+                    ->values();
+            }
             $totalDosenBerisiko = $daftarDosen->filter(fn ($d) => $d['risiko_tinggi'] > 0 || $d['perhatian'] > 0)->count();
             $dosenAktifLog = $daftarDosen->filter(fn ($d) => $d['log_total'] > 0)->count();
         @endphp
@@ -457,9 +480,36 @@
             <p class="text-xs text-slate-500 mt-0.5">Pemantauan aktivitas dosen dan sebaran risiko mahasiswa pada kelas yang diampu. Kolom aktivitas menampilkan event LMS yang dilakukan dosen (dari log yang diimpor). Halaman ini untuk pemantauan, bukan mengubah nilai atau aktivitas pembelajaran.</p>
         </div>
 
+        <form method="GET" action="{{ route('kaprodi.dashboard') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <input type="hidden" name="tab" value="dosen">
+            <div class="min-w-[260px]">
+                <label for="dosen-filter-mk" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    Pilih mata kuliah
+                </label>
+                <select id="dosen-filter-mk" name="dosen_mata_kuliah" required
+                    class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-navy focus:border-royal focus:bg-white focus:outline-none">
+                    <option value="" disabled @selected($mkDosenDipilih === '')>Pilih mata kuliah terlebih dahulu</option>
+                    @foreach ($kaprodiData['mataKuliahOptions'] as $mk)
+                        <option value="{{ $mk->kode }}" @selected($mkDosenDipilih === $mk->kode)>
+                            {{ $mk->kode }} - {{ $mk->nama }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+            <button type="submit"
+                class="h-11 rounded-xl bg-[#0F3C8A] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0B1B3D]">
+                Tampilkan dosen
+            </button>
+        </form>
+
+        @if ($mkDosenDipilih === '')
+            <div role="status" class="rounded-2xl border border-blue-100 bg-blue-50 p-5 text-sm text-blue-800">
+                Pilih mata kuliah terlebih dahulu untuk melihat dosen pengampunya.
+            </div>
+        @else
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-                <p class="text-[11px] uppercase tracking-wider text-slate-500">Total dosen</p>
+                <p class="text-[11px] uppercase tracking-wider text-slate-500">Dosen pengampu</p>
                 <p class="text-2xl font-bold text-navy mt-1">{{ number_format($daftarDosen->count(), 0, ',', '.') }}</p>
             </div>
             <div class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -589,11 +639,12 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="11" class="px-5 py-8 text-center text-slate-500">Belum ada data dosen pada program studi ini.</td></tr>
+                    <tr><td colspan="11" class="px-5 py-8 text-center text-slate-500">Belum ada dosen pengampu untuk mata kuliah ini.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
+        @endif
     </div>
 
     <!-- Konten: MATA KULIAH -->
@@ -601,13 +652,16 @@
         <div><h2 class="text-xl font-bold text-navy">Mata Kuliah</h2><p class="text-xs text-slate-500 mt-0.5">Daftar mata kuliah, dosen pengampu, kelas, dan aktivitas pembelajaran.</p></div>
         <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3">Kode</th><th class="px-5 py-3">Mata Kuliah</th><th class="px-5 py-3">Semester</th><th class="px-5 py-3">Kelas</th><th class="px-5 py-3">Mahasiswa</th><th class="px-5 py-3">Dosen Pengampu</th></tr></thead><tbody class="divide-y divide-slate-100">
             @forelse ($kaprodiData['mataKuliah'] as $mk)
-                <tr><td class="px-5 py-3 font-semibold text-navy">{{ $mk->kode }}</td><td class="px-5 py-3">{{ $mk->nama }}</td><td class="px-5 py-3">{{ $mk->semester ?: '—' }}</td><td class="px-5 py-3">{{ $mk->kelas->count() }}</td><td class="px-5 py-3">{{ $mk->kelas->flatMap->mahasiswa->unique('nim')->count() }}</td><td class="px-5 py-3 text-slate-500">{{ $mk->kelas->flatMap->dosen->pluck('nama')->unique()->join(', ') ?: 'Belum ditetapkan' }}</td></tr>
+                <tr><td class="px-5 py-3 font-semibold text-navy">{{ $mk->kode }}</td><td class="px-5 py-3">{{ $mk->nama }}</td><td class="px-5 py-3">{{ $mk->kelas->pluck('semester')->filter()->unique()->sort()->join(', ') ?: ($mk->semester ?: '—') }}</td><td class="px-5 py-3">{{ $mk->kelas->count() }}</td><td class="px-5 py-3">{{ $mk->kelas->flatMap->mahasiswa->unique('nim')->count() }}</td><td class="px-5 py-3 text-slate-500">{{ $mk->kelas->flatMap->dosen->pluck('nama')->unique()->join(', ') ?: 'Belum ditetapkan' }}</td></tr>
             @empty
                 <tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">Belum ada mata kuliah pada program studi ini.</td></tr>
             @endforelse
         </tbody></table></div>
     </div>
 
+    <div id="content-pemantauan-unggahan" @class(['tab-content space-y-6', 'hidden' => ($tabAktif ?? 'dashboard') !== 'pemantauan-unggahan'])>
+        @include('Kaprodi.PemantauanUnggahan')
+    </div>
     
     <div id="content-laporan" @class(['tab-content space-y-6', 'hidden' => ($tabAktif ?? 'dashboard') !== 'laporan'])>
         <div><h2 class="text-xl font-bold text-navy">Laporan Pembelajaran</h2><p class="text-xs text-slate-500 mt-0.5">Ringkasan aktivitas mahasiswa dan pembelajaran pada program studi Anda.</p></div>
@@ -691,6 +745,11 @@
                 perbaruiKelas();
             });
         })();
+
+        const filterResultsNotice = document.getElementById('filter-results-notice');
+        if (filterResultsNotice) {
+            window.setTimeout(() => filterResultsNotice.remove(), 6000);
+        }
     </script>
 
     {{-- Animasi angka/bar/donut: mulai dari 0 lalu naik ke nilai asli.

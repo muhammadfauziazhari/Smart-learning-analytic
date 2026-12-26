@@ -8,6 +8,7 @@ use App\Models\EwsTindakLanjut;
 use App\Models\Kelas;
 use App\Models\MataKuliah;
 use App\Models\User;
+use App\Services\PemantauanUnggahan;
 use App\Services\RekapTugas;
 use App\Services\StatistikAktivitas;
 use App\Services\StatistikDosen;
@@ -27,7 +28,7 @@ class DashboardController extends Controller
      * @var list<string>
      */
     private const TAB_KAPRODI = [
-        'dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'laporan', 'settings',
+        'dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'pemantauan-unggahan', 'laporan', 'settings',
     ];
 
     private const TAB_DOSEN = [
@@ -41,6 +42,7 @@ class DashboardController extends Controller
         private RekapTugas $rekapTugas,
         private StatistikKeaktifan $statistikKeaktifan,
         private StatistikMahasiswaKaprodi $statistikMahasiswaKaprodi,
+        private PemantauanUnggahan $pemantauanUnggahan,
     ) {}
 
     /**
@@ -83,6 +85,14 @@ class DashboardController extends Controller
     public function kaprodiDashboard()
     {
         $user = Auth::user();
+        $tanggalJumat = request()->query('jumat_pertama');
+        $tanggalJumatInput = $tanggalJumat === null
+            ? null
+            : (is_string($tanggalJumat) ? $tanggalJumat : 'invalid');
+        $tanggalPertemuan = request()->query('tanggal_pertemuan', []);
+        $tanggalPertemuan = is_array($tanggalPertemuan) ? $tanggalPertemuan : [];
+        $pemantauanUnggahan = $this->pemantauanUnggahan->untukPilot($tanggalJumatInput, $tanggalPertemuan);
+        $tabAktif = $this->tabAktif();
         $filter = [
             'semester' => request()->integer('semester') ?: null,
             'mata_kuliah' => request()->string('mata_kuliah')->trim()->value() ?: null,
@@ -147,7 +157,8 @@ class DashboardController extends Controller
 
         return view('Kaprodi.Dashboard', [
             'user' => $user,
-            'tabAktif' => $this->tabAktif(),
+            'tabAktif' => $tabAktif,
+            'pemantauanUnggahan' => $pemantauanUnggahan,
             'ewsThresholds' => EwsThreshold::semua(),
             'aktivitas' => $aktivitas,
             'mahasiswaKaprodi' => $this->dataMahasiswaKaprodi($statistik),
@@ -268,7 +279,9 @@ class DashboardController extends Controller
             ->when($kaprodi->prodi_id === null,
                 fn ($query) => $query->whereRaw('1 = 0'),
                 fn ($query) => $query->where('prodi_id', $kaprodi->prodi_id))
-            ->with(['kelasDiampu' => fn ($query) => $query->whereIn('kelas.id', $kelas->modelKeys())])
+            ->with(['kelasDiampu' => fn ($query) => $query
+                ->whereIn('kelas.id', $kelas->modelKeys())
+                ->with('mataKuliah')])
             ->orderBy('nama')
             ->get();
 

@@ -74,6 +74,18 @@ class RekapTugas
 
     public const TANPA_TUGAS = 'tidak_ada_tugas';
 
+    /** Nomor minggu eksplisit dari nama tugas, untuk fitur yang memakai aturan minggu yang sama. */
+    public function nomorMingguTugas(string $nama): ?int
+    {
+        return $this->nomorDariNama($nama);
+    }
+
+    /** Tanggal Senin awal semester menurut konvensi kalender yang dipakai rekap tugas. */
+    public function awalMingguSemester(Kelas $kelas): string
+    {
+        return $this->mingguAwalSemester($kelas);
+    }
+
     /**
      * Matriks mahasiswa x minggu untuk tab "Pengumpulan Tugas".
      *

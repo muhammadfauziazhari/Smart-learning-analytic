@@ -155,6 +155,88 @@ class KaprodiDashboardTest extends TestCase
         $respons->assertSee('FR-12a');
     }
 
+    public function test_tab_mata_kuliah_menampilkan_semester_dari_kelas(): void
+    {
+        $kaprodi = $this->kaprodi($this->prodi->id);
+        config(['services.analytics.url' => 'http://127.0.0.1:9/api']);
+        Http::fake(fn () => throw new ConnectionException('layanan mati'));
+
+        $this->kelasLengkap($this->prodi, 'IF209', 'Jaringan Komputer', [
+            '3312501013' => 'Ririn',
+        ]);
+
+        $this->actingAs($kaprodi)
+            ->get('/kaprodi/dashboard?tab=mata-kuliah')
+            ->assertOk()
+            ->assertSee(
+                '<td class="px-5 py-3">Jaringan Komputer</td><td class="px-5 py-3">2</td>',
+                false
+            );
+    }
+
+    public function test_hasil_filter_kelas_ditampilkan_sebagai_popup_pemberitahuan(): void
+    {
+        $kaprodi = $this->kaprodi($this->prodi->id);
+        config(['services.analytics.url' => 'http://127.0.0.1:9/api']);
+        Http::fake(fn () => throw new ConnectionException('layanan mati'));
+
+        $kelas = $this->kelasLengkap($this->prodi, 'IF209', 'Jaringan Komputer', [
+            '3312501013' => 'Ririn',
+        ]);
+
+        $this->actingAs($kaprodi)
+            ->get("/kaprodi/dashboard?tab=dashboard&mata_kuliah=IF209&kelas_id={$kelas->id}&semester=2")
+            ->assertOk()
+            ->assertSee('id="filter-results-notice"', false)
+            ->assertSee('class="fixed right-4 top-20', false)
+            ->assertSee('Menampilkan 1 kelas sesuai filter.');
+    }
+
+    public function test_tab_dosen_mewajibkan_pilihan_mata_kuliah_dan_menyaring_pengampu(): void
+    {
+        $kaprodi = $this->kaprodi($this->prodi->id);
+        config(['services.analytics.url' => 'http://127.0.0.1:9/api']);
+        Http::fake(fn () => throw new ConnectionException('layanan mati'));
+
+        $kelasJaringan = $this->kelasLengkap($this->prodi, 'IF209', 'Jaringan Komputer', []);
+        $kelasProyek = $this->kelasLengkap($this->prodi, 'IF207', 'Proyek Pembuatan Prototipe', []);
+        $dosenJaringan = User::create([
+            'nama' => 'Dosen Jaringan',
+            'email' => 'dosen-jaringan@test.local',
+            'password' => 'rahasia123',
+            'role' => 'dosen',
+            'prodi_id' => $this->prodi->id,
+        ]);
+        $dosenProyek = User::create([
+            'nama' => 'Dosen Proyek',
+            'email' => 'dosen-proyek@test.local',
+            'password' => 'rahasia123',
+            'role' => 'dosen',
+            'prodi_id' => $this->prodi->id,
+        ]);
+        $kelasJaringan->dosen()->attach($dosenJaringan->id, ['peran' => 'pengampu']);
+        $kelasProyek->dosen()->attach($dosenProyek->id, ['peran' => 'pengampu']);
+
+        $tanpaFilter = $this->actingAs($kaprodi)->get('/kaprodi/dashboard?tab=dosen');
+        $tanpaFilter->assertOk()->assertSee('Pilih mata kuliah terlebih dahulu untuk melihat dosen pengampunya.');
+        $html = $tanpaFilter->getContent();
+        $awal = strpos($html, 'id="content-dosen"');
+        $akhir = strpos($html, 'id="content-mata-kuliah"', $awal);
+        $kontenDosen = substr($html, $awal, $akhir - $awal);
+        $this->assertStringNotContainsString('Dosen Jaringan', $kontenDosen);
+        $this->assertStringNotContainsString('Dosen Proyek', $kontenDosen);
+
+        $terfilter = $this->actingAs($kaprodi)
+            ->get('/kaprodi/dashboard?tab=dosen&dosen_mata_kuliah=IF209');
+        $terfilter->assertOk()->assertSee('Jaringan Komputer');
+        $html = $terfilter->getContent();
+        $awal = strpos($html, 'id="content-dosen"');
+        $akhir = strpos($html, 'id="content-mata-kuliah"', $awal);
+        $kontenDosen = substr($html, $awal, $akhir - $awal);
+        $this->assertStringContainsString('Dosen Jaringan', $kontenDosen);
+        $this->assertStringNotContainsString('Dosen Proyek', $kontenDosen);
+    }
+
     public function test_jendela_analisis_melingkupi_seluruh_semester_kelas(): void
     {
         $kaprodi = $this->kaprodi($this->prodi->id);
