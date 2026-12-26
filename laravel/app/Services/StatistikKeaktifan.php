@@ -247,7 +247,7 @@ class StatistikKeaktifan
         $tahunAkademik = (string) $kelas->tahun_akademik;
         $tahun = preg_match('/^(\d{4})/', trim($tahunAkademik), $m) === 1 ? (int) $m[1] : (int) date('Y');
 
-        [$tahunAwal, $bulanAwal, $tahunAkhir, $bulanAkhir] = $kelas->semester === 1
+        [$tahunAwal, $bulanAwal, $tahunAkhir, $bulanAkhir] = ((int) $kelas->semester % 2 === 1)
             ? [$tahun, 8, $tahun + 1, 1]
             : [$tahun + 1, 2, $tahun + 1, 7];
 

@@ -27,7 +27,7 @@ class DashboardController extends Controller
      * @var list<string>
      */
     private const TAB_KAPRODI = [
-        'dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'ews', 'laporan', 'settings',
+        'dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'laporan', 'settings',
     ];
 
     private const TAB_DOSEN = [

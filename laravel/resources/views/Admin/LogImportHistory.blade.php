@@ -77,7 +77,7 @@
                                 <td class="px-5 py-3 text-slate-600">{{ $batch->tahun_akademik ?: '-' }}</td>
                                 <td class="px-5 py-3">
                                     @if ($batch->semester_label)
-                                        <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">{{ $batch->semester_label }}</span>
+                                        <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">{{ is_numeric($batch->semester_label) ? 'Semester ' . $batch->semester_label : $batch->semester_label }}</span>
                                     @else
                                         <span class="text-slate-600">-</span>
                                     @endif

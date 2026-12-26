@@ -33,7 +33,8 @@ class SusunKelasDariLog extends Command
                             {--prodi= : Kode prodi tujuan, mis. TI}
                             {--kode-kelas=A : Kode kelas yang dibuat}
                             {--tahun-akademik= : Contoh 2025/2026}
-                            {--semester= : 1 atau 2}
+                            {--semester= : 1 sampai 8}
+                            {--mata-kuliah=* : Kode mata kuliah tertentu}
                             {--awalan-nim=3312 : Awalan NIM yang diakui, pisahkan dengan koma}
                             {--dry-run : Tampilkan rencana tanpa menyimpan}';
 
@@ -104,6 +105,8 @@ class SusunKelasDariLog extends Command
      */
     private function mataKuliahDariLog(): array
     {
+        $filterMk = array_values(array_filter((array) $this->option('mata-kuliah')));
+
         return DB::table('log_aktivitas')
             ->selectRaw('kode_mata_kuliah as kode')
             ->selectRaw('MAX(nama_mata_kuliah) as nama')
@@ -112,6 +115,7 @@ class SusunKelasDariLog extends Command
             ->selectRaw('MAX(occurred_at) as akhir')
             ->whereNotNull('kode_mata_kuliah')
             ->where('kode_mata_kuliah', '<>', '')
+            ->when($filterMk !== [], fn ($q) => $q->whereIn('kode_mata_kuliah', $filterMk))
             ->groupBy('kode_mata_kuliah')
             ->orderBy('kode_mata_kuliah')
             ->get()
@@ -219,7 +223,7 @@ class SusunKelasDariLog extends Command
             ? $tahunOpsi
             : ($bulan >= 8 ? "{$tahun}/".($tahun + 1) : ($tahun - 1)."/{$tahun}");
 
-        $semester = in_array((string) $semesterOpsi, ['1', '2'], true)
+        $semester = preg_match('/^[1-8]$/', (string) $semesterOpsi) === 1
             ? (int) $semesterOpsi
             : ($bulan >= 8 || $bulan === 1 ? 1 : 2);
 

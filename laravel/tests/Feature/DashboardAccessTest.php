@@ -144,7 +144,7 @@ class DashboardAccessTest extends TestCase
         $kaprodi = $this->createUser('kaprodi');
         $kaprodiHtml = $this->actingAs($kaprodi)->get('/kaprodi/dashboard')->assertOk()->getContent();
         $this->assertSame(
-            ['dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'ews', 'laporan', 'settings'],
+            ['dashboard', 'mahasiswa', 'dosen', 'mata-kuliah', 'laporan', 'settings'],
             $this->menuIdsFrom($kaprodiHtml),
         );
     }

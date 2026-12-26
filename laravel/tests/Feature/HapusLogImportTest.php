@@ -2,11 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Enrollment;
 use App\Models\ImportBatch;
+use App\Models\Kelas;
 use App\Models\LogAktivitas;
 use App\Models\LogImportError;
+use App\Models\MataKuliah;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -199,5 +203,116 @@ class HapusLogImportTest extends TestCase
             ->assertSee($aksi, escape: false)
             ->assertSee($methodDelete, escape: false)
             ->assertSee('Hapus log ini beserta seluruh baris aktivitas dan file arsipnya?', escape: false);
+    }
+
+    public function test_hapus_batch_terakhir_ikut_membersihkan_penugasan_dan_akun_dosen_otomatis(): void
+    {
+        Storage::fake('local');
+
+        $admin = $this->pengguna('admin', 'admin@hapus.local');
+        $dosenManual = User::create([
+            'nama' => 'Dosen Manual',
+            'email' => 'dosen@gmail.com',
+            'nomor_induk' => '197901132021211003',
+            'password' => 'rahasia123',
+            'role' => 'dosen',
+        ]);
+        $dosenOtomatis = User::create([
+            'nama' => 'Dosen Dari Log',
+            'email' => 'dosen-log@edutrack.local',
+            'nomor_induk' => '317258',
+            'password' => 'rahasia123',
+            'role' => 'dosen',
+        ]);
+
+        $mk = MataKuliah::create(['kode' => 'IF209', 'nama' => 'Jaringan Komputer', 'sks' => 3]);
+        $kelas = Kelas::create([
+            'kode' => 'A Pagi',
+            'nama' => 'Kelas A Pagi',
+            'mata_kuliah_id' => $mk->id,
+            'tahun_akademik' => '2025/2026',
+            'semester' => 2,
+        ]);
+
+        DB::table('kelas_dosen')->insert([
+            ['kelas_id' => $kelas->id, 'user_id' => $dosenManual->id, 'peran' => 'pengampu'],
+            ['kelas_id' => $kelas->id, 'user_id' => $dosenOtomatis->id, 'peran' => 'pengampu'],
+        ]);
+        DB::table('dosen_mata_kuliah')->insert([
+            'user_id' => $dosenOtomatis->id,
+            'mata_kuliah_id' => $mk->id,
+        ]);
+        Enrollment::create(['kelas_id' => $kelas->id, 'nim' => '3312501013', 'nama' => 'Budi']);
+
+        $batch = $this->batch($admin);
+        $this->log($batch, 'sidik-1');
+        DB::table('hasil_analitik')->insert([
+            'kode_mata_kuliah' => 'IF209',
+            'periode_awal' => '2026-09',
+            'periode_akhir' => '2026-10',
+            'nim' => '3312501013',
+            'engagement_rate' => 0.75,
+            'cluster_label' => 'Aktif',
+            'risk_score' => 0.25,
+            'risk_level' => 'low',
+            'batch_id' => $batch->id,
+        ]);
+        DB::table('ews_tindak_lanjut')->insert([
+            'dosen_id' => $dosenOtomatis->id,
+            'nim' => '3312501013',
+            'kode_mata_kuliah' => 'IF209',
+            'status' => 'dihubungi',
+        ]);
+
+        $this->actingAs($admin)
+            ->delete("/admin/log-import/{$batch->id}")
+            ->assertRedirect(route('admin.logs.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('mata_kuliahs', ['id' => $mk->id]);
+        $this->assertDatabaseMissing('kelas', ['id' => $kelas->id]);
+        $this->assertDatabaseMissing('kelas_dosen', ['kelas_id' => $kelas->id]);
+        $this->assertDatabaseMissing('kelas_mahasiswa', ['kelas_id' => $kelas->id]);
+        $this->assertDatabaseMissing('dosen_mata_kuliah', ['mata_kuliah_id' => $mk->id]);
+        $this->assertDatabaseMissing('hasil_analitik', ['kode_mata_kuliah' => 'IF209']);
+        $this->assertDatabaseMissing('ews_tindak_lanjut', ['kode_mata_kuliah' => 'IF209']);
+        $this->assertDatabaseMissing('users', ['id' => $dosenOtomatis->id]);
+
+        // Akun admin dan dosen manual/seeder tetap dipertahankan.
+        $this->assertDatabaseHas('users', ['id' => $admin->id]);
+        $this->assertDatabaseHas('users', ['id' => $dosenManual->id]);
+    }
+
+    public function test_perintah_bersihkan_yatim_menghapus_data_tanpa_log(): void
+    {
+        $dosenOtomatis = User::create([
+            'nama' => 'Dosen Yatim',
+            'email' => 'yatim@edutrack.local',
+            'nomor_induk' => '318280',
+            'password' => 'rahasia123',
+            'role' => 'dosen',
+        ]);
+        $mk = MataKuliah::create(['kode' => 'IF207', 'nama' => 'Proyek Pembuatan Prototipe', 'sks' => 4]);
+        $kelas = Kelas::create([
+            'kode' => 'A Malam',
+            'nama' => 'Kelas A Malam',
+            'mata_kuliah_id' => $mk->id,
+            'tahun_akademik' => '2025/2026',
+            'semester' => 2,
+        ]);
+        DB::table('kelas_dosen')->insert([
+            'kelas_id' => $kelas->id,
+            'user_id' => $dosenOtomatis->id,
+            'peran' => 'pengampu',
+        ]);
+        Enrollment::create(['kelas_id' => $kelas->id, 'nim' => '3312501099', 'nama' => 'Ani']);
+
+        $this->artisan('log:bersihkan-yatim')->assertSuccessful();
+
+        $this->assertDatabaseMissing('mata_kuliahs', ['id' => $mk->id]);
+        $this->assertDatabaseMissing('kelas', ['id' => $kelas->id]);
+        $this->assertDatabaseMissing('kelas_dosen', ['kelas_id' => $kelas->id]);
+        $this->assertDatabaseMissing('kelas_mahasiswa', ['kelas_id' => $kelas->id]);
+        $this->assertDatabaseMissing('users', ['id' => $dosenOtomatis->id]);
     }
 }

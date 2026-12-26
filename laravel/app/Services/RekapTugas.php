@@ -615,8 +615,9 @@ class RekapTugas
         $tahun = (string) $kelas->tahun_akademik;
         $awalTahun = preg_match('/^(\d{4})/', trim($tahun), $m) === 1 ? (int) $m[1] : (int) date('Y');
 
-        $bulan = $kelas->semester === 1 ? 8 : 2;
-        $tahunBulan = $kelas->semester === 1 ? $awalTahun : $awalTahun + 1;
+        $ganjil = ((int) $kelas->semester % 2 === 1);
+        $bulan = $ganjil ? 8 : 2;
+        $tahunBulan = $ganjil ? $awalTahun : $awalTahun + 1;
 
         $awalBulan = sprintf('%04d-%02d-01', $tahunBulan, $bulan);
 

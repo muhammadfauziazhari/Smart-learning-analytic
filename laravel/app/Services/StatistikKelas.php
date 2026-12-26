@@ -448,7 +448,7 @@ class StatistikKelas
             $terpakai = $tersedia->only(array_keys($bulanSemester));
 
             if ($terpakai->isNotEmpty()) {
-                $asal = 'semester '.($kelas->semester === 1 ? 'ganjil' : 'genap')
+                $asal = 'semester '.(((int) $kelas->semester % 2 === 1) ? 'ganjil' : 'genap')
                     .' '.$kelas->tahun_akademik;
             } else {
                 $terpakai = $tersedia;
@@ -497,7 +497,7 @@ class StatistikKelas
 
         $awalTahun = (int) $m[1];
 
-        $bulan = $kelas->semester === 1
+        $bulan = ((int) $kelas->semester % 2 === 1)
             ? [[$awalTahun, 8], [$awalTahun, 9], [$awalTahun, 10], [$awalTahun, 11], [$awalTahun, 12], [$awalTahun + 1, 1]]
             : [[$awalTahun + 1, 2], [$awalTahun + 1, 3], [$awalTahun + 1, 4], [$awalTahun + 1, 5], [$awalTahun + 1, 6], [$awalTahun + 1, 7]];
 

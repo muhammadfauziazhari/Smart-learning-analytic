@@ -294,9 +294,9 @@
                         Skor engagement belum tersedia untuk kelas yang tampil.
                     @endif
                 </p>
-                <a href="{{ route('kaprodi.dashboard', ['tab' => 'ews']) }}"
+                <a href="{{ route('kaprodi.dashboard', ['tab' => 'mahasiswa']) }}"
                     class="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F3C8A] hover:bg-[#0B1B3D] px-4 py-2.5 text-xs font-semibold text-white transition-all">
-                    Lihat EWS Prodi <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                    Lihat Daftar Mahasiswa <i class="fa-solid fa-arrow-right text-[10px]"></i>
                 </a>
             </section>
         </div>
@@ -608,27 +608,7 @@
         </tbody></table></div>
     </div>
 
-    <!-- Konten: EWS -->
-    <div id="content-ews" @class([
-        'tab-content space-y-6',
-        'hidden' => ($tabAktif ?? 'dashboard') !== 'ews',
-    ])>
-        @php $ewsAnalyzed = array_sum($kaprodiData['ews']); @endphp
-        <div><h2 class="text-xl font-bold text-navy">Early Warning System</h2><p class="text-xs text-slate-500 mt-0.5">Mahasiswa yang membutuhkan perhatian berdasarkan hasil analitik yang tersedia.</p></div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach (['high' => ['At-Risk', 'text-rose-600'], 'medium' => ['Perhatian', 'text-amber-600'], 'low' => ['Aman', 'text-emerald-600']] as $level => [$label, $warna])
-                <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[11px] uppercase tracking-wider text-slate-500">{{ $label }}</p><p class="text-2xl font-bold {{ $warna }} mt-1">{{ $ewsAnalyzed === 0 ? '—' : number_format($kaprodiData['ews'][$level], 0, ',', '.') }}</p></div>
-            @endforeach
-            <div class="rounded-xl border border-slate-200 bg-white p-4"><p class="text-[11px] uppercase tracking-wider text-slate-500">Total dianalisis</p><p class="text-2xl font-bold text-navy mt-1">{{ $ewsAnalyzed === 0 ? '—' : number_format($ewsAnalyzed, 0, ',', '.') }}</p></div>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-x-auto"><table class="w-full text-sm"><thead class="bg-slate-50 text-left text-xs uppercase tracking-wider text-slate-500"><tr><th class="px-5 py-3">Mahasiswa</th><th class="px-5 py-3">Mata Kuliah</th><th class="px-5 py-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">
-            @foreach (collect($kelas)->flatMap(fn ($k) => collect($k['mahasiswa'] ?? [])->map(fn ($m) => $m + ['mataKuliah' => $k['nama'] ?? '—']))->filter(fn ($m) => in_array($m['level'] ?? null, ['high', 'medium'], true))->take(20) as $mhs)
-                <tr><td class="px-5 py-3"><span class="font-semibold text-navy">{{ $mhs['nama'] }}</span><span class="block text-xs text-slate-500">{{ $mhs['nim'] }}</span></td><td class="px-5 py-3">{{ $mhs['mataKuliah'] }}</td><td class="px-5 py-3 font-semibold {{ ($mhs['level'] ?? '') === 'high' ? 'text-rose-600' : 'text-amber-600' }}">{{ ($mhs['level'] ?? '') === 'high' ? 'At-Risk' : 'Perhatian' }}</td></tr>
-            @endforeach
-        </tbody></table></div>
-    </div>
-
-    <!-- Konten: LAPORAN -->
+    
     <div id="content-laporan" @class(['tab-content space-y-6', 'hidden' => ($tabAktif ?? 'dashboard') !== 'laporan'])>
         <div><h2 class="text-xl font-bold text-navy">Laporan Pembelajaran</h2><p class="text-xs text-slate-500 mt-0.5">Ringkasan aktivitas mahasiswa dan pembelajaran pada program studi Anda.</p></div>
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">

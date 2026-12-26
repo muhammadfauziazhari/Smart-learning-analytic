@@ -63,8 +63,9 @@
                     <label for="semester_label" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">Semester</label>
                     <select id="semester_label" name="semester_label" class="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-[#0B1B3D] focus:border-royal focus:bg-white focus:outline-none">
                         <option value="">Pilih semester (opsional)</option>
-                        <option value="Ganjil" @selected(old('semester_label') === 'Ganjil')>Ganjil</option>
-                        <option value="Genap" @selected(old('semester_label') === 'Genap')>Genap</option>
+                        @foreach (range(1, 8) as $sem)
+                            <option value="{{ $sem }}" @selected((string) old('semester_label') === (string) $sem)>Semester {{ $sem }}</option>
+                        @endforeach
                     </select>
                 </div>
             </div>
@@ -195,7 +196,13 @@
                                 <span class="truncate max-w-[220px] inline-block align-bottom" title="{{ $batch->nama_file }}">{{ $batch->nama_file }}</span>
                             </td>
                             <td class="px-5 py-3 text-slate-600">{{ $batch->tahun_akademik ?: '-' }}</td>
-                            <td class="px-5 py-3 text-slate-600">{{ $batch->semester_label ?: '-' }}</td>
+                            <td class="px-5 py-3 text-slate-600">
+                                @if ($batch->semester_label)
+                                    {{ is_numeric($batch->semester_label) ? 'Semester ' . $batch->semester_label : $batch->semester_label }}
+                                @else
+                                    -
+                                @endif
+                            </td>
                             <td class="px-5 py-3">{{ number_format($batch->jumlah_baris, 0, ',', '.') }}</td>
                             <td class="px-5 py-3 text-slate-500">{{ $batch->finished_at?->translatedFormat('d M Y H:i') ?? $batch->created_at->translatedFormat('d M Y H:i') }}</td>
                             <td class="px-5 py-3 text-slate-500">{{ $batch->admin?->name ?? $batch->admin?->nama ?? 'admin' }}</td>

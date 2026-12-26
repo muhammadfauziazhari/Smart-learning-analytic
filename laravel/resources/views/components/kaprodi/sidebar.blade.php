@@ -10,7 +10,6 @@
         ['id' => 'mahasiswa', 'title' => 'Mahasiswa', 'label' => 'Mahasiswa', 'icon' => 'fa-user-graduate'],
         ['id' => 'dosen', 'title' => 'Dosen', 'label' => 'Dosen', 'icon' => 'fa-chalkboard-user'],
         ['id' => 'mata-kuliah', 'title' => 'Mata Kuliah', 'label' => 'Mata Kuliah', 'icon' => 'fa-book-open'],
-        ['id' => 'ews', 'title' => 'Early Warning System', 'label' => 'EWS', 'icon' => 'fa-triangle-exclamation'],
         ['id' => 'laporan', 'title' => 'Laporan', 'label' => 'Laporan', 'icon' => 'fa-file-lines'],
         ['id' => 'settings', 'title' => 'Pengaturan', 'label' => 'Pengaturan', 'icon' => 'fa-gear'],
     ];

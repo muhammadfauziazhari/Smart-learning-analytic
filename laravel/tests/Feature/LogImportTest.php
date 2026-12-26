@@ -2,13 +2,19 @@
 
 namespace Tests\Feature;
 
+use App\Models\Enrollment;
+use App\Models\Fakultas;
 use App\Models\ImportBatch;
+use App\Models\Kelas;
 use App\Models\LogAktivitas;
 use App\Models\LogImportError;
+use App\Models\MataKuliah;
+use App\Models\Prodi;
 use App\Models\User;
 use App\Services\Moodle\MoodleLogParser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
@@ -557,5 +563,86 @@ class LogImportTest extends TestCase
         $hasil = $parser->parseKonteks('Assignment: Pengumpulan Praktikum 1 Kelas 2B Pagi');
         $this->assertSame('Assignment', $hasil['type']);
         $this->assertNull($hasil['kode_mk'], 'Kelas TIDAK diparse dari nama assignment');
+    }
+
+    public function test_upload_log_otomatis_buat_akun_dosen_kelas_dan_penugasan(): void
+    {
+        config(['services.excel.berkas' => []]);
+
+        $fakultas = Fakultas::create(['kode' => 'FIK', 'nama' => 'Ilmu Komputer']);
+        Prodi::create(['kode' => 'TI', 'nama' => 'Teknik Informatika', 'fakultas_id' => $fakultas->id]);
+
+        $csv = $this->buatCsv([
+            $this->barisValid([
+                '14/05/2026 08:00',
+                'SyaprillaDonataAMdKom 225364',
+                '-',
+                'Course: Jaringan Komputer/IF209',
+                'System',
+                'Course module created',
+            ]),
+            $this->barisValid([
+                '14/05/2026 09:00',
+                'Ririn Anisa Sihite 3312501013',
+                '-',
+                'Course: Jaringan Komputer/IF209',
+                'System',
+                'Course viewed',
+            ]),
+        ]);
+
+        $this->actingAs($this->admin())
+            ->post('/admin/log-import', [
+                'file_csv' => $csv,
+                'tahun_akademik' => '2025/2026',
+                'semester_label' => '4',
+            ])
+            ->assertRedirect()
+            ->assertSessionHas('success');
+
+        // Akun dosen dibuat otomatis dan muncul di Kelola Akun.
+        $dosen = User::where('nomor_induk', '225364')->first();
+        $this->assertNotNull($dosen);
+        $this->assertSame('dosen', $dosen->role);
+        $this->assertSame('SyaprillaDonataAMdKom', $dosen->nama);
+
+        // Mata kuliah, kelas, mahasiswa, dan penugasan dosen dibuat otomatis.
+        $mk = MataKuliah::where('kode', 'IF209')->first();
+        $this->assertNotNull($mk);
+        $kelas = Kelas::where('mata_kuliah_id', $mk->id)->first();
+        $this->assertNotNull($kelas);
+        $this->assertSame('2025/2026', $kelas->tahun_akademik);
+        $this->assertSame(4, $kelas->semester);
+        $this->assertSame(1, Enrollment::where('kelas_id', $kelas->id)->where('nim', '3312501013')->count());
+        $this->assertTrue(
+            DB::table('kelas_dosen')
+                ->where('kelas_id', $kelas->id)
+                ->where('user_id', $dosen->id)
+                ->exists()
+        );
+    }
+
+    public function test_dropdown_semester_upload_log_menampilkan_1_sampai_8_dan_menolak_ganjil_genap(): void
+    {
+        $admin = $this->admin();
+
+        $html = $this->actingAs($admin)
+            ->get('/admin/dashboard')
+            ->assertOk()
+            ->getContent();
+
+        for ($s = 1; $s <= 8; $s++) {
+            $this->assertStringContainsString("value=\"{$s}\"", $html);
+            $this->assertStringContainsString("Semester {$s}", $html);
+        }
+        $this->assertStringNotContainsString('value="Ganjil"', $html);
+        $this->assertStringNotContainsString('value="Genap"', $html);
+
+        $this->actingAs($admin)
+            ->post('/admin/log-import', [
+                'file_csv' => $this->buatCsv([$this->barisValid()]),
+                'semester_label' => 'Ganjil',
+            ])
+            ->assertSessionHasErrors('semester_label');
     }
 }
