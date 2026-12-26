@@ -1,11 +1,37 @@
 <div class="space-y-6">
+    @php($kodeMataKuliahDipilih = $pemantauanUnggahan['kodeMataKuliahDipilih'])
     <div>
         <h2 class="text-xl font-bold text-navy">Pemantauan Unggahan</h2>
         <p class="mt-0.5 text-xs text-slate-500">
-            Matriks mingguan memakai dosen dan kelas yang dikenali dari log; rincian Kevin Riady pada IF209 kelas C Pagi tetap ditampilkan sebagai pilot.
+            Pilih mata kuliah untuk melihat dosen, kelas, dan ringkasan unggahan yang dikenali dari log.
         </p>
     </div>
 
+    <form method="GET" action="{{ route('kaprodi.dashboard') }}" class="flex flex-wrap items-end gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <input type="hidden" name="tab" value="pemantauan-unggahan">
+        <div class="min-w-[240px] flex-1">
+            <label for="pemantauan-mata-kuliah" class="mb-1.5 block text-xs font-semibold text-slate-600">Mata kuliah</label>
+            <select id="pemantauan-mata-kuliah" name="pemantauan_mata_kuliah"
+                class="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-navy focus:border-royal focus:bg-white focus:outline-none">
+                <option value="" @selected(! $kodeMataKuliahDipilih)>Pilih mata kuliah</option>
+                @foreach (($kaprodiData['mataKuliahOptions'] ?? []) as $mataKuliah)
+                    <option value="{{ $mataKuliah->kode }}" @selected($kodeMataKuliahDipilih === $mataKuliah->kode)>
+                        {{ $mataKuliah->kode }} - {{ $mataKuliah->nama }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <button type="submit"
+            class="h-10 rounded-xl bg-[#0F3C8A] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0B1B3D]">
+            Tampilkan data
+        </button>
+    </form>
+
+    @if (! $kodeMataKuliahDipilih)
+        <div role="status" class="rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm text-blue-800">
+            Pilih mata kuliah terlebih dahulu untuk menampilkan data pemantauan unggahan.
+        </div>
+    @else
     <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-5 py-4">
             <h3 class="text-sm font-bold text-navy">Dosen terdeteksi membuat tugas untuk kelas</h3>
@@ -73,6 +99,7 @@
             </p>
             <form method="GET" action="{{ route('kaprodi.dashboard') }}" class="mt-4">
                 <input type="hidden" name="tab" value="pemantauan-unggahan">
+                <input type="hidden" name="pemantauan_mata_kuliah" value="{{ $kodeMataKuliahDipilih }}">
                 <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="bg-slate-50 text-left text-[11px] uppercase tracking-wider text-slate-500">
@@ -110,7 +137,7 @@
                         class="h-10 rounded-xl bg-[#0F3C8A] px-5 text-xs font-semibold text-white transition-colors hover:bg-[#0B1B3D]">
                         Terapkan jadwal semua kelas
                     </button>
-                    <a href="{{ route('kaprodi.dashboard', ['tab' => 'pemantauan-unggahan']) }}"
+                    <a href="{{ route('kaprodi.dashboard', ['tab' => 'pemantauan-unggahan', 'pemantauan_mata_kuliah' => $kodeMataKuliahDipilih]) }}"
                         class="text-xs font-medium text-slate-500 hover:text-navy">
                         Hapus jadwal yang diisi
                     </a>
@@ -200,11 +227,11 @@
         </section>
     @endif
 
-    @if (! $pemantauanUnggahan['kelas'])
+    @if ($kodeMataKuliahDipilih === 'IF209' && ! $pemantauanUnggahan['kelas'])
         <div role="status" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
             Data dosen atau kelas pilot belum ditemukan, jadi aktivitas unggahan belum dapat ditampilkan.
         </div>
-    @else
+    @elseif ($kodeMataKuliahDipilih === 'IF209' && $pemantauanUnggahan['kelas'])
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div class="border-b border-slate-100 px-5 py-4">
                 <h3 class="text-sm font-bold text-navy">Rincian tugas yang tercatat</h3>
@@ -310,5 +337,6 @@
                 </p>
             @endif
         </section>
+    @endif
     @endif
 </div>

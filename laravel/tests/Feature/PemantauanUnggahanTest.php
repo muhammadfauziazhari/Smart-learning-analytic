@@ -123,7 +123,7 @@ class PemantauanUnggahanTest extends TestCase
         $this->log('Course module updated', 'Soal ATS Praktikum', 'File', '2026-05-11 09:16:00');
 
         $this->actingAs($this->kaprodi)
-            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&jumat_pertama=2026-01-30')
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&pemantauan_mata_kuliah=IF209&jumat_pertama=2026-01-30')
             ->assertOk()
             ->assertSee('Pemantauan Unggahan')
             ->assertSee('IF209 - Jaringan Komputer')
@@ -140,7 +140,7 @@ class PemantauanUnggahanTest extends TestCase
             ->assertSee('1 log perubahan file')
             ->assertDontSee('Pengumpulan Praktikum 1 Kelas IF 2C Malam (copy)');
 
-        $data = app(PemantauanUnggahan::class)->untukPilot(null);
+        $data = app(PemantauanUnggahan::class)->untukPilot(null, [], 'IF209');
         $this->assertSame(1, $data['jumlahLogSalinanDikecualikan']);
         $this->assertSame(
             0,
@@ -151,19 +151,37 @@ class PemantauanUnggahanTest extends TestCase
         );
     }
 
+    public function test_pemantauan_tidak_menampilkan_data_sebelum_mata_kuliah_dipilih(): void
+    {
+        $this->log(LogAktivitas::EVENT_TUGAS_DIBUAT, 'Tugas rahasia IF209 Kelas IF 2C Pagi', 'Assignment', '2026-03-13 12:00:00');
+
+        $this->actingAs($this->kaprodi)
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan')
+            ->assertOk()
+            ->assertSee('Pilih mata kuliah terlebih dahulu')
+            ->assertDontSee('Dosen terdeteksi membuat tugas untuk kelas')
+            ->assertDontSee('Jadwal pertemuan tiap kelas')
+            ->assertDontSee('Tugas rahasia IF209 Kelas IF 2C Pagi');
+
+        $this->actingAs($this->kaprodi)
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&pemantauan_mata_kuliah=IF209')
+            ->assertOk()
+            ->assertSee('Tugas rahasia IF209 Kelas IF 2C Pagi');
+    }
+
     public function test_default_anchor_ditandai_perkiraan_dan_tanggal_non_jumat_ditolak(): void
     {
         $this->log(LogAktivitas::EVENT_TUGAS_DIBUAT, 'Pengumpulan Praktikum 1 Kelas IF 2C Pagi', 'Assignment', '2026-01-23 12:00:00');
 
         $this->actingAs($this->kaprodi)
-            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan')
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&pemantauan_mata_kuliah=IF209')
             ->assertOk()
             ->assertSee('Jadwal pertemuan tiap kelas')
             ->assertSee('Tanggal awal masih perkiraan sistem: 2026-01-30')
             ->assertSee('Perkiraan: Tepat waktu');
 
         $this->actingAs($this->kaprodi)
-            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&jumat_pertama=2026-01-29')
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&pemantauan_mata_kuliah=IF209&jumat_pertama=2026-01-29')
             ->assertOk()
             ->assertSee('Tanggal pertemuan pertama harus hari Jumat.')
             ->assertSee('Periksa tanggal pertemuan');
@@ -172,6 +190,13 @@ class PemantauanUnggahanTest extends TestCase
     public function test_pengampu_dan_kelas_dideteksi_dari_log_semua_dosen_dan_mata_kuliah(): void
     {
         $this->log(LogAktivitas::EVENT_TUGAS_DIBUAT, 'Pengumpulan Praktikum 1 Kelas IF 2C Pagi', 'Assignment', '2026-03-13 12:00:00');
+
+        MataKuliah::create([
+            'kode' => 'IF207',
+            'nama' => 'Proyek Pembuatan Prototipe',
+            'sks' => 3,
+            'prodi_id' => $this->dosen->prodi_id,
+        ]);
 
         $dosenLain = User::create([
             'nama' => 'Dosen Mata Kuliah Lain',
@@ -204,12 +229,13 @@ class PemantauanUnggahanTest extends TestCase
             ]);
         }
 
-        $data = app(PemantauanUnggahan::class)->untukPilot(null);
+        $data = app(PemantauanUnggahan::class)->untukPilot(null, [], 'IF207');
         $barisPengampu = collect($data['pengampuTerdeteksi'])
             ->firstWhere('dosen', 'Dosen Mata Kuliah Lain');
 
         $this->assertNotNull($barisPengampu);
         $this->assertSame('IF207', $barisPengampu['kodeMataKuliah']);
+        $this->assertCount(1, $data['pengampuTerdeteksi']);
         $this->assertSame('Kelas A Malam', $barisPengampu['kelas']);
         $this->assertSame(2, $barisPengampu['jumlahLog']);
 
@@ -221,6 +247,7 @@ class PemantauanUnggahanTest extends TestCase
         $matriksDenganJadwal = app(PemantauanUnggahan::class)->untukPilot(
             null,
             [$matriks['jadwalKey'] => '2026-03-10'],
+            'IF207',
         );
         $matriksDenganJadwal = collect($matriksDenganJadwal['matriksPengampu'])
             ->firstWhere('dosenId', $dosenLain->id);
@@ -228,7 +255,7 @@ class PemantauanUnggahanTest extends TestCase
         $this->assertSame('2026-03-09', $matriksDenganJadwal['mingguan'][0]['targetMulai']->toDateString());
 
         $this->actingAs($this->kaprodi)
-            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan')
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&pemantauan_mata_kuliah=IF207')
             ->assertOk()
             ->assertSee('Dosen terdeteksi membuat tugas untuk kelas')
             ->assertSee('Dosen Mata Kuliah Lain')
@@ -237,6 +264,7 @@ class PemantauanUnggahanTest extends TestCase
 
         $query = http_build_query([
             'tab' => 'pemantauan-unggahan',
+            'pemantauan_mata_kuliah' => 'IF207',
             'tanggal_pertemuan' => [$matriks['jadwalKey'] => '2026-03-10'],
         ]);
         $this->actingAs($this->kaprodi)
@@ -255,7 +283,7 @@ class PemantauanUnggahanTest extends TestCase
 
         CarbonImmutable::setTestNow('2026-03-17 00:00:00');
         $response = $this->actingAs($this->kaprodi)
-            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&jumat_pertama=2026-03-13');
+            ->get('/kaprodi/dashboard?tab=pemantauan-unggahan&pemantauan_mata_kuliah=IF209&jumat_pertama=2026-03-13');
         CarbonImmutable::setTestNow();
 
         $response->assertOk()

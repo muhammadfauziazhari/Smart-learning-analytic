@@ -35,6 +35,7 @@ class PemantauanUnggahan
      * @return array{
      *   dosen: ?User,
      *   kelas: ?Kelas,
+     *   kodeMataKuliahDipilih: ?string,
      *   jumatPertama: ?string,
      *   tanggalJumatInput: ?string,
      *   jumatPerkiraan: bool,
@@ -89,13 +90,43 @@ class PemantauanUnggahan
      *   jumlahPerubahanTidakTeratribusi: int
      * }
      */
-    public function untukPilot(?string $tanggalJumatInput, array $jadwalKelasInput = []): array
-    {
-        $pengampuDariLog = $this->daftarPengampuTerdeteksiDariLog();
-        $dosen = User::query()
-            ->where('role', 'dosen')
-            ->where('nama', 'like', self::DOSEN.'%')
-            ->first();
+    public function untukPilot(
+        ?string $tanggalJumatInput,
+        array $jadwalKelasInput = [],
+        ?string $kodeMataKuliahDipilih = null,
+    ): array {
+        $kodeMataKuliahDipilih = is_string($kodeMataKuliahDipilih) && trim($kodeMataKuliahDipilih) !== ''
+            ? trim($kodeMataKuliahDipilih)
+            : null;
+
+        if ($kodeMataKuliahDipilih === null) {
+            return [
+                'dosen' => null,
+                'kelas' => null,
+                'kodeMataKuliahDipilih' => null,
+                'jumatPertama' => null,
+                'tanggalJumatInput' => null,
+                'jumatPerkiraan' => false,
+                'errorJadwal' => null,
+                'pengampuTerdeteksi' => [],
+                'jumlahLogTanpaKonteksKelas' => 0,
+                'jumlahLogSalinanDikecualikan' => 0,
+                'matriksPengampu' => [],
+                'mingguan' => [],
+                'tugas' => [],
+                'materi' => [],
+                'jumlahMateriDibuat' => 0,
+                'jumlahPerubahanTidakTeratribusi' => 0,
+            ];
+        }
+
+        $pengampuDariLog = $this->daftarPengampuTerdeteksiDariLog($kodeMataKuliahDipilih);
+        $dosen = $kodeMataKuliahDipilih === self::KODE_MATA_KULIAH
+            ? User::query()
+                ->where('role', 'dosen')
+                ->where('nama', 'like', self::DOSEN.'%')
+                ->first()
+            : null;
 
         $kelas = $dosen === null
             ? null
@@ -136,6 +167,7 @@ class PemantauanUnggahan
             return [
                 'dosen' => $dosen,
                 'kelas' => $kelas,
+                'kodeMataKuliahDipilih' => $kodeMataKuliahDipilih,
                 'jumatPertama' => null,
                 'tanggalJumatInput' => $inputTanggalPilot,
                 'jumatPerkiraan' => false,
@@ -205,6 +237,7 @@ class PemantauanUnggahan
         return [
             'dosen' => $dosen,
             'kelas' => $kelas,
+            'kodeMataKuliahDipilih' => $kodeMataKuliahDipilih,
             'jumatPertama' => $jumatPertama?->toDateString(),
             'tanggalJumatInput' => $inputTanggalPilot,
             'jumatPerkiraan' => $jumatPerkiraan,
@@ -242,9 +275,9 @@ class PemantauanUnggahan
      *   jumlahLogSalinanDikecualikan: int
      * }
      */
-    private function daftarPengampuTerdeteksiDariLog(): array
+    private function daftarPengampuTerdeteksiDariLog(string $kodeMataKuliah): array
     {
-        $tugasLogs = $this->ambilLogPembuatanDosen([LogAktivitas::KONTEKS_TUGAS]);
+        $tugasLogs = $this->ambilLogPembuatanDosen([LogAktivitas::KONTEKS_TUGAS], $kodeMataKuliah);
 
         $baris = [];
         $jumlahLogTanpaKonteksKelas = 0;
@@ -305,7 +338,7 @@ class PemantauanUnggahan
             }
         }
 
-        foreach ($this->ambilLogPembuatanDosen(self::KONTEKS_MATERI) as $log) {
+        foreach ($this->ambilLogPembuatanDosen(self::KONTEKS_MATERI, $kodeMataKuliah) as $log) {
             if (preg_match('/\(\s*copy\s*\)\s*$/i', (string) $log->context_name) === 1) {
                 continue;
             }
@@ -349,7 +382,7 @@ class PemantauanUnggahan
      * @param  list<string>  $konteks
      * @return Collection<int, LogAktivitas>
      */
-    private function ambilLogPembuatanDosen(array $konteks): Collection
+    private function ambilLogPembuatanDosen(array $konteks, string $kodeMataKuliah): Collection
     {
         return LogAktivitas::query()
             ->join('users as pelaku', 'pelaku.id', '=', 'log_aktivitas.actor_user_id')
@@ -358,7 +391,7 @@ class PemantauanUnggahan
             ->where('log_aktivitas.actor_role', LogAktivitas::PERAN_DOSEN)
             ->where('log_aktivitas.event_name', LogAktivitas::EVENT_TUGAS_DIBUAT)
             ->whereIn('log_aktivitas.context_type', $konteks)
-            ->whereNotNull('log_aktivitas.kode_mata_kuliah')
+            ->where('log_aktivitas.kode_mata_kuliah', $kodeMataKuliah)
             ->select([
                 'log_aktivitas.id',
                 'log_aktivitas.actor_user_id',

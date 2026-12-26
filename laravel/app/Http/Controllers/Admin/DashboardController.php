@@ -91,7 +91,19 @@ class DashboardController extends Controller
             : (is_string($tanggalJumat) ? $tanggalJumat : 'invalid');
         $tanggalPertemuan = request()->query('tanggal_pertemuan', []);
         $tanggalPertemuan = is_array($tanggalPertemuan) ? $tanggalPertemuan : [];
-        $pemantauanUnggahan = $this->pemantauanUnggahan->untukPilot($tanggalJumatInput, $tanggalPertemuan);
+        $kodeMataKuliahPemantauan = request()->query('pemantauan_mata_kuliah');
+        $kodeMataKuliahPemantauan = is_string($kodeMataKuliahPemantauan) && trim($kodeMataKuliahPemantauan) !== ''
+            ? trim($kodeMataKuliahPemantauan)
+            : null;
+        if ($kodeMataKuliahPemantauan !== null
+            && ! MataKuliah::query()->untukPengguna($user)->where('kode', $kodeMataKuliahPemantauan)->exists()) {
+            $kodeMataKuliahPemantauan = null;
+        }
+        $pemantauanUnggahan = $this->pemantauanUnggahan->untukPilot(
+            $tanggalJumatInput,
+            $tanggalPertemuan,
+            $kodeMataKuliahPemantauan,
+        );
         $tabAktif = $this->tabAktif();
         $filter = [
             'semester' => request()->integer('semester') ?: null,
