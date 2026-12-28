@@ -258,31 +258,36 @@ def class_domain():
 
 
 def class_import():
-    H = 3.50
+    H = 5.30
     fig, ax = canvas(H, 0.25)
 
-    class_box(ax, 0.08, 3.45, 1.62, "ImportBatch", "entity",
+    class_box(ax, 0.08, 5.25, 1.62, "ImportBatch", "entity",
               ["id : bigint", "admin_id : FK", "nama_file", "kode_mata_kuliah", "jumlah_baris", "status : enum"],
               ["aktivitas()", "errors()", "persenBerhasil()"])
-    class_box(ax, 2.12, 3.45, 1.66, "LogAktivitas", "entity",
+    class_box(ax, 2.12, 5.25, 1.66, "LogAktivitas", "entity",
               ["id : bigint", "import_batch_id : FK", "occurred_at", "actor_identifier", "actor_role : enum", "event_name", "sidik_jari : char"],
               ["batch()", "user()"])
-    class_box(ax, 4.20, 3.45, 1.62, "AnalyticsService", "service",
+    class_box(ax, 4.20, 5.25, 1.62, "AnalyticsService", "service",
               ["url : string", "timeout : int"],
               ["ping()", "analyze()", "isUnavailable()"])
-    class_box(ax, 0.08, 1.45, 1.62, "LogImportError", "entity",
+    class_box(ax, 0.08, 3.10, 1.62, "LogImportError", "entity",
               ["id : bigint", "import_batch_id : FK", "nomor_baris", "kolom", "kode_error", "pesan : text"],
               ["batch()"])
-    class_box(ax, 4.20, 1.60, 1.62, "StatistikKelas", "service",
+    class_box(ax, 2.12, 3.10, 1.62, "EwsThreshold", "entity",
+              ["id : bigint", "role : unique", "perhatian", "at_risk", "updated_by : FK"],
+              ["level(risiko)", "untuk(peran)"])
+    class_box(ax, 4.20, 3.10, 1.62, "PenentuStatusEws", "service",
+              ["ambang per peran", "risk_score"],
+              ["level()", "status()", "selaraskanKelas()"])
+    class_box(ax, 2.12, 1.25, 1.62, "StatistikKelas", "service",
               ["filter : array", "periode : string"],
               ["untuk()", "rekap()"])
 
-    orth(ax, [(1.70, 2.85), (2.12, 2.85)], head=False)
-    card(ax, 1.80, 2.93, "1"); card(ax, 2.02, 2.93, "N")
-    orth(ax, [(0.89, 2.22), (0.89, 1.45)], head=False)
-    card(ax, 0.97, 2.12, "1"); card(ax, 0.97, 1.56, "N")
-    orth(ax, [(5.01, 1.60), (5.01, 2.55)], color=AMBER, dashed=True)
-    label(ax, 5.09, 2.05, "memanggil", 4.6, color=AMBER, ha="left")
+    orth(ax, [(1.70, 4.65), (2.12, 4.65)], head=False)
+    card(ax, 1.80, 4.73, "1"); card(ax, 2.02, 4.73, "N")
+    orth(ax, [(0.89, 4.05), (0.89, 3.10)], head=False)
+    card(ax, 0.97, 3.92, "1"); card(ax, 0.97, 3.22, "N")
+    orth(ax, [(3.74, 2.38), (4.20, 2.38)], color=AMBER, dashed=True)
 
     fig.savefig(OUT / "class-import.png", dpi=300, bbox_inches=None, pad_inches=0)
     plt.close(fig)
@@ -291,7 +296,7 @@ def class_import():
 # ---------------------------------------------------------------------------
 def state_import():
     H = 1.88
-    fig, ax = canvas(H, 0.34)
+    fig, ax = canvas(H)
 
     def state(x, y, name, sub, fc=PALE):
         box(ax, x, y, 1.18, 0.56, fc=fc, ec=BLUE, lw=0.9, r=0.12)
@@ -340,7 +345,7 @@ def state_ews():
     box(ax, 4.05, 0.35, 1.72, 1.30, fc=AMBER_BG, ec=AMBER, lw=0.8, ls=(0, (3, 2)))
     label(ax, 4.91, 1.43, "Status EWS (turunan)", 5.8, "bold", "#7A5200")
     label(ax, 4.91, 1.02, "Belum dihitung\nAman · Perhatian\nAt-Risk", 5.4, color="#5C4300")
-    label(ax, 4.91, 0.55, "dari risk_level;\nbukan status tersimpan", 4.4, color=GRAY, style="italic")
+    label(ax, 4.91, 0.55, "risk_score vs ambang peran;\nrisk_level hanya cadangan", 4.4, color=GRAY, style="italic")
 
     fig.savefig(OUT / "state-ews.png", dpi=300, bbox_inches=None, pad_inches=0)
     plt.close(fig)
@@ -435,32 +440,30 @@ def erd_access():
 
 
 def erd_analytics():
-    H = 3.80
-    fig, ax = canvas(H, 0.34)
+    H = 4.50
+    fig, ax = canvas(H)
+    w = 1.70
+    xs = [0.08, 2.10, 4.12]
 
-    batch = entity(ax, 0.08, 3.75, 1.70, "import_batches",
-                   [("PK", "id : bigint"), ("FK", "admin_id : bigint"), "nama_file", "kode_mata_kuliah", "periode : varchar", "jumlah_baris", "jumlah_berhasil", "status : enum"])
-    log = entity(ax, 2.10, 3.75, 1.70, "log_aktivitas",
-                 [("PK", "id : bigint"), ("FK", "import_batch_id"), "occurred_at", "actor_name", "actor_identifier", "actor_role", "event_name", "kode_mata_kuliah", "sidik_jari : char"])
-    ews = entity(ax, 4.12, 3.75, 1.70, "ews_tindak_lanjut",
-                 [("PK", "id : bigint"), ("FK", "dosen_id : bigint"), "nim : varchar(32)", "kode_mata_kuliah", "status : varchar", "catatan : text"])
-    err = entity(ax, 0.08, 1.95, 1.70, "log_import_errors",
-                 [("PK", "id : bigint"), ("FK", "import_batch_id"), "nomor_baris", "kolom : varchar", "kode_error", "pesan : text"])
-    hasil = entity(ax, 2.10, 1.95, 1.70, "hasil_analitik",
-                   [("PK", "id : bigint"), "kode_mata_kuliah", "periode_awal", "periode_akhir", "nim : varchar(32)", "engagement_rate", "komponen : json", "cluster_label", "risk_score", "risk_level", "batch_id : logis"])
+    batch = entity(ax, xs[0], 4.45, w, "import_batches",
+                   [("PK", "id : bigint"), ("FK", "admin_id"), "nama_file", "kode_mata_kuliah", "periode", "tahun_akademik", "semester_label", "jumlah_baris", "status"])
+    log = entity(ax, xs[1], 4.45, w, "log_aktivitas",
+                 [("PK", "id : bigint"), ("FK", "import_batch_id"), "occurred_at", "actor_identifier", "actor_role", "event_name", "kode_mata_kuliah", "sidik_jari"])
+    tindak = entity(ax, xs[2], 4.45, w, "ews_tindak_lanjut",
+                    [("PK", "id : bigint"), ("FK", "dosen_id"), "nim", "kode_mata_kuliah", "status", "catatan"])
+    err = entity(ax, xs[0], 1.95, w, "log_import_errors",
+                 [("PK", "id : bigint"), ("FK", "import_batch_id"), "nomor_baris", "kolom", "kode_error", "pesan"])
+    hasil = entity(ax, xs[1], 1.95, w, "hasil_analitik",
+                   [("PK", "id : bigint"), "kode_mata_kuliah", "periode_awal", "periode_akhir", "nim", "engagement_rate", "cluster_label", "risk_score", "risk_level", "batch_id (logis)"])
+    threshold = entity(ax, xs[2], 1.95, w, "ews_thresholds",
+                       [("PK", "id : bigint"), ("UQ", "role"), "perhatian", "at_risk", ("FK", "updated_by -> users.id")])
 
-    orth(ax, [(batch["r"], 3.02), (log["l"], 3.02)], head=False)
-    card(ax, 1.80, 3.10, "1"); card(ax, 2.02, 3.10, "N")
-    orth(ax, [(0.93, batch["b"]), (0.93, err["t"])], head=False)
-    card(ax, 1.00, batch["b"] - 0.10, "1"); card(ax, 1.00, err["t"] + 0.09, "N")
-    orth(ax, [(1.50, batch["b"]), (1.50, 2.08), (2.95, 2.08), (2.95, hasil["t"])],
-         dashed=True)
-    label(ax, 2.18, 2.15, "batch_id (logis)", 4.4, color=GRAY, style="italic")
-    orth(ax, [(3.40, log["b"]), (3.40, hasil["t"])], dashed=True)
-    card(ax, 3.47, log["b"] - 0.10, "1"); card(ax, 3.47, hasil["t"] + 0.09, "N")
-    orth(ax, [(3.55, hasil["t"]), (3.55, 2.30), (4.70, 2.30), (4.70, ews["b"])],
-         dashed=True)
-    label(ax, 4.05, 2.37, "nim + kode_mk", 4.4, color=GRAY, style="italic")
+    orth(ax, [(batch["r"], 3.45), (log["l"], 3.45)], head=False)
+    orth(ax, [(0.90, batch["b"]), (0.90, err["t"])], head=False)
+    orth(ax, [(2.95, log["b"]), (2.95, hasil["t"])], dashed=True)
+    label(ax, 2.95, 0.25,
+          "batch_id adalah penanda proses; updated_by mereferensikan users.id",
+          4.2, color=GRAY, style="italic")
 
     fig.savefig(OUT / "erd-analytics.png", dpi=300, bbox_inches=None, pad_inches=0)
     plt.close(fig)

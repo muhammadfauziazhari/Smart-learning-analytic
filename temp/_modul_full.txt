@@ -1,0 +1,137 @@
+
+===== PAGE 1 =====
+ 
+AI Ethics and Literacy 
+IF316 Kecerdasan Buatan Miratul Khusna Mufida 
+AI Ethics and AI Literacy 
+November 30, 2026 
+Target Praktikum 
+ 
+ 
+By the end of this practical, students will be able to: 
+​ Identify ethical issues in AI systems. 
+​ Analyze bias, fairness, transparency, and 
+accountability in AI applications. 
+​ Evaluate the impact of irresponsible AI use in 
+society. 
+​ Apply responsible AI principles in a case study or 
+coding activity. 
+ 
+Tools  
+​ Laptop + Internet 
+​ Google Colab or Jupyter Notebook 
+​ Python libraries: transformers, pandas, sklearn 
+​ Web browser access to tools: AI Fairness 360 Demo or Google’s PAIR tools 
+ 
+ 
+
+
+===== PAGE 2 =====
+2  
+Expected Learning Outcomes 
+●​ Explain core ethical challenges in AI design 
+●​ Detect and discuss bias in AI output 
+●​ Apply responsible AI practices in basic AI pipelines 
+●​ Critically evaluate real-world ethical AI issues 
+ 
+Initial Task – Individual Questions 
+Students must answer the following: 
+1.​ What is algorithmic bias, and how can it affect decision-making in AI systems? 
+2.​ Describe one real-world case where AI caused ethical controversy. What went wrong? 
+3.​ How can biased training data lead to unfair AI models? Give an example. 
+4.​ What does “explainable AI” mean, and why is it important for accountability? 
+5.​ Who should be held responsible when an AI system causes harm — the developer, the 
+user, or someone else? Why? 
+6.​ How can AI impact privacy, especially in applications like facial recognition or 
+surveillance? 
+7.​ What are the risks of using AI in predictive policing? 
+8.​ How can we make sure that AI systems are inclusive of people from all backgrounds and 
+abilities? 
+9.​ Why is transparency in AI decision-making important in areas like healthcare or finance? 
+10.​How can reinforcement learning agents develop harmful behavior if not properly 
+constrained? 
+11.​What role does fairness play in AI hiring tools, and how can we audit it? 
+12.​Should AI be used in courtroom sentencing or bail decisions? Why or why not? 
+13.​What is “data poisoning” in AI systems, and how can it lead to unethical outcomes? 
+14.​How might AI chatbots unintentionally promote stereotypes? 
+15.​How can we design ethical AI systems that support consent and data ownership? 
+16.​Why is diversity in AI development teams important for reducing algorithmic harm? 
+17.​Describe a way to detect bias in a text classification AI model. 
+ 
+
+
+===== PAGE 3 =====
+3  
+18.​What is the “black box problem” in AI, and how can it affect user trust? 
+19.​Should AI be granted legal rights or personhood? Why or why not? 
+20.​What ethical concerns might arise with AI-generated content (e.g., deepfakes)? 
+21.​How can regulators and governments ensure responsible deployment of AI in public 
+systems? 
+22.​What is “value alignment” in AI, and how do we ensure AI reflects human values? 
+23.​How can we use ethical guidelines (like EU’s AI Act or UNESCO’s AI principles) in 
+practice? 
+24.​Why should AI systems be audited regularly, and what should be audited? 
+25.​What are the trade-offs between innovation and ethical regulation in AI development?   
+26.​How does the concept of "informed consent" apply to AI systems that collect and 
+process personal data, and what challenges arise when users don't fully understand how 
+their data will be used? 
+27.​What are the ethical implications of AI systems that can infer sensitive information 
+(such as health conditions, political views, etc) from seemingly non-sensitive data? 
+28.​How can "proxy discrimination" occur in AI systems even when sensitive attributes like 
+race or gender are explicitly excluded from the training data? 
+29.​What is "automation bias," and how might over-reliance on AI recommendations lead to 
+poor decision-making by human operators? 
+30.​What are the unique ethical challenges of deploying AI in critical infrastructure (e.g., 
+power grids, water systems, transportation), and how should we manage catastrophic 
+failure risks? 
+31.​How can "model drift" over time lead to ethical issues in AI systems, and what 
+monitoring strategies should be implemented to detect harmful changes in model 
+behavior? 
+32.​What is "AI literacy," and why is it essential for citizens in a democratic society to 
+understand how AI systems influence their daily lives and rights? 
+33.​How can the "digital divide" exacerbate inequalities when AI-powered services become 
+essential for accessing education, healthcare, or government services? 
+34.​What ethical considerations should guide the use of AI in content moderation on social 
+media platforms, especially regarding free speech and censorship concerns? 
+35.​How should organizations handle the ethical dilemma of "dual-use" AI research, where 
+the same technology can be used for both beneficial and harmful purposes? 
+ 
+
+
+===== PAGE 4 =====
+4  
+36.​What are the psychological and societal risks of emotionally manipulative AI systems 
+(e.g., AI companions, persuasive algorithms), and how can we protect vulnerable 
+populations from exploitation? 
+ 
+D. Tugas PBL: 
+Design AI Ethics and responsible AI development mechanism related to your PBL. As AI 
+Developer/Engineer you should have awareness related to: 
+●​ Risk 
+●​ Terms and conditions 
+●​ Bias 
+●​ Ethics 
+Challenges 
+Make your own code to prove your project prevents non-ethical or biased AI implementation 
+ 
+ 
+
+
+===== PAGE 5 =====
+5  
+Deliverables (Output Praktikum) 
+Setiap kelompok wajib mengumpulkan: 
+1.​ Result of todays practical session. 
+2.​ Implementation result of Ethical and non biased code. 
+3.​ Implementation of AI Ethics, Literacy and Privacy in  your PBL projects. 
+ 
+ 
+ 
+
+
+===== PAGE 6 =====
+6  
+Catatan untuk kelas reguler malam : 
+Soal tidak perlu dikerjakan semuanya. Dapat dipilih dan disesuaikan dengan jumlah sesi 
+praktikum serta disepakati dengan dosen pengajar masing-masing. 
+ 

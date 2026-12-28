@@ -1,0 +1,633 @@
+===== TABLE 0 rows=28 cols=2 =====
+  R0: Istilah | Penjelasan
+  R1: EduTrack | Nama produk perangkat lunak Smart Learning Analytics yang dikembangkan pada proyek PBL ini.
+  R2: LMS | Learning Management System, yaitu sistem pengelolaan pembelajaran daring. Pada proyek ini digunakan Moodle.
+  R3: Log aktivitas | Rekaman kejadian yang diekspor dari LMS, berisi waktu, pelaku, konteks, dan nama kejadian.
+  R4: Engagement | Tingkat keterlibatan mahasiswa yang dihitung dari empat komponen aktivitas pembelajaran.
+  R5: Klaster | Kelompok mahasiswa yang memiliki kemiripan pola aktivitas berdasarkan algoritme K-Means.
+  R6: K-Means | Algoritme pengelompokan tanpa label (unsupervised) yang meminimalkan jarak anggota terhadap pusat klaster.
+  R7: Skor risiko | Nilai kontinu yang menyatakan kecenderungan seorang mahasiswa mengalami masalah akademik.
+  R8: EWS | Early Warning System, yaitu mekanisme peringatan dini berbasis skor risiko dan status tindak lanjut.
+  R9: Batch import | Satu proses unggah berkas log yang dicatat sebagai satu baris pada tabel import_batches.
+  R10: Sidik jari | Nilai hash unik per baris log yang mencegah duplikasi data lintas batch.
+  R11: Roster | Daftar mahasiswa per kelas beserta kelas asal dan waktu pembelajaran (Pagi/Malam).
+  R12: FRK | Kebutuhan Fungsional Konsolidasi, yaitu 19 kebutuhan fungsional hasil pemadatan 27 FR asli.
+  R13: NFR | Non-Functional Requirement, yaitu kebutuhan non-fungsional yang mengatur mutu sistem.
+  R14: UC | Use Case, yaitu interaksi antara aktor dan sistem yang menghasilkan manfaat teramati.
+  R15: TC | Test Case, yaitu kasus uji penerimaan yang dipakai memverifikasi kebutuhan.
+  R16: Prodi | Program studi, yaitu unit akademik tempat mata kuliah dan kelas bernaung.
+  R17: Kaprodi | Ketua Program Studi, yaitu peran yang memantau seluruh kelas pada program studinya.
+  R18: Dosen | Pengampu atau pembantu pada kelas, serta pemegang izin akses per mata kuliah.
+  R19: Admin | Pengelola sistem yang membuat akun, mengimpor log, dan menetapkan penugasan.
+  R20: Mahasiswa | Objek analitik yang datanya berasal dari log dan roster; bukan pengguna aplikasi.
+  R21: API | Application Programming Interface, yaitu kontrak pertukaran data antarlayanan.
+  R22: JSON | Format pertukaran data terstruktur yang dipakai Laravel dan layanan analytics.
+  R23: ORM | Object-Relational Mapping, yaitu pemetaan tabel basis data ke kelas pada Laravel.
+  R24: MVC | Model-View-Controller, yaitu pola arsitektur yang dipakai Laravel.
+  R25: SP | Story Point, yaitu satuan estimasi usaha pada papan backlog Scrum.
+  R26: DoD | Definition of Done, yaitu kriteria kelayakan sebuah user story dinyatakan selesai.
+  R27: ATS/AAS | Asesmen Tengah Semester dan Asesmen Akhir Semester.
+===== TABLE 1 rows=6 cols=3 =====
+  R0: Aktor | Jenis | Tanggung jawab utama
+  R1: Admin | Pengguna | Mengelola akun, penugasan, impor log, dan riwayat import.
+  R2: Dosen | Pengguna | Melihat dashboard kelas dalam cakupannya, menindaklanjuti EWS, dan mengekspor laporan.
+  R3: Kaprodi | Pengguna | Melihat statistik seluruh kelas dan ringkasan EWS pada cakupannya.
+  R4: Layanan Analytics | Aktor sistem | Menghitung engagement, klaster, dan risiko atas permintaan Laravel.
+  R5: Mahasiswa | Bukan pengguna | Objek analitik; identitasnya berasal dari log dan roster tanpa akun.
+===== TABLE 2 rows=7 cols=4 =====
+  R0: Tahap | Pelaku | Aktivitas | Keluaran
+  R1: 1 | Admin | Mengunggah berkas log CSV/XLSX pada tab Upload Log. | Berkas diterima dan dipratinjau.
+  R2: 2 | Sistem | Memvalidasi header, mendeteksi pemisah, dan menormalkan waktu. | Baris valid atau daftar masalah.
+  R3: 3 | Sistem | Menyimpan log, menolak duplikat melalui sidik jari unik, dan mencatat batch. | log_aktivitas dan import_batches terisi.
+  R4: 4 | Sistem | Mengirim agregat ke layanan analytics dan menerima hasil. | Engagement, klaster, dan risiko.
+  R5: 5 | Sistem | Menyimpan hasil analitik per mahasiswa, mata kuliah, dan periode. | hasil_analitik terisi.
+  R6: 6 | Dosen/Kaprodi | Membaca dashboard, menindaklanjuti EWS, dan mengekspor laporan. | Keputusan akademik dan laporan.
+===== TABLE 3 rows=6 cols=4 =====
+  R0: Pengguna | Deskripsi | Hak akses | Tingkat teknis
+  R1: Admin | Pengelola sistem dan data akademik. | Mengelola akun, penugasan, impor log, dan riwayat import. | Menengah; terbiasa mengelola berkas dan formulir web.
+  R2: Dosen | Pengampu atau pembantu pada kelas. | Melihat dashboard kelas dalam cakupannya, menindaklanjuti EWS, mengekspor laporan. | Menengah; memahami istilah akademik.
+  R3: Kaprodi | Ketua program studi. | Melihat statistik seluruh kelas dan ringkasan EWS pada cakupannya. | Menengah; berorientasi pada ringkasan dan tindak lanjut.
+  R4: Mahasiswa | Objek analitik, bukan pengguna aplikasi. | Tidak memiliki akses; datanya berasal dari log dan roster. | —
+  R5: Layanan Analytics | Aktor sistem berupa layanan Python/FastAPI. | Menghitung engagement, klaster, dan risiko atas permintaan Laravel. | —
+===== TABLE 4 rows=9 cols=3 =====
+  R0: Aspek | Batasan | Dampak
+  R1: Sumber data | Log berasal dari ekspor Moodle; tidak ada akses langsung ke basis data LMS. | Data harus diimpor manual oleh Admin dan bergantung pada kelengkapan ekspor.
+  R2: Peristiwa login | Log Moodle yang dipakai tidak memuat peristiwa login mahasiswa. | Ukuran login diganti dengan mahasiswa berbeda yang beraktivitas per hari.
+  R3: Peristiwa forum | Log tidak memuat unggahan forum; hanya pembukaan modul forum. | Kolom forum tidak dipakai menilai mahasiswa dan keterbatasan ditulis terbuka.
+  R4: Akun mahasiswa | Mahasiswa tidak memiliki akun, email, atau password. | Identitas mahasiswa hanya NIM dan nama pada roster.
+  R5: Jendela analisis | Analisis memakai satu semester penuh, bukan per bulan. | Analisis per bulan membuat hampir semua mahasiswa terbaca berisiko tinggi.
+  R6: Ambang EWS | Ambang resmi belum ditetapkan; status diturunkan dari level risiko. | Status EWS bersifat sementara dan keputusan akhir tetap pada Dosen/Kaprodi.
+  R7: Layanan analytics | Layanan Python berjalan terpisah dan dapat mati. | Dashboard wajib memiliki fallback dan tidak boleh menampilkan status aman palsu.
+  R8: Ekstensi ZIP | Ekstensi zip tidak tersedia pada lingkungan uji tertentu. | Berkas XLSX dikonversi ke CSV lebih dahulu melalui skrip Python.
+===== TABLE 5 rows=14 cols=3 =====
+  R0: Komponen | Teknologi/versi | Keterangan
+  R1: Sistem operasi | Windows 11 (pengembangan) | Dapat dipindahkan ke Linux pada produksi.
+  R2: Peramban | Google Chrome 1366×768 dan 390×844 | Uji kompatibilitas utama.
+  R3: Bahasa backend | PHP 8.5.8 | Menjalankan aplikasi Laravel.
+  R4: Framework web | Laravel 13.35.0 | Routing, autentikasi, ORM, dan antarmuka Blade.
+  R5: Basis data | MySQL 8.4.3 | Basis data db_analytic.
+  R6: Antarmuka | Blade, Tailwind CSS 4.3.3, Vite 8 | Komponen tampilan dan bundling aset.
+  R7: Bahasa analytics | Python 3.14.3 | Layanan analitik.
+  R8: Framework analytics | FastAPI 0.143.2 | Kontrak HTTP dan OpenAPI.
+  R9: Pustaka ML | scikit-learn 1.9.1 | K-Means dan evaluasi klaster.
+  R10: Pustaka impor | OpenSpout 4.32 | Membaca berkas XLSX/CSV.
+  R11: Pustaka PDF | DomPDF 3.1.2 | Ekspor laporan PDF.
+  R12: Pengujian | PHPUnit 12.5.39, pytest 9.1.1 | 292 test Laravel dan 52 test analytics.
+  R13: Layanan lokal | Laravel 127.0.0.1:8000, analytics 127.0.0.1:8001 | Dua proses runtime terpisah.
+===== TABLE 6 rows=20 cols=5 =====
+  R0: ID | Kebutuhan fungsional | Deskripsi | Aktor | Status
+  R1: FRK-01 | Autentikasi pengguna | Sistem memverifikasi email dan password, membuat sesi login, serta membatasi percobaan login. | Semua peran | Selesai
+  R2: FRK-02 | Manajemen akun pengguna | Admin membuat, mengubah, menonaktifkan, dan mereset password akun Dosen serta Kaprodi. | Admin | Selesai
+  R3: FRK-03 | Data akademik dan penetapan cakupan | Admin mengelola data prodi, mata kuliah, kelas, serta menetapkan dosen pengampu dan izin mata kuliah. | Admin | Selesai*
+  R4: FRK-04 | Otorisasi berbasis peran dan cakupan | Sistem menolak akses ke halaman atau data di luar peran dan cakupan pengguna, diperiksa di server pada setiap permintaan. | Semua peran | Selesai
+  R5: FRK-05 | Unggah dan pratinjau log | Admin mengunggah satu berkas CSV/XLSX, melihat pratinjau header, jumlah baris, dan daftar masalah sebelum disimpan. | Admin | Selesai
+  R6: FRK-06 | Pemrosesan dan pembersihan log | Sistem menormalkan pemisah kolom, format waktu, dan nama kolom, lalu membuang baris kosong serta menandai baris tidak valid. | Sistem | Selesai
+  R7: FRK-07 | Pelacakan batch dan log kesalahan | Setiap import tercatat sebagai satu batch beserta jumlah berhasil, duplikat, gagal, dan rincian baris bermasalah. | Admin | Selesai
+  R8: FRK-08 | Perhitungan engagement rate | Sistem menghitung tingkat keterlibatan mahasiswa terhadap kelasnya untuk satu periode semester. | Sistem | Selesai
+  R9: FRK-09 | Integrasi layanan analytics | Sistem mengirim data teragregasi ke layanan analitik eksternal dan menerima hasil perhitungan, dengan mekanisme fallback. | Sistem | Selesai
+  R10: FRK-10 | Klasterisasi dan profil | Sistem mengelompokkan mahasiswa berdasarkan kemiripan pola aktivitas, lalu memberi label dan deskripsi profil tiap klaster. | Sistem | Selesai
+  R11: FRK-11 | Skor risiko prediktif | Sistem menghasilkan skor risiko beserta tingkat keyakinan untuk setiap mahasiswa, kelas, dan periode. | Sistem | Selesai
+  R12: FRK-12 | Penetapan status EWS dan hitung ulang | Sistem menetapkan status peringatan berdasarkan skor risiko dan ambang aktif, lalu menghitung ulang ketika ambang berubah atau halaman diminta. | Sistem | Selesai
+  R13: FRK-13 | Konfigurasi ambang EWS | Admin dan Kaprodi menetapkan nilai batas Early Warning, termasuk nilai berbeda untuk Dosen dan Kaprodi. | Admin, Kaprodi | Selesai
+  R14: FRK-14 | Penyajian insight otomatis | Sistem menampilkan penjelasan singkat mengapa seorang mahasiswa berstatus berisiko, dalam bentuk pop-up. | Dosen, Kaprodi | Sebagian
+  R15: FRK-15 | Dashboard analitik per peran | Dosen melihat statistik kelas yang diampu; Kaprodi melihat performa pengajaran dan ringkasan EWS pada cakupannya. | Dosen, Kaprodi | Sebagian
+  R16: FRK-16 | Filter dan visualisasi statistik | Pengguna menyaring data berdasarkan tanggal, kelas, mata kuliah, atau dosen, lalu sistem menyajikan tabel dan grafik. | Dosen, Kaprodi | Sebagian
+  R17: FRK-17 | Notifikasi status berisiko | Dosen dan Kaprodi mengirim pemberitahuan kepada mahasiswa berisiko beserta konteksnya dan melihat riwayat kiriman. | Dosen, Kaprodi | Belum
+  R18: FRK-18 | Ekspor laporan analitik | Pengguna mengunduh laporan CSV/PDF yang mengikuti filter dan cakupan akses yang sedang aktif. | Dosen, Kaprodi | Sebagian
+  R19: FRK-19 | Audit log aktivitas penting | Sistem mencatat perubahan data master, perubahan ambang, dan aktivitas impor yang dilakukan. | Sistem | Belum
+===== TABLE 7 rows=12 cols=4 =====
+  R0: Kode | Nama use case | Aktor utama | FRK terkait
+  R1: UC-01 | Autentikasi | Admin, Dosen, Kaprodi | FRK-01, FRK-04
+  R2: UC-02 | Kelola Akun | Admin | FRK-02
+  R3: UC-03 | Atur Penugasan dan Akses | Admin | FRK-03, FRK-04
+  R4: UC-04 | Impor dan Validasi Log | Admin | FRK-05, FRK-06, FRK-07
+  R5: UC-05 | Lihat Riwayat Import | Admin | FRK-07
+  R6: UC-06 | Lihat Dashboard dan Statistik | Dosen, Kaprodi | FRK-15, FRK-16
+  R7: UC-07 | Lihat EWS dan Insight | Dosen, Kaprodi | FRK-11, FRK-14
+  R8: UC-08 | Tindak Lanjut EWS | Dosen | FRK-12
+  R9: UC-09 | Ekspor Laporan EWS | Dosen, Kaprodi | FRK-18
+  R10: UC-10 | Ubah Password | Admin, Dosen, Kaprodi | FRK-01, FRK-02
+  R11: UC-11 | Hitung Engagement, Klaster, dan Risiko | Layanan Analytics | FRK-08, FRK-09, FRK-10, FRK-11
+===== TABLE 8 rows=11 cols=2 =====
+  R0: Atribut | Keterangan
+  R1: Kode use case | UC-01
+  R2: Nama | Autentikasi
+  R3: Aktor | Admin, Dosen, Kaprodi
+  R4: Tujuan | Memastikan hanya pengguna terdaftar dan aktif yang dapat masuk ke sistem.
+  R5: Prasyarat | Akun telah dibuat Admin dan berstatus aktif.
+  R6: Pemicu | Pengguna membuka halaman /login dan mengirim formulir.
+  R7: Alur utama | 1. Pengguna membuka halaman login. / 2. Sistem menampilkan formulir email dan password. / 3. Pengguna mengisi email dan password, lalu menekan tombol Masuk. / 4. Sistem memvalidasi
+  R8: Alur alternatif | • Format email tidak valid atau password kosong: sistem menampilkan pesan validasi dan tidak membuat sesi. / • Kredensial salah: sistem menampilkan pesan yang sama untuk password s
+  R9: Pascakondisi | Sesi aktif terbentuk dan pengguna berada pada dashboard sesuai peran.
+  R10: Kebutuhan terkait | FRK-01, FRK-04, UC-10
+===== TABLE 9 rows=11 cols=2 =====
+  R0: Atribut | Keterangan
+  R1: Kode use case | UC-02
+  R2: Nama | Kelola Akun
+  R3: Aktor | Admin
+  R4: Tujuan | Mengelola akun Dosen dan Kaprodi beserta izin mata kuliah yang diampu.
+  R5: Prasyarat | Admin telah login dan berada pada tab Kelola Akun.
+  R6: Pemicu | Admin memilih tambah, ubah, nonaktifkan, atau reset password akun.
+  R7: Alur utama | 1. Admin membuka tab Kelola Akun. / 2. Sistem menampilkan daftar akun beserta peran, status, dan mata kuliah yang diizinkan. / 3. Admin memilih aksi tambah, ubah, aktif/nonaktif, a
+  R8: Alur alternatif | • Email atau nomor induk sudah dipakai: sistem menolak dan menampilkan pesan pada kolom terkait. / • Akun dinonaktifkan: pengguna tidak dapat login, tetapi data historisnya tetap t
+  R9: Pascakondisi | Data akun tersimpan dan hak akses mengikuti peran serta mata kuliah yang dipilih.
+  R10: Kebutuhan terkait | FRK-02, FRK-03, UC-03
+===== TABLE 10 rows=11 cols=2 =====
+  R0: Atribut | Keterangan
+  R1: Kode use case | UC-04
+  R2: Nama | Impor dan Validasi Log
+  R3: Aktor | Admin
+  R4: Tujuan | Memasukkan log LMS ke basis data secara terkendali, tanpa duplikasi, dan dapat ditelusuri.
+  R5: Prasyarat | Admin telah login dan berkas log CSV/XLSX tersedia.
+  R6: Pemicu | Admin mengunggah berkas pada tab Upload Log.
+  R7: Alur utama | 1. Admin memilih atau melepas berkas log ke area unggah. / 2. Sistem membaca header dan menampilkan pratinjau jumlah baris serta kolom. / 3. Sistem memetakan nama kolom, mendeteksi
+  R8: Alur alternatif | • Header tidak dikenal: sistem menolak seluruh berkas dan menampilkan kolom yang bermasalah. / • Sebagian baris tidak valid: baris tersebut dicatat pada log_import_errors, sedangka
+  R9: Pascakondisi | Log tersimpan, batch tercatat, dan data siap dihitung oleh layanan analytics.
+  R10: Kebutuhan terkait | FRK-05, FRK-06, FRK-07
+===== TABLE 11 rows=11 cols=2 =====
+  R0: Atribut | Keterangan
+  R1: Kode use case | UC-06
+  R2: Nama | Lihat Dashboard dan Statistik
+  R3: Aktor | Dosen, Kaprodi
+  R4: Tujuan | Menampilkan ringkasan aktivitas, engagement, klaster, dan risiko sesuai cakupan pengguna.
+  R5: Prasyarat | Pengguna telah login dan memiliki kelas dalam cakupannya.
+  R6: Pemicu | Pengguna membuka dashboard atau memilih tab statistik.
+  R7: Alur utama | 1. Sistem menentukan cakupan kelas melalui Kelas::scopeUntukPengguna(). / 2. Sistem membaca agregat log dan hasil analitik pada periode semester. / 3. Sistem menampilkan kartu ring
+  R8: Alur alternatif | • Layanan analytics tidak tersedia: dashboard tetap tampil dan menyatakan bahwa skor belum dihitung, bukan menampilkan status aman palsu. / • Tidak ada kelas dalam cakupan: sistem 
+  R9: Pascakondisi | Pengguna memperoleh informasi statistik yang konsisten dengan cakupan aksesnya.
+  R10: Kebutuhan terkait | FRK-15, FRK-16, UC-07
+===== TABLE 12 rows=11 cols=2 =====
+  R0: Atribut | Keterangan
+  R1: Kode use case | UC-07
+  R2: Nama | Lihat EWS dan Tindak Lanjut
+  R3: Aktor | Dosen, Kaprodi
+  R4: Tujuan | Menampilkan mahasiswa berisiko beserta alasan dan mencatat tindak lanjutnya.
+  R5: Prasyarat | Hasil analitik tersedia untuk kelas dalam cakupan pengguna.
+  R6: Pemicu | Pengguna membuka tab EWS dan memilih status atau mahasiswa.
+  R7: Alur utama | 1. Sistem menampilkan daftar mahasiswa beserta engagement, skor risiko, status EWS, dan klaster. / 2. Sistem mengurutkan mahasiswa paling berisiko pada urutan teratas. / 3. Penggun
+  R8: Alur alternatif | • Mahasiswa belum dianalisis: sistem menampilkan status Belum dihitung dan tidak menganggapnya aman. / • Pengguna di luar cakupan mencoba membuka kelas lain: sistem menolak melalui
+  R9: Pascakondisi | Tindak lanjut tercatat dan dapat ditindaklanjuti kembali pada kunjungan berikutnya.
+  R10: Kebutuhan terkait | FRK-11, FRK-12, FRK-14, UC-08
+===== TABLE 13 rows=11 cols=2 =====
+  R0: Atribut | Keterangan
+  R1: Kode use case | UC-09
+  R2: Nama | Ekspor Laporan EWS
+  R3: Aktor | Dosen, Kaprodi
+  R4: Tujuan | Mengunduh laporan analitik sesuai filter dan cakupan akses yang aktif.
+  R5: Prasyarat | Pengguna telah login dan daftar EWS telah tampil.
+  R6: Pemicu | Pengguna menekan tombol ekspor CSV atau PDF.
+  R7: Alur utama | 1. Pengguna menetapkan filter status EWS yang diinginkan. / 2. Pengguna menekan tombol ekspor. / 3. Sistem mengambil baris yang sedang tampil sesuai cakupan pengguna. / 4. Sistem m
+  R8: Alur alternatif | • Tidak ada baris yang cocok: sistem tetap mengirim berkas dengan header saja. / • Layanan analytics tidak tersedia: kolom skor dikosongkan dan alasan dicantumkan pada laporan.
+  R9: Pascakondisi | Berkas laporan terunduh dan isinya konsisten dengan tampilan di layar.
+  R10: Kebutuhan terkait | FRK-18, UC-07
+===== TABLE 14 rows=5 cols=4 =====
+  R0: Kode | Nama | Ringkasan alur | FRK
+  R1: UC-03 | Atur Penugasan dan Akses | Admin memilih dosen pengampu atau pembantu per kelas dan menetapkan izin mata kuliah pada Kelola Akun. | FRK-03, FRK-04
+  R2: UC-05 | Lihat Riwayat Import | Admin membuka riwayat batch, meninjau status, jumlah baris, dan mengunduh berkas asli. | FRK-07
+  R3: UC-10 | Ubah Password | Pengguna memasukkan password lama, password baru, dan konfirmasi; sistem memvalidasi lalu menyimpan hash baru. | FRK-01, FRK-02
+  R4: UC-11 | Hitung Engagement, Klaster, dan Risiko | Laravel mengirim agregat ke FastAPI; layanan menghitung empat komponen, K-Means, profil klaster, dan skor risiko, lalu mengembalikan JSON. | FRK-08 s.d. FRK-11
+===== TABLE 15 rows=13 cols=5 =====
+  R0: ID | Kategori | Uraian | Target/ukuran | Verifikasi
+  R1: NFR-01 | Kinerja | Dashboard menampilkan statistik atas ±131.000 baris log dalam waktu yang wajar. | Waktu respons dashboard ±1,3–2,5 detik; latensi layanan analytics 13,9–16,6 ms. | Uji beban lokal dan pengukuran waktu respons.
+  R2: NFR-02 | Skalabilitas | Sistem mampu memproses berkas log besar dan banyak kelas tanpa perubahan kode. | Batch uji 131.767 baris; 20 kelas; 507 mahasiswa; 2 mata kuliah. | Impor batch nyata dan pemantauan memori.
+  R3: NFR-03 | Keamanan | Kredensial, sesi, dan akses data dilindungi di sisi server. | Password di-hash; CSRF aktif; batas 5 percobaan/60 detik; otorisasi per peran dan cakupan. | Test LoginTest, AksesKelasTest, dan tinjauan kode.
+  R4: NFR-04 | Ketersediaan dan ketahanan | Kegagalan layanan analytics tidak boleh mematikan dashboard. | Dashboard tetap tampil dengan status layanan dan alasan eksplisit. | Simulasi layanan analytics dimatikan.
+  R5: NFR-05 | Usabilitas | Antarmuka konsisten, berbahasa Indonesia, dan mudah dipahami pengguna akademik. | Palet resmi navy–royal–emas; pesan kesalahan spesifik; navigasi tab tanpa muat ulang. | Uji kegunaan dan tinjauan tampilan.
+  R6: NFR-06 | Kompatibilitas | Sistem berjalan pada peramban modern dan layar desktop maupun ponsel. | Chrome 1366×768 dan 390×844 tanpa overflow horizontal atau error konsol. | Playwright headless dan uji lintas peramban.
+  R7: NFR-07 | Integritas data | Data log tidak boleh terduplikasi dan relasi antar tabel harus konsisten. | sidik_jari UNIQUE; foreign key aktif; import dalam transaksi. | Test LogImportTest dan pemeriksaan basis data.
+  R8: NFR-08 | Kemudahan pemeliharaan | Kode terpisah menurut tanggung jawab dan tercakup pengujian otomatis. | 292 test Laravel (1.002 asersi) dan 52 test analytics lulus; Pint diterapkan. | Menjalankan seluruh suite test dan Pint.
+  R9: NFR-09 | Portabilitas | Aplikasi dapat dijalankan pada lingkungan pengembangan dan produksi yang berbeda. | Konfigurasi melalui .env; komponen PHP, MySQL, dan Python dapat dipasang terpisah. | Uji instalasi ulang dan dokumentasi setup.
+  R10: NFR-10 | Keterlacakan dan audit | Setiap import dan perubahan penting dapat ditelusuri. | Batch, baris error, dan tindak lanjut tercatat; audit perubahan data master belum lengkap. | Pemeriksaan tabel riwayat dan log.
+  R11: NFR-11 | Aksesibilitas | Antarmuka dapat digunakan dengan pembaca layar dan kontras yang memadai. | Label formulir eksplisit; kontras teks putih pada royal ±10,6:1; navigasi papan ketik. | Pemeriksaan kontras dan uji papan ketik.
+  R12: NFR-12 | Dokumentasi | Ketersediaan dokumentasi teknis dan kontrak layanan. | README, dokumentasi kebutuhan, desain basis data, dan OpenAPI /docs pada layanan analytics. | Peninjauan dokumen dan endpoint /docs.
+===== TABLE 16 rows=18 cols=3 =====
+  R0: Kelas | Stereotip | Tanggung jawab utama
+  R1: User | entity | Merepresentasikan akun pengguna aplikasi.
+  R2: Prodi | entity | Program studi yang menaungi mata kuliah, kelas, dan pengguna.
+  R3: Fakultas | entity | Unit organisasi tertinggi pada data akademik yang menaungi program studi.
+  R4: MataKuliah | entity | Mata kuliah yang memiliki kode unik dan menjadi penghubung antara kelas, log, dan hasil analitik.
+  R5: Kelas | entity | Kelas turunan dari satu mata kuliah, dipecah menurut kelas asal dan waktu pembelajaran.
+  R6: Enrollment | entity | Pemetaan mahasiswa ke kelas pada tabel kelas_mahasiswa.
+  R7: ImportBatch | entity | Mencatat satu proses impor log beserta statistik hasilnya.
+  R8: LogAktivitas | entity | Menyimpan satu kejadian LMS yang telah dinormalisasi.
+  R9: LogImportError | entity | Mencatat baris atau kolom yang ditolak saat impor sehingga Admin dapat menelusuri penyebabnya.
+  R10: EwsTindakLanjut | entity | Menyimpan catatan tindak lanjut Dosen terhadap mahasiswa berisiko.
+  R11: AnalyticsService | service | Membungkus panggilan HTTP ke layanan FastAPI, menangani timeout, dan menyediakan mekanisme fallback.
+  R12: LogCsvImporter | service | Mengorkestrasi impor: parsing, validasi, deduplikasi, penyimpanan batch, dan pencatatan error.
+  R13: StatistikKelas | service | Menghitung statistik satu kelas dan ringkasan banyak kelas; menjadi satu sumber angka bagi Dosen dan Kaprodi.
+  R14: RekapTugas | service | Menghitung ketepatan waktu pengumpulan tugas dan menyusun matriks mahasiswa × minggu.
+  R15: StatistikAktivitas | service | Menghitung kartu aktivitas, daftar materi paling sering dan paling jarang diakses.
+  R16: StatistikKeaktifan | service | Menyusun tabel detail keaktifan per mahasiswa dari context_type log.
+  R17: BuktiPeran | service | Mengklasifikasikan identitas pelaku log berdasarkan jenis kejadian, bukan panjang digit.
+===== TABLE 17 rows=9 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: nama | varchar(255) | Nama lengkap pengguna.
+  R3: nomor_induk | varchar(32) | Nomor induk unik; dipakai mencocokkan pelaku pada log.
+  R4: email | varchar(255) | Email unik untuk login.
+  R5: password | varchar(255) | Hash password.
+  R6: role | enum | Peran: admin, dosen, atau kaprodi.
+  R7: prodi_id | bigint | Atribut program studi; tidak dipakai untuk otorisasi.
+  R8: is_active | boolean | Status aktif; akun nonaktif tidak dapat login.
+===== TABLE 18 rows=5 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: kode | varchar(16) | Kode unik program studi.
+  R3: nama | varchar(255) | Nama program studi.
+  R4: fakultas_id | bigint | Relasi ke fakultas.
+===== TABLE 19 rows=4 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: kode | varchar(16) | Kode unik fakultas.
+  R3: nama | varchar(255) | Nama fakultas.
+===== TABLE 20 rows=7 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: kode | varchar(32) | Kode unik mata kuliah, misalnya IF209.
+  R3: nama | varchar(255) | Nama mata kuliah.
+  R4: sks | tinyint | Bobot satuan kredit semester.
+  R5: semester | tinyint | Semester penawaran.
+  R6: prodi_id | bigint | Relasi ke program studi.
+===== TABLE 21 rows=11 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: kode | varchar(32) | Kode kelas.
+  R3: nama | varchar(255) | Nama kelas.
+  R4: asal_kelas | varchar(32) | Kelas asal A/B/C/D atau Tanpa Kelas Asal.
+  R5: jenis_kelas | varchar(16) | Waktu pembelajaran: Pagi atau Malam.
+  R6: mata_kuliah_id | bigint | Relasi ke mata kuliah.
+  R7: prodi_id | bigint | Relasi ke program studi.
+  R8: tahun_akademik | varchar(16) | Tahun akademik, misalnya 2025/2026.
+  R9: semester | tinyint | Semester penawaran.
+  R10: kapasitas | smallint | Kapasitas kelas bila diisi.
+===== TABLE 22 rows=6 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: kelas_id | bigint | Relasi ke kelas.
+  R3: nim | varchar(32) | Nomor induk mahasiswa.
+  R4: nama | varchar(255) | Nama mahasiswa pada roster.
+  R5: terdaftar_pada | timestamp | Waktu pendaftaran ke kelas.
+===== TABLE 23 rows=15 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: admin_id | bigint | Pengguna yang melakukan impor.
+  R3: nama_file | varchar(255) | Nama berkas asli.
+  R4: path | varchar(255) | Lokasi penyimpanan berkas.
+  R5: kode_mata_kuliah | varchar(32) | Kode mata kuliah batch bila diketahui.
+  R6: nama_mata_kuliah | varchar(255) | Nama mata kuliah batch.
+  R7: periode | varchar(16) | Periode log, misalnya 2026-02.
+  R8: jumlah_baris | int | Jumlah baris pada berkas.
+  R9: jumlah_berhasil | int | Baris yang tersimpan.
+  R10: jumlah_duplikat | int | Baris yang ditolak karena duplikat.
+  R11: jumlah_gagal | int | Baris yang gagal diproses.
+  R12: status | enum | menunggu, diproses, berhasil, atau gagal.
+  R13: pesan | text | Pesan kesalahan atau ringkasan.
+  R14: started_at / finished_at | timestamp | Waktu mulai dan selesai.
+===== TABLE 24 rows=15 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: import_batch_id | bigint | Batch asal baris.
+  R3: occurred_at | datetime | Waktu kejadian.
+  R4: actor_name | varchar(255) | Nama pelaku.
+  R5: actor_identifier | varchar(32) | Identitas pelaku pada LMS.
+  R6: actor_role | enum | Peran pelaku hasil pencocokan.
+  R7: actor_user_id | bigint | Akun pengguna bila pelaku dikenali.
+  R8: context_type | varchar(64) | Jenis konteks, misalnya Assignment atau Forum.
+  R9: context_name | varchar(255) | Nama konteks.
+  R10: component | varchar(64) | Komponen Moodle.
+  R11: event_name | varchar(255) | Nama kejadian.
+  R12: kode_mata_kuliah | varchar(32) | Kode mata kuliah hasil pelengkapan.
+  R13: periode | varchar(16) | Periode log.
+  R14: sidik_jari | char(32) | Hash unik pencegah duplikasi.
+===== TABLE 25 rows=8 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: import_batch_id | bigint | Batch asal kesalahan.
+  R3: nomor_baris | int | Nomor baris pada berkas.
+  R4: kolom | varchar(64) | Nama kolom bermasalah.
+  R5: kode_error | varchar(64) | Kode kesalahan terstruktur.
+  R6: pesan | text | Penjelasan kesalahan.
+  R7: nilai_asal | varchar(255) | Nilai asli yang ditolak.
+===== TABLE 26 rows=8 cols=3 =====
+  R0: Atribut | Tipe | Keterangan
+  R1: id | bigint | Kunci utama.
+  R2: dosen_id | bigint | Dosen yang menindaklanjuti.
+  R3: nim | varchar(32) | NIM mahasiswa sasaran.
+  R4: kode_mata_kuliah | varchar(32) | Mata kuliah terkait.
+  R5: status | varchar(20) | Status tindak lanjut; bawaan belum.
+  R6: catatan | text | Catatan tindak lanjut.
+  R7: ditindaklanjuti_at | timestamp | Waktu tindak lanjut terakhir.
+===== TABLE 27 rows=8 cols=4 =====
+  R0: Kelas | Stereotip | Tanggung jawab | Metode/konstanta
+  R1: AnalyticsService | service | Membungkus panggilan HTTP ke layanan FastAPI, menangani timeout, dan menyediakan mekanisme fallback. | ping(), analyze(batchId, period, students, params), isUnavailable().
+  R2: LogCsvImporter | service | Mengorkestrasi impor: parsing, validasi, deduplikasi, penyimpanan batch, dan pencatatan error. | import(...), lengkapiKodeMataKuliah(batch).
+  R3: StatistikKelas | service | Menghitung statistik satu kelas dan ringkasan banyak kelas; menjadi satu sumber angka bagi Dosen dan Kaprodi. | untukKelas(kelas), untukBanyak(kelasList), ringkasan(kelasList, daftarKelas).
+  R4: RekapTugas | service | Menghitung ketepatan waktu pengumpulan tugas dan menyusun matriks mahasiswa × minggu. | untuk(), kirimPerMahasiswa(), kelasTerpilih(), opsiFilter(), mahasiswaTerpilih(). Konstanta HARI_TENGGAT=7, BATAS_MAHASISWA=100.
+  R5: StatistikAktivitas | service | Menghitung kartu aktivitas, daftar materi paling sering dan paling jarang diakses. | untuk(daftarKelas); konstanta BATAS_MATERI=5.
+  R6: StatistikKeaktifan | service | Menyusun tabel detail keaktifan per mahasiswa dari context_type log. | untuk(dosen, filter, petaAnalitik); konstanta KONTEKS_MATERI, KONTEKS_COURSE, KONTEKS_FORUM.
+  R7: BuktiPeran | service | Mengklasifikasikan identitas pelaku log berdasarkan jenis kejadian, bukan panjang digit. | classify(), bolehJadiMahasiswa(), bentukannyaNim().
+===== TABLE 28 rows=6 cols=4 =====
+  R0: State asal | Kondisi | State tujuan | Pemicu
+  R1: Menunggu | Batch dibuat setelah berkas diunggah. | Diproses | Header valid dan pemrosesan dimulai.
+  R2: Diproses | Baris sedang diparsing dan disimpan. | Berhasil | Seluruh baris selesai diproses.
+  R3: Diproses | Baris sedang diparsing dan disimpan. | Gagal | Kesalahan fatal, header tidak valid, atau tidak ada baris tersimpan.
+  R4: Berhasil | Batch selesai dan data tersedia. | — | Tidak ada transisi keluar; unggah ulang membuat batch baru.
+  R5: Gagal | Batch berhenti dengan pesan dan baris error. | — | Tidak ada transisi keluar; unggah ulang membuat batch baru.
+===== TABLE 29 rows=3 cols=4 =====
+  R0: State asal | Kondisi | State tujuan | Pemicu
+  R1: Belum | Status bawaan saat tindak lanjut belum dicatat. | Dihubungi | Dosen menyimpan status dan catatan.
+  R2: Dihubungi | Tindak lanjut telah dicatat. | Belum | Dosen mengubah kembali status.
+===== TABLE 30 rows=14 cols=5 =====
+  R0: No | Nama tabel | Deskripsi | Kunci utama | Jumlah baris
+  R1: 1 | fakultas | Menyimpan unit fakultas sebagai akar data akademik. | id | 1 baris
+  R2: 2 | prodis | Menyimpan program studi yang bernaung di bawah fakultas. | id | 1 baris
+  R3: 3 | mata_kuliahs | Menyimpan mata kuliah yang memiliki kode unik. | id | 2 baris
+  R4: 4 | users | Menyimpan akun Admin, Dosen, dan Kaprodi. Mahasiswa tidak memiliki akun. | id | 22 baris
+  R5: 5 | kelas | Menyimpan kelas turunan mata kuliah beserta kelas asal dan waktu pembelajaran. | id | 20 baris
+  R6: 6 | kelas_dosen | Tabel pivot penugasan Dosen sebagai pengampu atau pembantu pada kelas. | id | 176 baris
+  R7: 7 | dosen_mata_kuliah | Tabel pivot izin akses Dosen per mata kuliah; mencakup kelas yang dibuat setelah izin diberikan. | id | 2 baris
+  R8: 8 | kelas_mahasiswa | Menyimpan daftar mahasiswa per kelas (roster) tanpa akun pengguna. | id | 507 baris
+  R9: 9 | import_batches | Mencatat setiap proses impor log beserta statistik hasil dan statusnya. | id | 3 baris
+  R10: 10 | log_aktivitas | Menyimpan kejadian LMS yang telah dinormalisasi dan bebas duplikasi. | id | 131.188 baris
+  R11: 11 | log_import_errors | Menyimpan baris atau kolom yang ditolak saat impor. | id | 0 baris
+  R12: 12 | hasil_analitik | Menyimpan satu baris hasil analitik per mahasiswa, mata kuliah, dan periode. | id | 507 baris
+  R13: 13 | ews_tindak_lanjut | Menyimpan tindak lanjut Dosen terhadap mahasiswa berisiko. | id | 1 baris
+===== TABLE 31 rows=6 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik fakultas.
+  R2: kode | varchar(16) | Tidak | UNI | — | Kode fakultas.
+  R3: nama | varchar(255) | Tidak | — | — | Nama fakultas.
+  R4: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R5: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 32 rows=7 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik prodi.
+  R2: kode | varchar(16) | Tidak | UNI | — | Kode prodi.
+  R3: nama | varchar(255) | Tidak | — | — | Nama prodi.
+  R4: fakultas_id | bigint unsigned | Ya | FK | NULL | Relasi ke fakultas.
+  R5: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R6: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 33 rows=9 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik mata kuliah.
+  R2: kode | varchar(32) | Tidak | UNI | — | Kode mata kuliah, misalnya IF209.
+  R3: nama | varchar(255) | Tidak | — | — | Nama mata kuliah.
+  R4: sks | tinyint unsigned | Tidak | — | 3 | Bobot SKS.
+  R5: semester | tinyint unsigned | Ya | — | NULL | Semester penawaran.
+  R6: prodi_id | bigint unsigned | Ya | FK | NULL | Relasi ke prodi.
+  R7: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R8: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 34 rows=13 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik pengguna.
+  R2: nama | varchar(255) | Tidak | — | — | Nama lengkap.
+  R3: nomor_induk | varchar(32) | Ya | UNI | NULL | Nomor induk; penghubung ke log.
+  R4: email | varchar(255) | Tidak | UNI | — | Email login.
+  R5: email_verified_at | timestamp | Ya | — | NULL | Waktu verifikasi email.
+  R6: password | varchar(255) | Tidak | — | — | Hash password.
+  R7: role | enum | Tidak | — | dosen | Peran: admin, dosen, kaprodi.
+  R8: prodi_id | bigint unsigned | Ya | FK | NULL | Atribut prodi, bukan otorisasi.
+  R9: is_active | tinyint(1) | Tidak | — | 1 | Status aktif akun.
+  R10: remember_token | varchar(100) | Ya | — | NULL | Token sesi jangka panjang.
+  R11: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R12: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 35 rows=13 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik kelas.
+  R2: kode | varchar(32) | Tidak | — | — | Kode kelas.
+  R3: nama | varchar(255) | Tidak | — | — | Nama kelas.
+  R4: asal_kelas | varchar(32) | Ya | MUL | NULL | Kelas asal A/B/C/D atau Tanpa Kelas Asal.
+  R5: jenis_kelas | varchar(16) | Ya | MUL | NULL | Pagi atau Malam.
+  R6: mata_kuliah_id | bigint unsigned | Tidak | FK | — | Relasi ke mata kuliah.
+  R7: prodi_id | bigint unsigned | Ya | FK | NULL | Relasi ke prodi.
+  R8: tahun_akademik | varchar(16) | Tidak | MUL | — | Tahun akademik.
+  R9: semester | tinyint unsigned | Tidak | MUL | — | Semester.
+  R10: kapasitas | smallint unsigned | Ya | — | NULL | Kapasitas kelas.
+  R11: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R12: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 36 rows=7 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik penugasan.
+  R2: kelas_id | bigint unsigned | Tidak | FK | — | Relasi ke kelas.
+  R3: user_id | bigint unsigned | Tidak | FK | — | Relasi ke pengguna (Dosen).
+  R4: peran | enum | Tidak | — | pengampu | Peran: pengampu atau pembantu.
+  R5: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R6: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 37 rows=6 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik izin.
+  R2: user_id | bigint unsigned | Tidak | FK | — | Relasi ke pengguna (Dosen).
+  R3: mata_kuliah_id | bigint unsigned | Tidak | FK | — | Relasi ke mata kuliah.
+  R4: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R5: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 38 rows=8 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik pendaftaran.
+  R2: kelas_id | bigint unsigned | Tidak | FK | — | Relasi ke kelas.
+  R3: nim | varchar(32) | Tidak | MUL | — | NIM mahasiswa.
+  R4: nama | varchar(255) | Ya | — | NULL | Nama mahasiswa pada roster.
+  R5: terdaftar_pada | timestamp | Ya | — | NULL | Waktu pendaftaran.
+  R6: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R7: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 39 rows=20 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik batch.
+  R2: admin_id | bigint unsigned | Tidak | FK | — | Admin yang mengimpor.
+  R3: nama_file | varchar(255) | Tidak | — | — | Nama berkas asli.
+  R4: path | varchar(255) | Ya | — | NULL | Lokasi berkas.
+  R5: kode_mata_kuliah | varchar(32) | Ya | MUL | NULL | Kode mata kuliah batch.
+  R6: nama_mata_kuliah | varchar(255) | Ya | — | NULL | Nama mata kuliah batch.
+  R7: periode | varchar(16) | Ya | MUL | NULL | Periode log.
+  R8: jumlah_baris | int unsigned | Tidak | — | 0 | Jumlah baris berkas.
+  R9: jumlah_berhasil | int unsigned | Tidak | — | 0 | Baris tersimpan.
+  R10: jumlah_duplikat | int unsigned | Tidak | — | 0 | Baris duplikat.
+  R11: jumlah_gagal | int unsigned | Tidak | — | 0 | Baris gagal.
+  R12: jumlah_terkenal | int unsigned | Tidak | — | 0 | Baris dengan pelaku dikenali.
+  R13: jumlah_tak_dikenal | int unsigned | Tidak | — | 0 | Baris dengan pelaku tak dikenal.
+  R14: status | enum | Tidak | MUL | menunggu | menunggu, diproses, berhasil, gagal.
+  R15: pesan | text | Ya | — | NULL | Pesan kesalahan atau ringkasan.
+  R16: started_at | timestamp | Ya | — | NULL | Waktu mulai.
+  R17: finished_at | timestamp | Ya | — | NULL | Waktu selesai.
+  R18: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R19: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 40 rows=23 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik kejadian.
+  R2: import_batch_id | bigint unsigned | Tidak | FK | — | Batch asal baris.
+  R3: occurred_at | datetime | Tidak | MUL | — | Waktu kejadian.
+  R4: actor_name | varchar(255) | Tidak | — | — | Nama pelaku.
+  R5: actor_identifier | varchar(32) | Ya | MUL | NULL | Identitas pelaku pada LMS.
+  R6: actor_role | enum | Tidak | MUL | tak_diketahui | Peran pelaku hasil pencocokan.
+  R7: actor_user_id | bigint unsigned | Ya | MUL | NULL | Akun pengguna bila dikenali.
+  R8: target_name | varchar(255) | Ya | — | NULL | Nama sasaran kejadian.
+  R9: target_identifier | varchar(32) | Ya | MUL | NULL | Identitas sasaran.
+  R10: target_user_id | bigint unsigned | Ya | — | NULL | Akun sasaran bila ada.
+  R11: context_type | varchar(64) | Ya | MUL | NULL | Jenis konteks.
+  R12: context_name | varchar(255) | Ya | — | NULL | Nama konteks.
+  R13: component | varchar(64) | Ya | MUL | NULL | Komponen Moodle.
+  R14: event_name | varchar(255) | Tidak | MUL | — | Nama kejadian.
+  R15: description | text | Ya | — | NULL | Deskripsi kejadian.
+  R16: origin | varchar(32) | Ya | — | NULL | Asal kejadian.
+  R17: kode_mata_kuliah | varchar(32) | Ya | MUL | NULL | Kode mata kuliah.
+  R18: nama_mata_kuliah | varchar(255) | Ya | — | NULL | Nama mata kuliah.
+  R19: periode | varchar(16) | Ya | MUL | NULL | Periode log.
+  R20: sidik_jari | char(32) | Tidak | UNI | — | Hash unik pencegah duplikasi.
+  R21: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R22: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 41 rows=10 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik kesalahan.
+  R2: import_batch_id | bigint unsigned | Tidak | FK | — | Batch asal kesalahan.
+  R3: nomor_baris | int unsigned | Ya | — | NULL | Nomor baris pada berkas.
+  R4: kolom | varchar(64) | Ya | — | NULL | Nama kolom bermasalah.
+  R5: kode_error | varchar(64) | Ya | MUL | NULL | Kode kesalahan.
+  R6: pesan | text | Tidak | — | — | Penjelasan kesalahan.
+  R7: nilai_asal | varchar(255) | Ya | — | NULL | Nilai asli yang ditolak.
+  R8: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R9: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 42 rows=14 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik hasil.
+  R2: kode_mata_kuliah | varchar(32) | Tidak | MUL | — | Kode mata kuliah.
+  R3: periode_awal | varchar(7) | Tidak | — | — | Awal periode (YYYY-MM).
+  R4: periode_akhir | varchar(7) | Tidak | — | — | Akhir periode (YYYY-MM).
+  R5: nim | varchar(32) | Tidak | — | — | NIM mahasiswa.
+  R6: engagement_rate | decimal(8,6) | Ya | — | NULL | Nilai engagement 0–1.
+  R7: komponen | json | Ya | — | NULL | Rincian empat komponen engagement.
+  R8: cluster_label | varchar(255) | Ya | — | NULL | Label klaster K-Means.
+  R9: risk_score | decimal(8,6) | Ya | — | NULL | Skor risiko 0–1.
+  R10: risk_level | varchar(16) | Ya | — | NULL | low, medium, atau high.
+  R11: batch_id | bigint unsigned | Tidak | — | — | Batch sumber (relasi logis).
+  R12: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R13: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 43 rows=10 cols=6 =====
+  R0: Kolom | Tipe | Null | Key | Default | Keterangan
+  R1: id | bigint unsigned | Tidak | PK | — | Identitas unik tindak lanjut.
+  R2: dosen_id | bigint unsigned | Tidak | FK | — | Dosen yang menindaklanjuti.
+  R3: nim | varchar(32) | Tidak | — | — | NIM mahasiswa sasaran.
+  R4: kode_mata_kuliah | varchar(32) | Ya | — | NULL | Mata kuliah terkait.
+  R5: status | varchar(20) | Tidak | — | belum | Status tindak lanjut.
+  R6: catatan | text | Ya | — | NULL | Catatan tindak lanjut.
+  R7: ditindaklanjuti_at | timestamp | Ya | — | NULL | Waktu tindak lanjut.
+  R8: created_at | timestamp | Ya | — | NULL | Waktu dibuat.
+  R9: updated_at | timestamp | Ya | — | NULL | Waktu diperbarui.
+===== TABLE 44 rows=19 cols=7 =====
+  R0: Tabel asal | Kolom | Tabel tujuan | Kolom | Kardinalitas | Jenis | Keterangan
+  R1: fakultas | id | prodis | fakultas_id | 1 : N | Fisik | Satu fakultas menaungi banyak prodi.
+  R2: prodis | id | mata_kuliahs | prodi_id | 1 : N | Fisik | Satu prodi memiliki banyak mata kuliah.
+  R3: prodis | id | kelas | prodi_id | 1 : N | Fisik | Satu prodi memiliki banyak kelas.
+  R4: prodis | id | users | prodi_id | 1 : N | Fisik | Atribut prodi pengguna; bukan dasar otorisasi.
+  R5: mata_kuliahs | id | kelas | mata_kuliah_id | 1 : N | Fisik | Satu mata kuliah memiliki banyak kelas.
+  R6: kelas | id | kelas_dosen | kelas_id | 1 : N | Fisik | Satu kelas memiliki banyak penugasan dosen.
+  R7: users | id | kelas_dosen | user_id | 1 : N | Fisik | Satu dosen dapat ditugaskan pada banyak kelas.
+  R8: users | id | dosen_mata_kuliah | user_id | 1 : N | Fisik | Satu dosen dapat memiliki izin banyak mata kuliah.
+  R9: mata_kuliahs | id | dosen_mata_kuliah | mata_kuliah_id | 1 : N | Fisik | Satu mata kuliah dapat diizinkan ke banyak dosen.
+  R10: kelas | id | kelas_mahasiswa | kelas_id | 1 : N | Fisik | Satu kelas berisi banyak mahasiswa.
+  R11: users | id | import_batches | admin_id | 1 : N | Fisik | Satu admin dapat melakukan banyak impor.
+  R12: import_batches | id | log_aktivitas | import_batch_id | 1 : N | Fisik | Satu batch menghasilkan banyak baris log.
+  R13: import_batches | id | log_import_errors | import_batch_id | 1 : N | Fisik | Satu batch dapat memiliki banyak baris error.
+  R14: users | id | ews_tindak_lanjut | dosen_id | 1 : N | Fisik | Satu dosen dapat menindaklanjuti banyak mahasiswa.
+  R15: log_aktivitas | nim/kode_mk | hasil_analitik | nim/kode_mk | N : 1 | Logis | Hasil analitik dihubungkan melalui NIM dan kode mata kuliah.
+  R16: import_batches | id | hasil_analitik | batch_id | 1 : N | Logis | Batch sumber hasil analitik; tanpa foreign key fisik.
+  R17: kelas_mahasiswa | nim | hasil_analitik | nim | 1 : N | Logis | Identitas mahasiswa dihubungkan melalui NIM.
+  R18: hasil_analitik | nim/kode_mk | ews_tindak_lanjut | nim/kode_mk | 1 : N | Logis | Tindak lanjut merujuk hasil analitik melalui NIM dan kode mata kuliah.
+===== TABLE 45 rows=7 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Panel identitas | Menampilkan merek dan tagline. | Panel kiri disembunyikan kartu grafiknya pada layar kecil agar formulir tetap terlihat.
+  R2: Email | Menerima alamat email akun. | Nilai dipertahankan saat login gagal melalui old('email').
+  R3: Password | Menerima kata sandi. | Tidak pernah ditampilkan kembali setelah dikirim.
+  R4: Ingat saya | Mempertahankan sesi. | Mengirim remember=1 dan membuat cookie remember_web_*.
+  R5: Tombol Masuk | Mengirim formulir ke route login. | Menampilkan pesan kesalahan yang sama untuk password salah dan akun nonaktif.
+  R6: Tautan lupa password | Menjelaskan prosedur reset. | Menampilkan keterangan bahwa reset dilakukan Admin, bukan tautan yang tampak berfungsi.
+===== TABLE 46 rows=5 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Sidebar | Berisi Dashboard, Upload Log, Kelola Akun, Penugasan, dan Riwayat Import. | Berpindah tab/halaman sesuai menu.
+  R2: Kartu ringkasan | Menampilkan jumlah akun, kelas, dan batch. | Diperbarui dari data basis data.
+  R3: Panel aktif | Menampilkan isi tab yang dipilih. | Notifikasi flash hanya tampil pada tab aktif.
+  R4: Header profil | Menampilkan identitas pengguna dan tombol keluar. | Logout memanggil Auth::logout() dan meregenerasi token.
+===== TABLE 47 rows=7 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Input berkas | Memilih file log CSV/XLSX. | Format/ukuran tidak valid ditolak dengan pesan jelas.
+  R2: Tahun Ajaran | Mengisi atau memilih tahun ajaran batch. | Opsional; bisa pilih daftar atau isi manual (termasuk tahun lampau).
+  R3: Semester | Memilih Ganjil atau Genap. | Opsional; disimpan sebagai label konteks batch.
+  R4: Tombol pratinjau/unggah | Memvalidasi header dan menampilkan pratinjau. | Header tidak cocok menampilkan daftar kolom wajib/opsional yang bermasalah.
+  R5: Ringkasan pratinjau | Menampilkan jumlah baris, kolom, dan masalah. | Admin memutuskan simpan atau batal sebelum import final.
+  R6: Aksi simpan | Menyimpan data yang lolos validasi. | Baris duplikat/tidak valid dilewati dan dihitung pada ringkasan batch.
+===== TABLE 48 rows=6 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Pencarian | Menyaring daftar berdasarkan nama atau email. | Form menuju /admin/akun agar tidak menyaring tab lain.
+  R2: Tabel akun | Menampilkan nama, email, nomor induk, peran, dan status. | Status nonaktif mencegah login tanpa menghapus riwayat.
+  R3: Izin mata kuliah | Mencentang mata kuliah per Dosen. | Kelas baru pada mata kuliah tersebut otomatis ikut terlihat.
+  R4: Tombol tambah/ubah | Membuka formulir akun. | Validasi keunikan email dan nomor induk dilakukan di server.
+  R5: Tombol reset password | Mengembalikan password ke password123. | Hanya berlaku untuk Dosen dan Kaprodi, bukan Admin.
+===== TABLE 49 rows=6 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Daftar batch | Menampilkan seluruh riwayat impor. | Batch gagal tetap ditampilkan dengan alasannya.
+  R2: Konteks batch | Menampilkan Tahun Ajaran dan Semester batch. | Kolom kosong bila Admin tidak mengisi konteks saat upload.
+  R3: Kolom statistik | Menampilkan jumlah baris, berhasil, duplikat, gagal. | Angka berasal langsung dari import_batches.
+  R4: Status | Menandai menunggu, diproses, berhasil, atau gagal. | Warna status konsisten dengan komponen lain.
+  R5: Unduh berkas | Mengambil berkas asli batch. | Berguna untuk membandingkan hasil impor dengan sumber.
+===== TABLE 50 rows=8 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Sidebar Dosen | Menu: Dashboard, Pengumpulan Tugas, Keaktifan Mahasiswa, EWS, Tindak Lanjut, Pengaturan. | Menu aktif ditandai warna amber; navigasi tab mempertahankan konteks halaman Dosen.
+  R2: Sapaan & identitas | Menampilkan nama dosen yang login. | Nama diambil dari akun pengguna (field nama), bukan email.
+  R3: Filter | Menyaring mata kuliah, kelas asal, jenis, dan rentang tanggal. | Nilai di luar pilihan diabaikan, bukan mengosongkan halaman.
+  R4: Kartu aktivitas | Menampilkan tiga donat aktivitas dan counter ringkasan. | Angka/grafik dianimasikan dari 0 saat halaman dimuat; nilai akhir tetap benar.
+  R5: Blok kelas | Menampilkan statistik per kelas. | Cakupan mengikuti scopeUntukPengguna (dosen melihat kelas mata kuliah yang diampu/diizinkan).
+  R6: Daftar materi | Menampilkan materi paling sering dan jarang diakses. | Hanya nama berawalan Modul atau Materi yang dihitung.
+  R7: Perlu perhatian | Menampilkan maksimal 10 mahasiswa paling berisiko. | Jika skor belum ada, alasan dinyatakan eksplisit.
+===== TABLE 51 rows=4 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Filter kelas/mata kuliah | Membatasi data ke kelas yang relevan. | Hanya kelas dalam cakupan dosen yang ditampilkan.
+  R2: Matriks/tabel tugas | Menampilkan status pengumpulan per mahasiswa/tugas. | Status dibaca dari log aktivitas LMS yang sudah diimpor.
+  R3: Ringkasan | Menampilkan jumlah terkumpul/belum/terlambat. | Angka mengikuti filter aktif.
+===== TABLE 52 rows=4 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Filter periode/kelas | Menyaring data ke periode dan kelas tertentu. | Data di luar cakupan dosen tidak ditampilkan.
+  R2: Tabel keaktifan | Menampilkan metrik keaktifan per mahasiswa. | Kolom mengikuti metrik yang tersedia pada data log; nilai kosong ditampilkan apa adanya.
+  R3: Keterangan metrik | Menjelaskan arti metrik/kolom. | Membantu dosen membaca angka tanpa menebak definisi.
+===== TABLE 53 rows=5 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Filter status | Menyaring prioritas, semua, atau status tertentu. | Filter dijalankan di server sesuai cakupan.
+  R2: Tabel mahasiswa | Menampilkan NIM, nama, kelas, engagement, risiko, dan status. | Mahasiswa tanpa skor berstatus Belum dihitung.
+  R3: Aksi tindak lanjut | Membuka formulir status dan catatan. | Menyimpan ke ews_tindak_lanjut per dosen dan NIM.
+  R4: Ekspor | Mengunduh CSV atau PDF. | Mengikuti filter dan cakupan yang sedang aktif.
+===== TABLE 54 rows=4 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Daftar tindak lanjut | Menampilkan mahasiswa yang perlu atau sudah ditindaklanjuti. | Data dibatasi ke cakupan dosen.
+  R2: Status & catatan | Menampilkan/mengubah status dan catatan tindak lanjut. | Perubahan disimpan per dosen, NIM, dan mata kuliah.
+  R3: Pencarian/filter | Mempercepat pencarian mahasiswa. | Filter tidak menampilkan data di luar akses dosen.
+===== TABLE 55 rows=4 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Informasi akun | Menampilkan identitas akun yang sedang login. | Data dibaca dari sesi pengguna.
+  R2: Ubah password | Form password lama, baru, dan konfirmasi. | Password lama diverifikasi; password baru disimpan sebagai hash.
+  R3: Notifikasi | Menampilkan hasil sukses/gagal. | Kesalahan validasi ditampilkan spesifik per field.
+===== TABLE 56 rows=7 cols=3 =====
+  R0: Komponen | Fungsi | Perilaku
+  R1: Sidebar Kaprodi | Menu: Dashboard, Mahasiswa, Dosen, Mata Kuliah, EWS, Laporan, Pengaturan. | Navigasi sesuai peran Kaprodi.
+  R2: Rekap prodi | Menampilkan ringkasan seluruh kelas. | Perhitungan memakai StatistikKelas yang sama dengan Dosen.
+  R3: Tab Dosen | Menampilkan daftar dosen dan ringkasan aktivitas LMS. | Aktivitas ditampilkan dalam label aksi yang mudah dibaca (bukan nama event teknis mentah).
+  R4: Sebaran bulanan | Menampilkan grafik aktivitas per bulan. | Grafik mengikuti filter yang tersedia.
+  R5: Tabel mahasiswa | Menampilkan event, hari, tugas, dan risiko. | Diurutkan dari risiko tertinggi.
+  R6: Status layanan | Menampilkan kondisi layanan analytics. | Jika layanan mati, alasan dinyatakan dan skor tidak dipalsukan.
+===== TABLE 57 rows=20 cols=5 =====
+  R0: FRK | Use case | Kelas | Tabel | Kasus uji
+  R1: FRK-01 | UC-01, UC-10 | User, AuthController | users | TC-01, TC-02
+  R2: FRK-02 | UC-02, UC-10 | User, AkunController | users, kelas_dosen, dosen_mata_kuliah | TC-03, TC-04
+  R3: FRK-03 | UC-02, UC-03 | Kelas, MataKuliah, Prodi | kelas, mata_kuliahs, prodis, kelas_dosen | TC-05
+  R4: FRK-04 | UC-01, UC-03, UC-06 | Kelas, User, KelasPolicy | kelas, users, kelas_dosen | TC-06
+  R5: FRK-05 | UC-04 | LogCsvImporter, ImportBatch | import_batches, log_aktivitas | TC-07
+  R6: FRK-06 | UC-04 | LogCsvImporter, MoodleLogParser | log_aktivitas, log_import_errors | TC-08
+  R7: FRK-07 | UC-04, UC-05 | ImportBatch, LogImportError | import_batches, log_import_errors | TC-09
+  R8: FRK-08 | UC-11 | StatistikKelas, AnalyticsService | log_aktivitas, hasil_analitik | TC-10
+  R9: FRK-09 | UC-11 | AnalyticsService | hasil_analitik, import_batches | TC-11
+  R10: FRK-10 | UC-06, UC-11 | AnalyticsService, StatistikKelas | hasil_analitik | TC-12
+  R11: FRK-11 | UC-07, UC-11 | AnalyticsService, StatistikKelas | hasil_analitik | TC-13
+  R12: FRK-12 | UC-07, UC-08 | PenentuStatusEws, EwsThreshold, StatistikKeaktifan, EwsTindakLanjut | hasil_analitik, ews_tindak_lanjut, ews_thresholds | TC-14
+  R13: FRK-13 | UC-07 | ThresholdEwsController, EwsThreshold | ews_thresholds | TC-15
+  R14: FRK-14 | UC-07 | StatistikKelas, AnalyticsService | hasil_analitik | TC-16
+  R15: FRK-15 | UC-06 | StatistikDosen, StatistikKaprodi, StatistikKelas | kelas, log_aktivitas, hasil_analitik | TC-19
+  R16: FRK-16 | UC-06 | StatistikKelas, StatistikKeaktifan, RekapTugas | kelas, log_aktivitas | TC-20
+  R17: FRK-17 | — | — | — | —
+  R18: FRK-18 | UC-09 | DashboardController, StatistikKelas | hasil_analitik, ews_tindak_lanjut | TC-21, TC-22
+  R19: FRK-19 | — | — | — | —

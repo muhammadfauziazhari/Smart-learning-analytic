@@ -1,0 +1,303 @@
+paras=398 tables=58 sections=1 shapes=18
+[3] (Body text|5) SPESIFIKASI KEBUTUHAN DAN PERANCANGAN
+[4] (Body text|5) PERANGKAT LUNAK
+[9] (Normal) EduTrack — Smart Learning Analytics
+[14] (Normal) Dipersiapkan oleh:
+[15] (Normal) Muhammad Fauzia Azhari
+Kelas IF3D-PAGI
+NIM. ................................
+[25] (Body text|4) Program Studi D-III Teknik Informatika
+[26] (Body text|4) Politeknik Negeri Batam
+[27] (Body text|4) Jl. Ahmad Yani, Batam 29461
+[28] (Body text|4) 2026
+[30] (Body text|4) Daftar Isi
+[31] (Normal) Daftar isi akan diperbarui saat dokumen dibuka.
+[33] (Heading 1) Pendahuluan
+[34] (Heading 2) Tujuan
+[35] (Body text|1) Spesifikasi Kebutuhan dan Perancangan Perangkat Lunak (SKPPL) ini disusun untuk mendokumentasikan kebutuhan fungsional dan non-fungsional, rancangan kelas, rancangan data, rancangan antarmuka, serta m
+[36] (Body text|1) Secara khusus, dokumen ini bertujuan untuk:
+[37] (Body text|1) 1. menetapkan batas dan lingkup perangkat lunak yang dikembangkan sehingga tidak terjadi salah tafsir antara kebutuhan, implementasi, dan pengujian;
+[38] (Body text|1) 2. menjelaskan kebutuhan fungsional hasil konsolidasi 27 kebutuhan asli menjadi 19 FRK beserta aktor, status implementasi, dan keterkaitannya dengan use case;
+[39] (Body text|1) 3. mendokumentasikan kebutuhan non-fungsional yang mengatur mutu sistem, mulai dari kinerja, keamanan, integritas data, hingga kompatibilitas peramban;
+[40] (Body text|1) 4. menyajikan rancangan kelas, struktur basis data, dan antarmuka sebagai dasar pemeliharaan dan pengembangan lanjutan;
+[41] (Body text|1) 5. menyediakan matriks keterunutan yang menghubungkan setiap FRK dengan use case, kelas, tabel basis data, dan kasus uji sehingga setiap kebutuhan dapat ditelusuri;
+[42] (Body text|1) 6. mencatat status implementasi secara jujur, termasuk fitur yang belum selesai, agar dokumen tidak menyesatkan pembaca.
+[43] (Heading 2) Lingkup Masalah
+[44] (Body text|1) EduTrack adalah aplikasi web analitik pembelajaran yang mengolah log aktivitas LMS Moodle menjadi informasi keterlibatan, pola belajar, dan risiko akademik. Sistem ini dirancang untuk membantu Dosen d
+[45] (Body text|1) Lingkup yang termasuk dalam dokumen dan implementasi adalah:
+[46] (Body text|1) •  autentikasi dan otorisasi untuk tiga peran pengguna: Admin, Dosen, dan Kaprodi;
+[47] (Body text|1) •  pengelolaan akun Dosen dan Kaprodi oleh Admin, termasuk izin akses per mata kuliah;
+[48] (Body text|1) •  impor log LMS berformat CSV/XLSX, validasi header, normalisasi waktu, deduplikasi lintas batch, dan pencatatan riwayat import;
+[49] (Body text|1) •  penyusunan kelas dan roster mahasiswa berdasarkan log serta berkas daftar mahasiswa;
+[50] (Body text|1) •  perhitungan engagement empat komponen, klasterisasi K-Means, profil klaster, dan skor risiko melalui layanan analitik Python;
+[51] (Body text|1) •  dashboard Dosen dan Kaprodi, filter statistik, matriks pengumpulan tugas, tabel keaktifan, serta tindak lanjut EWS;
+[52] (Body text|1) •  ekspor laporan EWS berformat CSV dan PDF untuk peran Dosen.
+[53] (Body text|1) Lingkup yang secara sadar tidak termasuk dalam versi ini adalah:
+[54] (Body text|1) •  akun dan autentikasi mahasiswa; mahasiswa hanya menjadi objek analitik tanpa akun, email, atau password;
+[55] (Body text|1) •  aplikasi seluler native; antarmuka web dibuat responsif, tetapi tidak dibungkus menjadi aplikasi Android atau iOS;
+[56] (Body text|1) •  pencatatan peristiwa login mahasiswa, karena log yang diekspor Moodle tidak memuat peristiwa tersebut;
+[57] (Body text|1) •  penilaian aktivitas forum, karena log yang tersedia tidak memuat peristiwa unggahan forum;
+[58] (Body text|1) •  notifikasi email otomatis dan riwayat pengiriman (FRK-17);
+[59] (Body text|1) •  antarmuka konfigurasi ambang EWS (FRK-13) dan penghitungan ulang status (FRK-12);
+[60] (Body text|1) •  antarmuka CRUD penuh untuk data master akademik (FRK-03);
+[61] (Body text|1) •  ekspor laporan untuk peran Kaprodi (sebagian FRK-18);
+[62] (Body text|1) •  audit log perubahan data master dan ambang (FRK-19).
+[63] (Body text|1) Batas di atas bukan kekurangan yang disembunyikan, melainkan keputusan lingkup yang dicatat agar pembaca memahami bahwa status “Selesai” pada dokumen ini selalu merujuk pada lingkup yang dinyatakan.
+[64] (Heading 2) Definisi, Akronim dan Singkatan
+[65] (Body text|1) Istilah yang dipakai pada dokumen ini dijelaskan pada Tabel 1.1 agar memiliki makna yang sama bagi seluruh pembaca.
+[66] (Normal) Tabel 1.1. Daftar definisi, akronim, dan singkatan
+[68] (Heading 2) Aturan Penamaan dan Penomoran
+[69] (Body text|1) Dokumen ini memakai aturan penamaan dan penomoran yang konsisten agar setiap elemen dapat dirujuk tanpa ambiguitas.
+[70] (Body text|1) •  Kebutuhan fungsional memakai awalan FRK-xx (FRK-01 sampai FRK-19) untuk membedakannya dari 27 FR asli pada dokumen skripsi.
+[71] (Body text|1) •  Kebutuhan non-fungsional memakai awalan NFR-xx (NFR-01 sampai NFR-12).
+[72] (Body text|1) •  Use case memakai awalan UC-xx (UC-01 sampai UC-11).
+[73] (Body text|1) •  Kasus uji penerimaan memakai awalan TC-xx dan dirujuk pada matriks keterunutan.
+[74] (Body text|1) •  Nama tabel basis data ditulis apa adanya, misalnya import_batches dan log_aktivitas; nama kelas ditulis dalam PascalCase, misalnya ImportBatch dan LogAktivitas.
+[75] (Body text|1) •  Judul bab, subbab, dan subsubbab diberi nomor otomatis oleh gaya Heading 1 sampai Heading 3 pada template, sehingga penomoran tidak ditulis manual.
+[76] (Body text|1) •  Gambar dan tabel diberi nomor bab, misalnya Gambar 2.1 dan Tabel 5.3, serta dirujuk dalam teks dengan nomor tersebut.
+[77] (Heading 2) Referensi
+[78] (Body text|1) Bahan rujukan yang dipakai dalam penyusunan dokumen dan pengembangan sistem adalah:
+[79] (Body text|1) 1. K. Schwaber dan J. Sutherland, The Scrum Guide: The Definitive Guide to Scrum. Scrum.org, 2020.
+[80] (Body text|1) 2. M. Cohn, User Stories Applied: For Agile Software Development. Boston, MA, USA: Addison-Wesley, 2004.
+[81] (Body text|1) 3. R. S. Pressman dan B. R. Maxim, Software Engineering: A Practitioner’s Approach, 9th ed. New York, NY, USA: McGraw-Hill, 2020.
+[82] (Body text|1) 4. P. J. Rousseeuw, “Silhouettes: a graphical aid to the interpretation and validation of cluster analysis,” Journal of Computational and Applied Mathematics, vol. 20, hlm. 53–65, 1987.
+[83] (Body text|1) 5. F. Pedregosa dkk., “Scikit-learn: machine learning in Python,” Journal of Machine Learning Research, vol. 12, hlm. 2825–2830, 2011.
+[84] (Body text|1) 6. D. M. W. Powers, “Evaluation: from precision, recall and F-measure to ROC, informedness, markedness and correlation,” Journal of Machine Learning Technologies, vol. 2, no. 1, hlm. 37–63, 2011.
+[85] (Body text|1) 7. Dokumen internal proyek: kebutuhan-fungsional.md, desain-basis-data.md, dan laporan-sprint2-edutrack.md, 2026.
+[86] (Body text|1) 8. Dokumentasi Laravel 13, FastAPI, scikit-learn, dan Moodle yang diakses selama pengembangan.
+[87] (Heading 2) Ikhtisar Dokumen
+[88] (Body text|1) Dokumen ini disusun dalam tujuh bab dengan urutan sebagai berikut.
+[89] (Body text|1) •  Bab 1 Pendahuluan menjelaskan tujuan, lingkup, definisi, aturan penamaan, referensi, dan ikhtisar dokumen.
+[90] (Body text|1) •  Bab 2 Deskripsi Umum Perangkat Lunak menjelaskan gambaran sistem, proses bisnis, karakteristik pengguna, batasan, dan lingkungan implementasi.
+[91] (Body text|1) •  Bab 3 Deskripsi Rinci Kebutuhan memuat 19 kebutuhan fungsional, use case diagram, enam skenario use case rinci, use case lain, dan 12 kebutuhan non-fungsional.
+[92] (Body text|1) •  Bab 4 Deskripsi Kelas-Kelas memuat class diagram, deskripsi setiap kelas domain dan layanan, serta state machine diagram untuk batch import dan tindak lanjut EWS.
+[93] (Body text|1) •  Bab 5 Deskripsi Data memuat Entity-Relationship Diagram, daftar tabel, struktur 13 tabel domain, dan skema relasi antar tabel.
+[94] (Body text|1) •  Bab 6 Perancangan Antarmuka menampilkan antarmuka utama beserta komponen dan perilakunya berdasarkan tangkapan layar aplikasi nyata.
+[95] (Body text|1) •  Bab 7 Matriks Keterunutan menghubungkan setiap FRK dengan use case, kelas, tabel, dan kasus uji, disertai ringkasan cakupan.
+[96] (Heading 1) Deskripsi Umum Perangkat Lunak
+[97] (Heading 2) Deskripsi Umum Sistem
+[98] (Body text|1) EduTrack memecahkan masalah keterbatasan informasi yang dihadapi Dosen dan Kaprodi ketika harus menilai keterlibatan mahasiswa dari log LMS yang besar dan tidak terbaca. Log Moodle mencatat setiap kej
+[99] (Body text|1) Sistem terdiri atas dua layanan runtime yang dipisahkan dengan sengaja. Aplikasi Laravel menangani autentikasi, otorisasi, impor, aturan bisnis, dashboard, dan ekspor. Layanan analytics berbasis Pytho
+[101] (Normal) Gambar 2.1. Arsitektur umum EduTrack dan aliran data antarkomponen
+[102] (Body text|1) Gambar 2.1 menunjukkan lima komponen utama. Pengguna berinteraksi melalui antarmuka web berbasis Blade, Tailwind CSS, dan Vite. Antarmuka memanggil aplikasi Laravel melalui HTTPS. Laravel menyimpan da
+[103] (Normal) Tabel 2.1. Aktor sistem dan tanggung jawabnya
+[105] (Heading 2) Proses Bisnis Sistem
+[106] (Body text|1) Proses bisnis utama EduTrack berjalan dari unggahan log hingga keputusan tindak lanjut. Alur ini melibatkan Admin sebagai pemasok data, sistem sebagai pengolah, dan Dosen atau Kaprodi sebagai pengambi
+[108] (Normal) Gambar 2.2. Alur proses bisnis utama EduTrack
+[109] (Normal) Tabel 2.2. Tahapan proses bisnis sistem
+[111] (Body text|1) Pada data nyata, proses ini telah dijalankan untuk tiga batch. Batch pertama memuat 131.767 baris dan menyimpan 92.901 baris dengan 38.866 duplikat. Batch kedua memuat 52.491 baris dan menyimpan 38.28
+[112] (Heading 2) Karakteristik Pengguna
+[113] (Body text|1) Pengguna EduTrack memiliki latar belakang dan kebutuhan yang berbeda. Tabel 2.3 merangkum karakteristik, hak akses, dan tingkat kemampuan teknis yang diasumsikan.
+[114] (Normal) Tabel 2.3. Karakteristik pengguna sistem
+[116] (Heading 2) Batasan
+[117] (Body text|1) Batasan berikut memengaruhi keputusan perancangan dan harus dipahami sebelum sistem dikembangkan lebih lanjut.
+[118] (Normal) Tabel 2.4. Batasan sistem
+[120] (Heading 2) Rancangan Lingkungan Implementasi
+[121] (Body text|1) Lingkungan implementasi terdiri atas komponen pengembangan, komponen runtime, dan komponen pengujian. Tabel 2.5 merangkum versi teknologi yang benar-benar dipakai pada lingkungan pengembangan per Dese
+[122] (Normal) Tabel 2.5. Rancangan lingkungan implementasi
+[124] (Body text|1) Seluruh komponen dijalankan pada satu mesin pengembangan dengan dua proses terpisah, yaitu Laravel pada 127.0.0.1:8000 dan layanan analytics pada 127.0.0.1:8001. Pemisahan port memudahkan pengujian fa
+[125] (Heading 1) Deskripsi Rinci Kebutuhan
+[126] (Heading 2) Deskripsi Fungsional
+[127] (Body text|1) Kebutuhan fungsional pada dokumen ini disajikan dalam bentuk konsolidasi. Dokumen asli memuat 27 kebutuhan fungsional (FR-01 sampai FR-27). Karena beberapa kebutuhan merupakan satu alur kerja yang tid
+[128] (Body text|1) Tabel 3.1 memuat seluruh FRK beserta aktor dan status implementasinya. Status disusun berdasarkan audit kode, pemeriksaan basis data, dan hasil pengujian, bukan berdasarkan asumsi.
+[129] (Normal) Tabel 3.1. Kebutuhan fungsional konsolidasi EduTrack
+[131] (Body text|1) Keterangan status: Selesai berarti kode dan pengujian tersedia; Selesai* berarti fungsi utama berjalan tetapi antarmuka CRUD data master akademik belum lengkap; Sebagian berarti fondasi tersedia namun
+[132] (Heading 3) Use Case Diagram
+[133] (Body text|1) Use case diagram menggambarkan interaksi antara aktor dan fungsi sistem. EduTrack memiliki tiga aktor manusia (Admin, Dosen, Kaprodi), satu aktor umum (Pengguna) yang mencakup ketiganya untuk autentik
+[135] (Normal) Gambar 3.1. Use case diagram EduTrack
+[136] (Body text|1) Admin berfokus pada penyiapan data: kelola akun, atur penugasan dan akses, impor log, serta melihat riwayat import. Dosen dan Kaprodi berbagi use case membaca dashboard, melihat EWS, dan mengekspor la
+[137] (Normal) Tabel 3.2. Daftar use case dan keterkaitannya dengan FRK
+[139] (Heading 3) Use Case Autentikasi
+[140] (Body text|1) Use case autentikasi adalah pintu masuk seluruh interaksi. Sistem tidak menyediakan pendaftaran mandiri; akun hanya dibuat oleh Admin. Pendekatan ini menghilangkan risiko pembuatan akun admin oleh pih
+[141] (Normal) Tabel 3.3. Skenario use case UC-01 — Autentikasi
+[143] (Heading 3) Use Case Kelola Akun
+[144] (Body text|1) Use case kelola akun memungkinkan Admin mengelola akun Dosen dan Kaprodi, termasuk menetapkan izin akses per mata kuliah. Izin per mata kuliah bersifat dinamis: kelas yang dibuat setelah izin diberika
+[145] (Normal) Tabel 3.4. Skenario use case UC-02 — Kelola Akun
+[147] (Heading 3) Use Case Impor dan Validasi Log
+[148] (Body text|1) Use case impor adalah alur paling kritis karena menjadi sumber seluruh analitik. Kesalahan pada tahap ini akan merambat ke dashboard dan laporan. Karena itu, validasi dilakukan sebelum penyimpanan, de
+[149] (Normal) Tabel 3.5. Skenario use case UC-04 — Impor dan Validasi Log
+[151] (Heading 3) Use Case Lihat Dashboard dan Statistik
+[152] (Body text|1) Use case ini menyajikan ringkasan aktivitas, engagement, klaster, dan risiko. Cakupan data ditentukan di server melalui scopeUntukPengguna, sehingga kelas di luar wewenang tidak pernah ikut dihitung w
+[153] (Normal) Tabel 3.6. Skenario use case UC-06 — Lihat Dashboard dan Statistik
+[155] (Heading 3) Use Case Lihat EWS dan Tindak Lanjut
+[156] (Body text|1) Use case EWS menghubungkan hasil analitik dengan tindakan akademik. Dosen dapat melihat mahasiswa berisiko, memahami komponen yang menyebabkan risiko, dan mencatat tindak lanjut. Status EWS saat ini d
+[157] (Normal) Tabel 3.7. Skenario use case UC-07 — Lihat EWS dan Tindak Lanjut
+[159] (Heading 3) Use Case Ekspor Laporan EWS
+[160] (Body text|1) Use case ekspor memungkinkan Dosen mengunduh laporan sesuai filter dan cakupan yang sedang aktif. Laporan CSV memakai BOM agar karakter UTF-8 terbaca benar pada Excel, sedangkan laporan PDF ditujukan 
+[161] (Normal) Tabel 3.8. Skenario use case UC-09 — Ekspor Laporan EWS
+[163] (Heading 3) Use Case Lain
+[164] (Body text|1) Empat use case lain diringkas pada Tabel 3.9 karena alurnya lebih pendek dan tidak memerlukan penjabaran langkah sebanyak use case utama.
+[165] (Normal) Tabel 3.9. Ringkasan use case lain
+[167] (Heading 2) Deskripsi Kebutuhan Non Fungsional
+[168] (Body text|1) Kebutuhan non-fungsional menentukan mutu sistem dan menjadi dasar pengujian yang tidak tercakup oleh kasus uji fungsional. Tabel 3.10 memuat dua belas NFR beserta target dan cara verifikasinya.
+[169] (Normal) Tabel 3.10. Kebutuhan non-fungsional sistem
+[171] (Body text|1) Dua NFR yang paling menentukan arsitektur adalah NFR-04 dan NFR-07. NFR-04 memaksa adanya fallback ketika layanan analytics mati, sehingga dashboard tidak pernah berbohong dengan menampilkan status am
+[172] (Heading 1) Deskripsi Kelas-Kelas
+[173] (Body text|1) Bab ini menjelaskan struktur kelas pada aplikasi dari dua sudut pandang. Sudut pandang pertama adalah kelas domain yang dipetakan langsung ke tabel basis data melalui ORM Eloquent. Sudut pandang kedua
+[174] (Heading 2) Class Diagram
+[175] (Body text|1) Class diagram domain inti ditunjukkan pada Gambar 4.1. Kelas User, Prodi, Fakultas, MataKuliah, Kelas, dan Enrollment membentuk inti akademik. EwsTindakLanjut berhubungan secara logis dengan hasil ana
+[177] (Normal) Gambar 4.1. Class diagram domain inti
+[178] (Body text|1) Gambar 4.2 menampilkan kelas impor, analitik, dan layanan. ImportBatch, LogAktivitas, dan LogImportError membentuk rantai keterlacakan data. AnalyticsService dan StatistikKelas berada di sisi layanan 
+[180] (Normal) Gambar 4.2. Class diagram impor, analitik, dan layanan
+[181] (Body text|1) Tabel 4.1 merangkum seluruh kelas beserta stereotip dan tanggung jawab utamanya.
+[182] (Normal) Tabel 4.1. Daftar kelas dan tanggung jawabnya
+[184] (Heading 2) Class User
+[185] (Body text|1) Merepresentasikan akun pengguna aplikasi. Peran hanya admin, dosen, atau kaprodi; mahasiswa tidak memiliki akun. Atribut nomor_induk menjadi penghubung ke identitas pada log LMS.
+[186] (Normal) Tabel 4.2. Atribut kelas User
+[188] (Body text|1) Metode dan relasi: prodi(), kelasDiampu(), mataKuliahAkses(), kelasMilik(), adakahDosen(). Konstanta PASSWORD_BAWAAN menyimpan password awal akun.
+[189] (Heading 2) Class Prodi
+[190] (Body text|1) Program studi yang menaungi mata kuliah, kelas, dan pengguna. Pada data nyata hanya terdapat satu prodi aktif.
+[191] (Normal) Tabel 4.3. Atribut kelas Prodi
+[193] (Body text|1) Metode dan relasi: fakultas(), mataKuliah(), kelas(), pengguna(), scopeUntukPengguna().
+[194] (Heading 2) Class Fakultas
+[195] (Body text|1) Unit organisasi tertinggi pada data akademik yang menaungi program studi.
+[196] (Normal) Tabel 4.4. Atribut kelas Fakultas
+[198] (Body text|1) Metode dan relasi: prodi().
+[199] (Heading 2) Class MataKuliah
+[200] (Body text|1) Mata kuliah yang memiliki kode unik dan menjadi penghubung antara kelas, log, dan hasil analitik.
+[201] (Normal) Tabel 4.5. Atribut kelas MataKuliah
+[203] (Body text|1) Metode dan relasi: prodi(), kelas(), aksesDosen(), scopeUntukPengguna().
+[204] (Heading 2) Class Kelas
+[205] (Body text|1) Kelas turunan dari satu mata kuliah, dipecah menurut kelas asal dan waktu pembelajaran. Menjadi unit utama cakupan akses Dosen dan Kaprodi.
+[206] (Normal) Tabel 4.6. Atribut kelas Kelas
+[208] (Body text|1) Metode dan relasi: mataKuliah(), prodi(), mahasiswa(), dosen(), aktivitas(), scopeUntukPengguna(), punyaMahasiswa(), label().
+[209] (Heading 2) Class Enrollment
+[210] (Body text|1) Pemetaan mahasiswa ke kelas pada tabel kelas_mahasiswa. Mahasiswa hanya disimpan sebagai NIM dan nama, tanpa akun, email, atau password.
+[211] (Normal) Tabel 4.7. Atribut kelas Enrollment
+[213] (Body text|1) Metode dan relasi: kelas(), namaTampil(), inisial().
+[214] (Heading 2) Class ImportBatch
+[215] (Body text|1) Mencatat satu proses impor log beserta statistik hasilnya. Menjadi sumber keterlacakan asal data pada tabel log_aktivitas.
+[216] (Normal) Tabel 4.8. Atribut kelas ImportBatch
+[218] (Body text|1) Metode dan relasi: admin(), aktivitas(), errors(), persenBerhasil(), selesai(). Konstanta status: STATUS_MENUNGGU, STATUS_DIPROSES, STATUS_BERHASIL, STATUS_GAGAL.
+[219] (Heading 2) Class LogAktivitas
+[220] (Body text|1) Menyimpan satu kejadian LMS yang telah dinormalisasi. Kolom sidik_jari menjaga keunikan baris lintas batch.
+[221] (Normal) Tabel 4.9. Atribut kelas LogAktivitas
+[223] (Body text|1) Metode dan relasi: batch(), user(). Konstanta kejadian: EVENT_TUGAS_DIKUMPULKAN, EVENT_KUIS_DITOLAK, EVENT_TUGAS_DIBUAT, EVENT_MODUL_DILIHAT.
+[224] (Heading 2) Class LogImportError
+[225] (Body text|1) Mencatat baris atau kolom yang ditolak saat impor sehingga Admin dapat menelusuri penyebabnya.
+[226] (Normal) Tabel 4.10. Atribut kelas LogImportError
+[228] (Body text|1) Metode dan relasi: batch(). Kode kesalahan: header_tidak_valid, waktu_tidak_valid, nama_kosong, event_kosong, baris_kurang.
+[229] (Heading 2) Class EwsTindakLanjut
+[230] (Body text|1) Menyimpan catatan tindak lanjut Dosen terhadap mahasiswa berisiko. Satu baris berlaku untuk satu dosen, satu NIM, dan satu kode mata kuliah.
+[231] (Normal) Tabel 4.11. Atribut kelas EwsTindakLanjut
+[233] (Body text|1) Metode dan relasi: Relasi dosen() dan pembatasan cakupan melalui scopeUntukPengguna().
+[234] (Heading 2) Class Layanan
+[235] (Body text|1) Kelas layanan tidak dipetakan ke tabel, tetapi memegang sebagian besar logika bisnis. Tabel 4.12 merangkum kelas layanan beserta metode utamanya.
+[236] (Normal) Tabel 4.12. Kelas layanan dan metode utama
+[238] (Heading 2) State Machine Diagram
+[239] (Body text|1) Dua objek memiliki siklus hidup yang penting untuk dipahami: batch import dan tindak lanjut EWS. Keduanya memengaruhi apakah data boleh dipercaya dan apakah tindakan akademik sudah tercatat.
+[240] (Body text|1) Gambar 4.3 menunjukkan siklus hidup batch import. Batch dibuat saat berkas diunggah, berpindah ke status diproses setelah header dinyatakan valid, lalu berakhir pada status berhasil atau gagal. Tidak 
+[242] (Normal) Gambar 4.3. State machine diagram batch import
+[243] (Normal) Tabel 4.13. Transisi state batch import
+[245] (Body text|1) Gambar 4.4 menunjukkan siklus hidup tindak lanjut EWS. Status tindak lanjut disimpan terpisah dari status EWS. Status EWS merupakan turunan dari level risiko hasil analitik, sedangkan status tindak la
+[247] (Normal) Gambar 4.4. State machine diagram tindak lanjut EWS
+[248] (Normal) Tabel 4.14. Transisi state tindak lanjut EWS
+[250] (Heading 1) Deskripsi Data
+[251] (Body text|1) Basis data EduTrack bernama db_analytic dan terdiri atas 13 tabel domain. Tabel domain adalah tabel yang menyimpan data akademik, log, hasil analitik, dan tindak lanjut. Tabel infrastruktur Laravel se
+[252] (Heading 2) Entity-Relationship Diagram
+[253] (Body text|1) ERD dipecah menjadi tiga gambar agar tetap terbaca pada ukuran halaman A4. Gambar 5.1 menampilkan relasi akademik dari fakultas sampai kelas. Gambar 5.2 menampilkan relasi akses dan mahasiswa. Gambar 
+[255] (Normal) Gambar 5.1. ERD akademik: fakultas sampai kelas
+[257] (Normal) Gambar 5.2. ERD akses dan mahasiswa
+[259] (Normal) Gambar 5.3. ERD impor log, hasil analitik, dan tindak lanjut
+[260] (Body text|1) Pada Gambar 5.3, garis putus-putus menunjukkan relasi logis tanpa foreign key fisik. Relasi tersebut dipakai karena hasil analitik dan tindak lanjut merujuk identitas akademik melalui NIM dan kode mat
+[261] (Heading 2) Daftar Tabel
+[262] (Body text|1) Tabel 5.1 memuat daftar 13 tabel domain beserta deskripsi singkat, kunci utama, dan jumlah baris pada basis data per Desember 2026. Jumlah baris disertakan agar pembaca dapat menilai skala data yang b
+[263] (Normal) Tabel 5.1. Daftar tabel basis data db_analytic
+[265] (Body text|1) Jumlah baris log_import_errors adalah 0 karena seluruh baris pada tiga batch nyata berhasil diproses atau terdeteksi sebagai duplikat; tidak ada baris yang ditolak karena format. Tabel tetap disediaka
+[266] (Heading 2) Struktur Tabel
+[267] (Body text|1) Subbab ini merinci setiap tabel domain. Kolom “Null” menyatakan apakah kolom boleh berisi NULL, kolom “Key” menyatakan kunci utama (PK), kunci asing (FK), indeks (MUL), atau unik (UNI), dan kolom “Def
+[268] (Heading 3) Struktur Tabel fakultas
+[269] (Body text|1) Menyimpan unit fakultas sebagai akar data akademik.
+[270] (Normal) Tabel 5.2. Struktur tabel fakultas
+[272] (Heading 3) Struktur Tabel prodis
+[273] (Body text|1) Menyimpan program studi yang bernaung di bawah fakultas.
+[274] (Normal) Tabel 5.3. Struktur tabel prodis
+[276] (Heading 3) Struktur Tabel mata_kuliahs
+[277] (Body text|1) Menyimpan mata kuliah yang memiliki kode unik.
+[278] (Normal) Tabel 5.4. Struktur tabel mata_kuliahs
+[280] (Heading 3) Struktur Tabel users
+[281] (Body text|1) Menyimpan akun Admin, Dosen, dan Kaprodi. Mahasiswa tidak memiliki akun.
+[282] (Normal) Tabel 5.5. Struktur tabel users
+[284] (Heading 3) Struktur Tabel kelas
+[285] (Body text|1) Menyimpan kelas turunan mata kuliah beserta kelas asal dan waktu pembelajaran.
+[286] (Normal) Tabel 5.6. Struktur tabel kelas
+[288] (Heading 3) Struktur Tabel kelas_dosen
+[289] (Body text|1) Tabel pivot penugasan Dosen sebagai pengampu atau pembantu pada kelas.
+[290] (Normal) Tabel 5.7. Struktur tabel kelas_dosen
+[292] (Heading 3) Struktur Tabel dosen_mata_kuliah
+[293] (Body text|1) Tabel pivot izin akses Dosen per mata kuliah; mencakup kelas yang dibuat setelah izin diberikan.
+[294] (Normal) Tabel 5.8. Struktur tabel dosen_mata_kuliah
+[296] (Heading 3) Struktur Tabel kelas_mahasiswa
+[297] (Body text|1) Menyimpan daftar mahasiswa per kelas (roster) tanpa akun pengguna.
+[298] (Normal) Tabel 5.9. Struktur tabel kelas_mahasiswa
+[300] (Heading 3) Struktur Tabel import_batches
+[301] (Body text|1) Mencatat setiap proses impor log beserta statistik hasil dan statusnya.
+[302] (Normal) Tabel 5.10. Struktur tabel import_batches
+[304] (Heading 3) Struktur Tabel log_aktivitas
+[305] (Body text|1) Menyimpan kejadian LMS yang telah dinormalisasi dan bebas duplikasi.
+[306] (Normal) Tabel 5.11. Struktur tabel log_aktivitas
+[308] (Heading 3) Struktur Tabel log_import_errors
+[309] (Body text|1) Menyimpan baris atau kolom yang ditolak saat impor.
+[310] (Normal) Tabel 5.12. Struktur tabel log_import_errors
+[312] (Heading 3) Struktur Tabel hasil_analitik
+[313] (Body text|1) Menyimpan satu baris hasil analitik per mahasiswa, mata kuliah, dan periode.
+[314] (Normal) Tabel 5.13. Struktur tabel hasil_analitik
+[316] (Heading 3) Struktur Tabel ews_tindak_lanjut
+[317] (Body text|1) Menyimpan tindak lanjut Dosen terhadap mahasiswa berisiko.
+[318] (Normal) Tabel 5.14. Struktur tabel ews_tindak_lanjut
+[320] (Heading 2) Skema Relasi Antar Tabel
+[321] (Body text|1) Tabel 5.15 merangkum relasi antar tabel, termasuk relasi fisik yang dijaga foreign key dan relasi logis yang dijaga kode aplikasi. Kardinalitas ditulis dari sudut tabel asal ke tabel tujuan.
+[322] (Normal) Tabel 5.15. Skema relasi antar tabel
+[324] (Body text|1) Relasi fisik memastikan bahwa penghapusan data induk tidak meninggalkan data anak yang menggantung. Relasi logis pada hasil analitik dan tindak lanjut sengaja tidak memakai foreign key karena kedua ta
+[325] (Heading 1) Perancangan Antarmuka
+[326] (Body text|1) Bab ini menampilkan antarmuka utama EduTrack berdasarkan tangkapan layar aplikasi yang berjalan pada data nyata. Seluruh antarmuka memakai palet resmi navy, royal, sapphire, emas, krem, dan putih gadi
+[327] (Heading 2) Antarmuka Login
+[328] (Body text|1) Halaman login memakai dua panel. Panel kiri berisi logo, tagline "Pantau, pahami, tingkatkan pembelajaran.", dan ilustrasi grafik. Panel kanan berisi formulir email dan password. Peran tidak dipilih p
+[330] (Normal) Gambar 6.1. Antarmuka login
+[331] (Normal) Tabel 6.1. Komponen antarmuka login
+[333] (Heading 2) Antarmuka Dashboard Admin
+[334] (Body text|1) Dashboard Admin menyatukan seluruh menu pengelolaan dalam satu halaman berbentuk tab. Pendekatan ini mengurangi waktu perpindahan antarhalaman dan menjaga konteks pekerjaan Admin. Setiap panel dirende
+[336] (Normal) Gambar 6.2. Antarmuka dashboard admin
+[337] (Normal) Tabel 6.2. Komponen antarmuka dashboard admin
+[339] (Heading 2) Antarmuka Upload Log
+[340] (Body text|1) Halaman Upload Log digunakan Admin untuk mengunggah berkas log LMS (CSV/XLSX). Sebelum data disimpan, sistem menampilkan pratinjau header, jumlah baris/kolom, dan masalah yang terdeteksi. Admin juga d
+[342] (Normal) Gambar 6.3. Antarmuka upload log
+[343] (Normal) Tabel 6.3. Komponen antarmuka upload log
+[345] (Heading 2) Antarmuka Kelola Akun
+[346] (Body text|1) Halaman Kelola Akun menampilkan daftar akun Dosen dan Kaprodi beserta status dan izin mata kuliah. Admin dapat menambah akun, mengubah data, mengaktifkan atau menonaktifkan akun, serta mereset passwor
+[348] (Normal) Gambar 6.4. Antarmuka kelola akun
+[349] (Normal) Tabel 6.4. Komponen antarmuka kelola akun
+[351] (Heading 2) Antarmuka Riwayat Import
+[352] (Body text|1) Halaman Riwayat Import menampilkan seluruh batch yang pernah diunggah, termasuk batch yang gagal. Setiap baris memuat nama berkas, konteks tahun ajaran/semester (bila diisi), jumlah baris, jumlah berh
+[354] (Normal) Gambar 6.5. Antarmuka riwayat import
+[355] (Normal) Tabel 6.5. Komponen antarmuka riwayat import
+[357] (Heading 2) Antarmuka Dashboard Dosen
+[358] (Body text|1) Dashboard Dosen adalah halaman utama setelah Dosen login. Halaman ini menampilkan sapaan nama dosen, ringkasan kelas yang diampu/diizinkan, filter, kartu aktivitas, blok per kelas, daftar materi palin
+[360] (Normal) Gambar 6.6. Antarmuka dashboard dosen
+[361] (Normal) Tabel 6.6. Komponen antarmuka dashboard dosen
+[363] (Heading 2) Antarmuka Pengumpulan Tugas Dosen
+[364] (Body text|1) Halaman Pengumpulan Tugas menampilkan matriks/status pengumpulan tugas mahasiswa per kelas. Dosen memakai halaman ini untuk melihat siapa yang sudah mengumpulkan, terlambat, atau belum mengumpulkan.
+[365] (Normal) Tabel 6.7. Komponen antarmuka pengumpulan tugas dosen
+[367] (Heading 2) Antarmuka Keaktifan Mahasiswa Dosen
+[368] (Body text|1) Halaman Keaktifan Mahasiswa menampilkan detail aktivitas mahasiswa: jumlah event, hari aktif, akses materi, partisipasi, dan indikator keterlibatan lain yang tersedia dari log LMS.
+[369] (Normal) Tabel 6.8. Komponen antarmuka keaktifan mahasiswa dosen
+[371] (Heading 2) Antarmuka EWS Dosen
+[372] (Body text|1) Tab EWS menampilkan mahasiswa berisiko beserta engagement, skor risiko, status EWS, klaster, dan status tindak lanjut. Daftar diurutkan dari risiko tertinggi. Dosen dapat memfilter status, membuka rin
+[374] (Normal) Gambar 6.9. Antarmuka ews dosen
+[375] (Normal) Tabel 6.9. Komponen antarmuka ews dosen
+[377] (Heading 2) Antarmuka Tindak Lanjut Dosen
+[378] (Body text|1) Halaman Tindak Lanjut menampilkan riwayat dan daftar tindak lanjut mahasiswa berisiko. Dosen dapat meninjau status tindak lanjut (belum/sudah dihubungi), catatan, dan memperbarui tindak lanjut.
+[379] (Normal) Tabel 6.10. Komponen antarmuka tindak lanjut dosen
+[381] (Heading 2) Antarmuka Pengaturan Dosen
+[382] (Body text|1) Halaman Pengaturan Dosen dipakai untuk pengaturan akun yang relevan bagi dosen, termasuk perubahan password.
+[383] (Normal) Tabel 6.11. Komponen antarmuka pengaturan dosen
+[385] (Heading 2) Antarmuka Dashboard Kaprodi
+[386] (Body text|1) Dashboard Kaprodi menampilkan statistik seluruh kelas pada cakupannya. Kaprodi melihat rekap program studi, sebaran aktivitas bulanan, tabel per mahasiswa, engagement, klaster, dan skor risiko yang di
+[388] (Normal) Gambar 6.12. Antarmuka dashboard kaprodi
+[389] (Normal) Tabel 6.12. Komponen antarmuka dashboard kaprodi
+[391] (Heading 1) Matriks Keterunutan
+[392] (Body text|1) Matriks keterunutan memastikan bahwa setiap kebutuhan fungsional dapat ditelusuri sampai ke implementasi dan pengujian. Tabel 7.1 menghubungkan FRK dengan use case, kelas yang mengimplementasikan, tab
+[393] (Normal) Tabel 7.1. Matriks keterunutan FRK, use case, kelas, tabel, dan kasus uji
+[395] (Body text|1) Dari 19 FRK, 11 berstatus selesai (termasuk FRK-03 dengan catatan antarmuka CRUD data master), 4 berstatus sebagian (FRK-14, FRK-15, FRK-16, dan FRK-18), dan 4 berstatus belum (FRK-12, FRK-13, FRK-17,
+[396] (Body text|1) Keterunutan juga menunjukkan konsentrasi risiko. FRK-18 hanya selesai pada sisi Dosen, sedangkan ekspor Kaprodi belum tersedia. FRK-15 sudah mengisi statistik kedua peran, tetapi ringkasan performa pe
+[397] (Body text|1) Kolom tabel pada matriks memakai nama tabel fisik, bukan nama kelas, agar dapat langsung dicocokkan dengan Bab 5. Kolom kelas memakai nama kelas domain atau layanan, bukan nama berkas, agar tetap stab

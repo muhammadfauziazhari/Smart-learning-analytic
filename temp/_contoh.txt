@@ -1,0 +1,526 @@
+paras=564 tables=33 sections=1 shapes=36
+page=21.0x29.7 margins L3.0 R3.0 T3.0 B3.0
+[0] (Normal) SPESIFIKASI KEBUTUHAN DAN PERANCANGAN
+[1] (Normal) PERANGKAT LUNAK
+[2] (Normal) Rancang Bangun Prototipe Translasi Dua Arah Bahasa Isyarat dan Bahasa Indonesia Menggunakan Computer Vision dan Speech Processing
+[3] (Normal) Dipersiapkan oleh:
+[4] (Normal) 3312501073 Rahmat Assidik
+[5] (Normal) 3312501064 Adrian Septiaji
+[7] (Normal) Program Studi Teknik Informatika
+[8] (Normal) Politeknik Negeri Batam
+[9] (Normal) Jl. Ahmad Yani, Batam 29461
+[10] (Normal) 2026
+[11] (Normal) Daftar Isi
+[12] (toc 1) 1	Pendahuluan	4
+[13] (toc 2) 1.1	Tujuan	4
+[14] (toc 2) 1.2	Lingkup Masalah	4
+[15] (toc 2) 1.3	Definisi, Akronim dan Singkatan	4
+[16] (toc 2) 1.4	Aturan Penamaan dan Penomoran	5
+[17] (toc 2) 1.5	Referensi	5
+[18] (toc 2) 1.6	Ikhtisar Dokumen	5
+[19] (toc 1) 2	Deskripsi Umum Perangkat Lunak	6
+[20] (toc 2) 2.1	Deskripsi Umum Sistem	6
+[21] (toc 2) 2.2	Proses Bisnis Sistem	6
+[22] (toc 2) 2.3	Karakteristik Pengguna	7
+[23] (toc 2) 2.4	Batasan	7
+[24] (toc 2) 2.5	Rancangan Lingkungan Implementasi	8
+[25] (toc 1) 3	Deskripsi Rinci Kebutuhan	9
+[26] (toc 2) 3.1	Deskripsi Fungsional	9
+[27] (toc 3) 3.1.1	Use Case Diagram	9
+[28] (toc 3) 3.1.2	Translasi Gestur SIBI ke Teks dan Suara (UC-01)	11
+[29] (toc 3) 3.1.3	Translasi Ucapan/Teks ke Visualisasi Avatar SIBI (UC-02)	13
+[30] (toc 3) 3.1.4	Pengiriman Sampel Gestur Baru (UC-03)	15
+[31] (toc 3) 3.1.5	Use Case Verifikasi Sampel Gestur Baru (UC-04)	16
+[32] (toc 3) 3.1.6	Melihat Dashboard Statistik dan Rekapitulasi Pengguna (UC-05)	18
+[33] (toc 3) 3.1.7	Pemantauan Log Translasi (UC-06)	20
+[34] (toc 3) 3.1.8	Pengelolaan Pustaka Gestur SIBI dan Media Avatar (UC-07)	22
+[35] (toc 3) 3.1.9	Registrasi Akun (UC-08)	24
+[36] (toc 3) 3.1.10	Login (UC-09)	26
+[37] (toc 3) 3.1.11	Logout (UC-10)	29
+[38] (toc 3) 3.1.12	Mengakses Dashboard Pengguna Bahasa Isyarat (UC-11)	31
+[39] (toc 3) 3.1.13	Mengakses Dashboard Pengguna Umum (UC-12)	31
+[40] (toc 3) 3.1.14	Melihat Video/Avatar SIBI (UC-13)	32
+[41] (toc 3) 3.1.15	Mendengarkan Suara Hasil Translasi (UC-14)	33
+[42] (toc 3) 3.1.16	Memberi Input Suara (UC-15)	35
+[43] (toc 3) 3.1.17	Memberi Input Teks (UC-16)	37
+[44] (toc 2) 3.2	Deskripsi Kebutuhan Non Fungsional	40
+[45] (toc 1) 4	Deskripsi Kelas-Kelas	41
+[46] (toc 2) 4.1	Class Diagram	41
+[47] (toc 2) 4.2	Class User	42
+[48] (toc 2) 4.3	Class SignLanguageUser	42
+[49] (toc 2) 4.4	Class GeneralUser	42
+[50] (toc 2) 4.5	Class Admin	43
+[51] (toc 2) 4.6	Class TranslationSession	43
+[52] (toc 2) 4.7	Class TranslationLog	43
+[53] (toc 2) 4.8	Class GestureSample & SampleVerification	44
+[54] (toc 2) 4.9	Class UsageStatistic	44
+[55] (toc 2) 4.10	Class GestureModel, GestureClass, & SignMedia	45
+[56] (toc 2) 4.11	State Machine Diagram	46
+[57] (toc 3) 4.11.1	State Machine TranslationSession	46
+[58] (toc 3) 4.11.2	State Machine GestureSample	47
+[59] (toc 3) 4.11.3	State Machine User	48
+[60] (toc 3) 4.11.4	State Machine TranslationLog	49
+[61] (toc 3) 4.11.5	State Machine GestureModel	49
+[62] (toc 3) 4.11.6	State Machine SignMedia	50
+[63] (toc 3) 4.11.7	State Machine GestureClass	50
+[64] (toc 3) 4.11.8	State Machine UsageStatistic	51
+[65] (toc 1) 5	Deskripsi Data	52
+[66] (toc 2) 5.1	Entity-Relationship Diagram	52
+[67] (toc 2) 5.2	Daftar Tabel	52
+[68] (toc 2) 5.3	Struktur Tabel PENGGUNA dan Spesialisasi Peran	53
+[69] (toc 2) 5.4	Struktur Tabel SESI_TRANSLASI	53
+[70] (toc 2) 5.5	Struktur Tabel LOG_TRANSLASI	54
+[71] (toc 2) 5.6	Struktur Tabel SAMPLE_GESTUR	54
+[72] (toc 2) 5.7	Struktur Tabel KELAS_GESTUR dan MEDIA_ISYARAT	55
+[73] (toc 2) 5.8	Struktur Tabel MODEL_GESTUR	56
+[74] (toc 2) 5.9	Struktur Tabel STATISTIK_PENGGUNAAN	56
+[75] (toc 2) 5.10	Skema Relasi Antar Tabel	57
+[76] (toc 1) 6	Perancangan Antarmuka	59
+[77] (toc 2) 6.1	Antarmuka Login	59
+[78] (toc 2) 6.2	Antarmuka Registrasi	59
+[79] (toc 2) 6.3	Antarmuka Dashboard Pengguna Isyarat	60
+[80] (toc 2) 6.4	Antarmuka Kirim Gestur Baru (Pengguna Isyarat)	60
+[81] (toc 2) 6.5	Antarmuka Dashboard Pengguna Umum	61
+[82] (toc 2) 6.6	Antarmuka Dashboard Admin	61
+[83] (toc 2) 6.7	Antarmuka Verifikasi Gestur (Admin)	62
+[84] (toc 2) 6.8	Antarmuka Pustaka Gestur (Admin)	62
+[85] (toc 2) 6.9	Antarmuka Log Translasi (Admin)	63
+[86] (toc 1) 7	Matriks Keterunutan	64
+[88] (Heading 1) Pendahuluan
+[89] (Heading 2) Tujuan
+[90] (Normal) Dokumen Spesifikasi Kebutuhan dan Perancangan Perangkat Lunak (SKPPL) ini disusun sebagai acuan teknis dan dokumentasi resmi dalam pengembangan Prototipe Aplikasi Translasi Dua Ara
+[91] (Heading 2) Lingkup Masalah
+[92] (Normal) Perangkat lunak yang dikembangkan merupakan prototipe aplikasi web inklusif yang memfasilitasi komunikasi dua arah secara real-time antara penyandang tunarungu/tunawicara (pengguna
+[93] (Normal) Translasi Isyarat ke Teks & Suara (Sign-to-Text/Speech): Menangkap gestur SIBI melalui kamera secara real-time, mengenali gestur menggunakan model Computer Vision (YOLO), menampilk
+[94] (Normal) Translasi Ucapan/Teks ke Isyarat (Speech/Text-to-Sign): Menerima masukan suara melalui mikrofon (Speech-to-Text) atau ketikan teks Bahasa Indonesia, melakukan pemetaan struktural (
+[95] (Normal) Kontribusi Sampel Gestur & Manajemen Data: Memungkinkan pengguna bahasa isyarat mengirimkan sampel foto/video gestur baru untuk diverifikasi oleh Admin, serta menyediakan dashboard
+[96] (Heading 2) Definisi, Akronim dan Singkatan
+[97] (Heading 2) Aturan Penamaan dan Penomoran
+[98] (Heading 2) Referensi
+[99] (Normal) Dokumen Rencana Pelaksanaan Proyek (RPP) Nomor ID: PBLIF3-PD07, Rancang Bangun Prototipe Translasi Dua Arah Bahasa Isyarat dan Bahasa Indonesia Menggunakan Computer Vision dan Spee
+[100] (Normal) Panduan Penyusunan Dokumen Spesifikasi Kebutuhan dan Perancangan Perangkat Lunak (SKPPL), Program Studi Teknik Informatika, Politeknik Negeri Batam, 2026.
+[101] (Normal) IEEE Std 830-1998 & IEEE Std 1016-2009 mengenai Standar Spesifikasi Kebutuhan dan Desain Perangkat Lunak.
+[102] (Heading 2) Ikhtisar Dokumen
+[103] (Normal) Dokumen ini dibagi menjadi tujuh bab utama: Bab 1 Pendahuluan berisi latar belakang tujuan, ruang lingkup, dan konvensi dokumen; Bab 2 Deskripsi Umum Perangkat Lunak menguraikan ar
+[104] (Heading 1) Deskripsi Umum Perangkat Lunak
+[105] (Heading 2) Deskripsi Umum Sistem
+[106] (Normal) Sistem ini merupakan aplikasi web terintegrasi yang menghubungkan tiga kelompok aktor utama Pengguna Bahasa Isyarat, Pengguna Umum, dan Admin melalui antarmuka Dashboard Web App be
+[107] (Normal) Pada sisi backend, layanan terhubung dengan dua komponen inti:
+[108] (Normal) Modul AI (Model CV YOLO & Speech Processing): Melakukan inferensi deteksi tangan dan klasifikasi gestur SIBI secara real-time, serta pemrosesan STT/TTS dan gloss mapping.
+[109] (Normal) Basis Data Relasional: Menyimpan data akun pengguna, pustaka kelas gestur dan media avatar SIBI, sampel gestur kiriman pengguna beserta status verifikasinya, log riwayat translasi,
+[111] (Caption1) Gambar 2.1 Gambaran Umum Sistem
+[112] (Heading 2) Proses Bisnis Sistem
+[113] (Normal) Berdasarkan pemodelan proses bisnis To-Be (gambar-1-2-proses-to-be.drawio), alur interaksi komunikasi dua arah berjalan sebagai berikut:
+[114] (Normal) Arah Pengguna Isyarat ke Pengguna Umum:
+[115] (Normal) Pengguna Isyarat memperagakan gestur SIBI di depan kamera.
+[116] (Normal) Aplikasi menangkap frame video dan melakukan pengenalan gestur menggunakan model Computer Vision (YOLO).
+[117] (Normal) Sistem mengevaluasi tingkat kepercayaan (confidence): jika gestur tidak dikenali dengan yakin, sistem meminta pengguna mengulang isyarat; jika ya, sistem menampilkan hasil sebagai 
+[118] (Normal) Pengguna Umum membaca teks atau mendengarkan suara tersebut.
+[119] (Normal) Arah Pengguna Umum ke Pengguna Isyarat:
+[120] (Normal) Pengguna Umum membalas percakapan melalui masukan suara (mikrofon) atau ketikan teks.
+[121] (Normal) Jika masukan berupa suara, sistem melakukan transkripsi melalui Speech-to-Text (STT) terlebih dahulu sebelum memetakan teks ke gloss SIBI (gloss mapping). Jika masukan berupa teks,
+[122] (Normal) Sistem menampilkan visualisasi isyarat SIBI melalui pemutar video atau avatar kepada Pengguna Isyarat hingga percakapan dinyatakan selesai.
+[124] (Caption1) Gambar 2.2 Proses Bisnis To-Be
+[125] (Heading 2) Karakteristik Pengguna
+[126] (Heading 2) Batasan
+[127] (Normal) Pengenalan gestur bahasa isyarat difokuskan pada alfabet, angka, dan kosakata dasar Sistem Isyarat Bahasa Indonesia (SIBI) yang terdaftar dalam pustaka model, bukan seluruh variasi
+[128] (Normal) Akurasi deteksi kamera dipengaruhi oleh intensitas pencahayaan ruangan, jarak subjek terhadap kamera, serta latar belakang objek.
+[129] (Normal) Transkripsi Speech-to-Text dan sintesis Text-to-Speech dikhususkan untuk Bahasa Indonesia standar dalam kondisi lingkungan dengan tingkat kebisingan minimal.
+[130] (Normal) Aplikasi memerlukan koneksi internet yang stabil untuk komunikasi real-time (WebSocket) antara antarmuka web dan server inferensi AI.
+[131] (Heading 2) Rancangan Lingkungan Implementasi
+[132] (Heading 1) Deskripsi Rinci Kebutuhan
+[133] (Heading 2) Deskripsi Fungsional
+[134] (Heading 3) Use Case Diagram
+[135] (Normal) Diagram Use Case sistem (use case.drawio) memodelkan interaksi 3 aktor (Pengguna Bahasa Isyarat, Admin, dan Pengguna Umum) terhadap 16 use case utama di dalam batasan sistem, denga
+[137] (Caption1) Gambar 3.1 Use Case Diagram
+[138] (Normal) Seluruh use case pada diagram di atas dirangkum pada tabel berikut dan diuraikan skenarionya pada subbab berikutnya.
+[140] (Heading 3) Translasi Gestur SIBI ke Teks dan Suara (UC-01)
+[141] (Normal) Aktor Utama: Pengguna Bahasa Isyarat, Pengguna Umum
+[142] (Normal) Kebutuhan Terkait: FR-08, FR-11
+[143] (Normal) Prakondisi: Pengguna telah berhasil login dan memberikan izin akses kamera pada peramban.
+[144] (Normal) Pascakondisi: Gestur SIBI berhasil diterjemahkan menjadi teks Bahasa Indonesia, diputar sebagai audio TTS, dan tercatat pada TranslationLog.
+[145] (Heading 4) Skenario
+[146] (Heading 4) Interaksi Objek
+[148] (Caption1) Gambar 3.2 Sequence Diagram Translasi Gestur SIBI ke Teks dan Audio (UC-01)
+[149] (Normal) SignLanguageUser memanggil openCamera() dan startGestureTranslation(session), lalu TranslationSession.start().
+[150] (Normal) Selama sesi aktif, TranslationSession memanggil GestureModel.detectHands(frame) yang mengembalikan boundingBox[].
+[151] (Normal) Jika tangan terdeteksi, TranslationSession memanggil GestureModel.classifyGesture(frame) yang mengembalikan gestureClass.
+[152] (Normal) Jika gestur dikenali, TranslationSession memanggil TranslationLog.record() dan addLog(log), menampilkan teks terjemahan kepada Pengguna Isyarat, dan memanggil listenTranslation() p
+[153] (Normal) Jika gestur tidak dikenali, TranslationSession memanggil TranslationLog.markFailed(reason).
+[154] (Normal) Setelah translasi selesai, Pengguna Isyarat memanggil TranslationSession.end().
+[155] (Heading 3) Translasi Ucapan/Teks ke Visualisasi Avatar SIBI (UC-02)
+[156] (Normal) Aktor Utama: Pengguna Umum, Pengguna Bahasa Isyarat
+[157] (Normal) Kebutuhan Terkait: FR-10, FR-15, FR-16
+[158] (Normal) Prakondisi: Pengguna telah login dan mengakses Dashboard translasi.
+[159] (Normal) Pascakondisi: Kalimat Bahasa Indonesia dipetakan per huruf ke gestur SIBI dan ditampilkan melalui pemutar video/avatar SignMedia.
+[160] (Heading 4) Skenario
+[161] (Heading 4) Interaksi Objek
+[163] (Caption1) Gambar 3.3 Sequence Diagram Konversi Suara/Teks ke Avatar SIBI (UC-02)
+[164] (Normal) Pengguna Umum memanggil inputSpeech(audio) atau inputText(text).
+[165] (Normal) Pengguna Umum memanggil TranslationSession.start().
+[166] (Normal) Untuk setiap huruf pada teks, TranslationSession memanggil GestureClass.findByLabel(label) yang mengembalikan GestureClass.
+[167] (Normal) Jika gestur ditemukan, TranslationSession memanggil SignMedia.play(); jika tidak ditemukan, memanggil TranslationLog.markFailed(reason).
+[168] (Normal) Setelah semua huruf diproses, TranslationSession memanggil TranslationLog.record() dan addLog(log), lalu menampilkan visualisasi gestur SIBI kepada Pengguna Umum.
+[169] (Heading 3) Pengiriman Sampel Gestur Baru (UC-03)
+[170] (Normal) Aktor Utama: Pengguna Bahasa Isyarat
+[171] (Normal) Kebutuhan Terkait: FR-09
+[172] (Normal) Prakondisi: Pengguna telah login pada Dashboard Pengguna Bahasa Isyarat.
+[173] (Normal) Pascakondisi: Berkas foto/video sampel gestur tersimpan dengan status MenungguVerifikasi.
+[174] (Heading 4) Skenario
+[175] (Heading 4) Interaksi Objek
+[177] (Caption1) Gambar 3.4 Sequence Diagram Mengirim Sampel Gestur Baru (UC-03)
+[178] (Normal) Pengguna Isyarat memanggil submitGestureSample(file, suggestedLabel).
+[179] (Normal) GestureSample menjalankan submit() dan memanggil GestureClass.findByLabel(label) yang mengembalikan GestureClass.
+[180] (Normal) Jika sampel valid, GestureSample memanggil updateStatus(MenungguVerifikasi) pada dirinya sendiri; jika tidak valid, sistem menampilkan pesan kesalahan.
+[181] (Normal) submitGestureSample() mengembalikan objek GestureSample kepada Pengguna Isyarat.
+[182] (Heading 3) Use Case Verifikasi Sampel Gestur Baru (UC-04)
+[183] (Normal) Aktor Utama: Admin
+[184] (Normal) Kebutuhan Terkait: FR-03
+[185] (Normal) Prakondisi: Admin telah login ke Dashboard Admin dan terdapat sampel berstatus MenungguVerifikasi.
+[186] (Normal) Pascakondisi: Status GestureSample diperbarui menjadi Disetujui atau Ditolak beserta catatan verifikasi.
+[187] (Heading 4) Skenario
+[188] (Heading 4) Interaksi Objek
+[190] (Caption1) Gambar 3.5 Sequence Diagram Verifikasi dan Kelola Sampel Gestur (UC-04)
+[191] (Normal) Admin memanggil verifySample(sampleId, decision, note).
+[192] (Normal) Jika decision = APPROVED, sistem memanggil SampleVerification.approve(), yang memanggil GestureSample.updateStatus(APPROVED).
+[193] (Normal) Jika decision = REJECTED, sistem memanggil SampleVerification.reject(note), yang memanggil GestureSample.updateStatus(REJECTED).
+[194] (Normal) verifySample() mengembalikan objek SampleVerification kepada Admin.
+[195] (Normal) Jika sampel diterima, Admin dapat memperbarui pustaka gestur (UC-07).
+[196] (Heading 3) Melihat Dashboard Statistik dan Rekapitulasi Pengguna (UC-05)
+[197] (Normal) Aktor Utama: Admin
+[198] (Normal) Kebutuhan Terkait: FR-02
+[199] (Normal) Prakondisi: Admin telah login (UC-09) dan berada pada Dashboard Admin.
+[200] (Normal) Pascakondisi: Panel statistik penggunaan dan rekapitulasi pengguna ditampilkan sesuai periode yang dipilih.
+[201] (Heading 4) Skenario
+[202] (Heading 4) Interaksi Objek
+[204] (Caption1) Gambar 3.6 Sequence Diagram Dashboard Admin (UC-05)
+[205] (Normal) Admin memanggil viewDashboard() pada objek Admin.
+[206] (Normal) Admin memanggil UsageStatistic.generate(date).
+[207] (Normal) UsageStatistic merekap data dari TranslationLog dan menerima TranslationLog[], kemudian mengembalikan UsageStatistic kepada Admin.
+[208] (Normal) Jika Admin mengekspor ringkasan, Admin memanggil UsageStatistic.exportSummary() yang mengembalikan File.
+[209] (Heading 3) Pemantauan Log Translasi (UC-06)
+[210] (Normal) Aktor Utama: Admin
+[211] (Normal) Kebutuhan Terkait: FR-04
+[212] (Normal) Prakondisi: Admin telah login (UC-09) dan berada pada Dashboard Admin.
+[213] (Normal) Pascakondisi: Daftar log translasi beserta latensi dan skor confidence ditampilkan sesuai filter yang diterapkan.
+[214] (Heading 4) Skenario
+[215] (Heading 4) Interaksi Objek
+[217] (Caption1) Gambar 3.7 Sequence Diagram Memantau Log Translasi (UC-06)
+[218] (Normal) Admin memanggil monitorLogs().
+[219] (Normal) Sistem membaca log dan metrik keandalan dari TranslationLog, lalu mengembalikan TranslationLog[] kepada Admin.
+[220] (Normal) Selama Admin memfilter log, Admin memanggil monitorLogs() kembali; TranslationLog membaca log sesuai filter (getLogs(filter)) dan mengembalikan TranslationLog[] yang sesuai.
+[221] (Heading 3) Pengelolaan Pustaka Gestur SIBI dan Media Avatar (UC-07)
+[222] (Normal) Aktor Utama: Admin
+[223] (Normal) Kebutuhan Terkait: FR-03
+[224] (Normal) Prakondisi: Admin telah login (UC-09) dan berada pada Dashboard Admin; pengelolaan pustaka biasanya dilakukan setelah sampel gestur diterima (UC-04).
+[225] (Normal) Pascakondisi: Data GestureClass dan SignMedia diperbarui dan tersedia untuk pencarian label serta visualisasi avatar.
+[226] (Heading 4) Skenario
+[227] (Heading 4) Interaksi Objek
+[229] (Caption1) Gambar 3.8 Sequence Diagram Verifikasi dan Kelola Sampel Gestur (UC-07)
+[230] (Normal) Admin memanggil manageGestureLibrary().
+[231] (Normal) Sistem memanggil GestureClass.update() untuk memperbarui data kelas gestur dan mengembalikan void kepada Admin.
+[232] (Normal) Untuk penambahan atau penghapusan kelas gestur, sistem memanggil GestureClass.create() atau delete(), dan SignMedia.upload(file) untuk media avatar.
+[233] (Heading 3) Registrasi Akun (UC-08)
+[234] (Normal) Aktor Utama: Pengguna Bahasa Isyarat, Pengguna Umum
+[235] (Normal) Kebutuhan Terkait: FR-05, FR-12
+[236] (Normal) Prakondisi: Pengguna belum memiliki akun dan membuka halaman Registrasi.
+[237] (Normal) Pascakondisi: Akun baru tersimpan dengan status aktif sesuai peran yang dipilih, dan pengguna dapat login.
+[238] (Heading 4) Skenario
+[239] (Heading 4) Interaksi Objek
+[241] (Caption1) Gambar 3.9 Sequence Diagram Registrasi Akun (UC-08)
+[242] (Normal) Calon pengguna memanggil register() pada User.
+[243] (Normal) User memvalidasi data dan memeriksa apakah email sudah terdaftar.
+[244] (Normal) register() mengembalikan boolean: jika true, registrasi berhasil dan pengguna diarahkan ke Login; jika false, sistem menampilkan pesan kesalahan.
+[245] (Heading 3) Login (UC-09)
+[246] (Normal) Aktor Utama: Pengguna Bahasa Isyarat, Pengguna Umum, Admin
+[247] (Normal) Kebutuhan Terkait: FR-01, FR-06, FR-13
+[248] (Normal) Prakondisi: Pengguna telah memiliki akun yang berstatus aktif dan membuka halaman Login.
+[249] (Normal) Pascakondisi: Sesi autentikasi dimulai dan pengguna diarahkan ke dashboard sesuai perannya.
+[250] (Heading 4) Skenario
+[251] (Heading 4) Interaksi Objek
+[253] (Caption1) Gambar 3.10 Sequence Diagram Login dan Logout (UC-09)
+[254] (Normal) Pengguna memanggil login(email, password) pada User.
+[255] (Normal) User memvalidasi kredensial dan isActive, lalu mengembalikan boolean.
+[256] (Normal) Jika login bernilai true, sistem menampilkan dashboard sesuai peran; jika false, sistem menampilkan pesan kesalahan.
+[257] (Heading 3) Logout (UC-10)
+[258] (Normal) Aktor Utama: Pengguna Bahasa Isyarat, Pengguna Umum, Admin
+[259] (Normal) Kebutuhan Terkait: FR-01, FR-06, FR-13
+[260] (Normal) Prakondisi: Pengguna telah login (UC-09).
+[261] (Normal) Pascakondisi: Sesi autentikasi berakhir dan pengguna kembali ke halaman Login.
+[262] (Heading 4) Skenario
+[263] (Heading 4) Interaksi Objek
+[265] (Caption1) Gambar 3.11 Sequence Diagram Login dan Logout (UC-10)
+[266] (Normal) Pengguna memanggil logout() pada User.
+[267] (Normal) User mengakhiri sesi autentikasi dan mengembalikan void.
+[268] (Heading 3) Mengakses Dashboard Pengguna Bahasa Isyarat (UC-11)
+[269] (Normal) Aktor Utama: Pengguna Bahasa Isyarat
+[270] (Normal) Kebutuhan Terkait: FR-07
+[271] (Normal) Prakondisi: Pengguna telah login (UC-09) dengan peran Pengguna Bahasa Isyarat.
+[272] (Normal) Pascakondisi: Dashboard Pengguna Bahasa Isyarat ditampilkan beserta fitur kamera, hasil terjemahan, visualisasi balasan, dan menu kirim gestur baru.
+[273] (Heading 4) Skenario
+[274] (Heading 4) Interaksi Objek
+[275] (Normal) SignLanguageUser memanggil openCamera() dan startGestureTranslation(session) dari dashboard untuk memulai translasi.
+[276] (Normal) SignLanguageUser memanggil viewSignVisualization() dan submitGestureSample(file, suggestedLabel) dari menu pada dashboard.
+[277] (Heading 3) Mengakses Dashboard Pengguna Umum (UC-12)
+[278] (Normal) Aktor Utama: Pengguna Umum
+[279] (Normal) Kebutuhan Terkait: FR-14
+[280] (Normal) Prakondisi: Pengguna telah login (UC-09) dengan peran Pengguna Umum.
+[281] (Normal) Pascakondisi: Dashboard Pengguna Umum ditampilkan beserta fitur input suara/teks, keluaran suara, dan visualisasi avatar SIBI.
+[282] (Heading 4) Skenario
+[283] (Heading 4) Interaksi Objek
+[284] (Normal) GeneralUser memanggil inputSpeech(audio) atau inputText(text) dari dashboard untuk mengirim masukan.
+[285] (Normal) GeneralUser memanggil listenTranslation() dan viewSignVisualization() untuk menerima keluaran translasi.
+[286] (Heading 3) Melihat Video/Avatar SIBI (UC-13)
+[287] (Normal) Aktor Utama: Pengguna Bahasa Isyarat
+[288] (Normal) Kebutuhan Terkait: FR-10
+[289] (Normal) Prakondisi: Pengguna Umum telah memberi masukan suara atau teks (UC-15/UC-16) sehingga visualisasi gestur SIBI siap ditampilkan.
+[290] (Normal) Pascakondisi: Pengguna Isyarat telah melihat visualisasi gestur SIBI hasil konversi masukan Pengguna Umum.
+[291] (Heading 4) Skenario
+[292] (Heading 4) Interaksi Objek
+[294] (Caption1) Gambar 3.12 Sequence Diagram Konversi Suara/Teks ke Avatar SIBI (UC-13)
+[295] (Normal) TranslationSession menampilkan visualisasi gestur SIBI kepada Pengguna Umum.
+[296] (Normal) Pengguna Umum memanggil viewSignVisualization(), lalu memperlihatkan layar kepada Pengguna Isyarat.
+[297] (Normal) Pengguna Isyarat memanggil viewSignVisualization() untuk melihat visualisasi gestur SIBI.
+[298] (Heading 3) Mendengarkan Suara Hasil Translasi (UC-14)
+[299] (Normal) Aktor Utama: Pengguna Umum
+[300] (Normal) Kebutuhan Terkait: FR-11
+[301] (Normal) Prakondisi: Pengguna Isyarat sedang melakukan translasi gestur (UC-01) pada sesi yang sama dan perangkat Pengguna Umum memiliki keluaran suara.
+[302] (Normal) Pascakondisi: Teks hasil terjemahan gestur diperdengarkan kepada Pengguna Umum sebagai audio Text-to-Speech Bahasa Indonesia.
+[303] (Heading 4) Skenario
+[304] (Heading 4) Interaksi Objek
+[306] (Caption1) Gambar 3.13 Sequence Diagram Translasi Gestur SIBI ke Teks dan Audio (UC-14)
+[307] (Normal) TranslationSession memanggil listenTranslation() pada Pengguna Umum setelah gestur dikenali (UC-01).
+[308] (Normal) Pengguna Umum mendengarkan audio Text-to-Speech hasil terjemahan.
+[309] (Heading 3) Memberi Input Suara (UC-15)
+[310] (Normal) Aktor Utama: Pengguna Umum
+[311] (Normal) Kebutuhan Terkait: FR-15
+[312] (Normal) Prakondisi: Pengguna telah login (UC-09), berada pada Dashboard Pengguna Umum, dan memberikan izin akses mikrofon pada peramban.
+[313] (Normal) Pascakondisi: Ucapan dikonversi menjadi teks, dipetakan per huruf ke gestur SIBI, ditampilkan sebagai visualisasi, dan tercatat pada TranslationLog.
+[314] (Heading 4) Skenario
+[315] (Heading 4) Interaksi Objek
+[317] (Caption1) Gambar 3.14 Sequence Diagram Konversi Suara/Teks ke Avatar SIBI (UC-15)
+[318] (Normal) Pengguna Umum memanggil inputSpeech(audio).
+[319] (Normal) Pengguna Umum memanggil TranslationSession.start().
+[320] (Normal) Untuk setiap huruf pada teks, TranslationSession memanggil GestureClass.findByLabel(label) yang mengembalikan GestureClass.
+[321] (Normal) Jika gestur ditemukan, TranslationSession memanggil SignMedia.play(); jika tidak ditemukan, memanggil TranslationLog.markFailed(reason).
+[322] (Normal) Setelah semua huruf diproses, TranslationSession memanggil TranslationLog.record() dan addLog(log), lalu menampilkan visualisasi gestur SIBI kepada Pengguna Umum.
+[323] (Heading 3) Memberi Input Teks (UC-16)
+[324] (Normal) Aktor Utama: Pengguna Umum
+[325] (Normal) Kebutuhan Terkait: FR-15
+[326] (Normal) Prakondisi: Pengguna telah login (UC-09) dan berada pada Dashboard Pengguna Umum.
+[327] (Normal) Pascakondisi: Teks dipetakan per huruf ke gestur SIBI, ditampilkan sebagai visualisasi, dan tercatat pada TranslationLog.
+[328] (Heading 4) Skenario
+[329] (Heading 4) Interaksi Objek
+[331] (Caption1) Gambar 3.15 Sequence Diagram Konversi Suara/Teks ke Avatar SIBI (UC-16)
+[332] (Normal) Pengguna Umum memanggil inputText(text).
+[333] (Normal) Pengguna Umum memanggil TranslationSession.start().
+[334] (Normal) Untuk setiap huruf pada teks, TranslationSession memanggil GestureClass.findByLabel(label) yang mengembalikan GestureClass.
+[335] (Normal) Jika gestur ditemukan, TranslationSession memanggil SignMedia.play(); jika tidak ditemukan, memanggil TranslationLog.markFailed(reason).
+[336] (Normal) Setelah semua huruf diproses, TranslationSession memanggil TranslationLog.record() dan addLog(log), lalu menampilkan visualisasi gestur SIBI kepada Pengguna Umum.
+[337] (Heading 2) Deskripsi Kebutuhan Non Fungsional
+[338] (Heading 1) Deskripsi Kelas-Kelas
+[339] (Heading 2) Class Diagram
+[340] (Normal) Pemodelan struktur statis sistem diwujudkan melalui Class Diagram dan Object Diagram (Class Diagram dan Object.drawio) yang terdiri dari 11 kelas utama: User (superclass), SignLang
+[342] (Caption1) Gambar 4.1 Class Diagram
+[343] (Heading 2) Class User
+[344] (Normal) Deskripsi: Kelas induk abstrak/dasar yang merepresentasikan seluruh akun pengguna terdaftar dalam sistem beserta fungsi autentikasi dasar.
+[345] (Label Kelas) Atribut:
+[346] (Anggota Kelas) - userId : int — Identitas unik pengguna.
+[347] (Anggota Kelas) - fullName : String — Nama lengkap pengguna.
+[348] (Anggota Kelas) - email : String — Alamat surel unik untuk login.
+[349] (Anggota Kelas) - passwordHash : String — Kata sandi pengguna yang telah di-hash.
+[350] (Anggota Kelas) - createdAt : DateTime — Waktu pembuatan akun.
+[351] (Anggota Kelas) - isActive : boolean — Status keaktifan akun.
+[352] (Label Kelas) Operasi:
+[353] (Anggota Kelas) + register() : boolean — Mendaftarkan akun pengguna baru ke sistem.
+[354] (Anggota Kelas) + login(email : String, password : String) : boolean — Memvalidasi kredensial dan memulai sesi login.
+[355] (Anggota Kelas) + logout() : void — Mengakhiri sesi autentikasi pengguna.
+[356] (Heading 2) Class SignLanguageUser
+[357] (Normal) Deskripsi: Subclass dari User yang merepresentasikan penyandang tunarungu/tunawicara sebagai pengguna bahasa isyarat SIBI.
+[358] (Label Kelas) Operasi:
+[359] (Anggota Kelas) + openCamera() : void — Mengaktifkan perangkat kamera klien.
+[360] (Anggota Kelas) + startGestureTranslation(session : TranslationSession) : void — Memulai sesi penerjemahan gestur SIBI secara real-time.
+[361] (Anggota Kelas) + submitGestureSample(file : File, suggestedLabel : String) : GestureSample — Mengunggah sampel gestur baru untuk ditinjau Admin.
+[362] (Anggota Kelas) + viewSignVisualization() : void — Menampilkan pemutar video atau avatar SIBI dari balasan lawan bicara.
+[363] (Heading 2) Class GeneralUser
+[364] (Normal) Deskripsi: Subclass dari User yang merepresentasikan masyarakat umum yang berkomunikasi menggunakan suara atau teks Bahasa Indonesia.
+[365] (Label Kelas) Operasi:
+[366] (Anggota Kelas) + inputSpeech(audio : File) : void — Mengirimkan masukan audio suara melalui mikrofon.
+[367] (Anggota Kelas) + inputText(text : String) : void — Mengirimkan masukan teks Bahasa Indonesia.
+[368] (Anggota Kelas) + listenTranslation() : void — Memutar keluaran audio Text-to-Speech hasil terjemahan isyarat.
+[369] (Anggota Kelas) + viewSignVisualization() : void — Menampilkan visualisasi video/avatar SIBI kepada lawan bicara.
+[370] (Heading 2) Class Admin
+[371] (Normal) Deskripsi: Subclass dari User yang memiliki otoritas pengelolaan sistem, verifikasi dataset sampel, serta pemantauan statistik dan log.
+[372] (Label Kelas) Operasi:
+[373] (Anggota Kelas) + viewDashboard() : UsageStatistic — Mengambil dan menampilkan statistik penggunaan sistem.
+[374] (Anggota Kelas) + verifySample(sampleId : int, decision : SampleStatus, note : String) : SampleVerification — Memverifikasi kelayakan sampel gestur kiriman pengguna.
+[375] (Anggota Kelas) + manageGestureLibrary() : void — Menambah, mengubah, atau menghapus data pada pustaka kelas gestur SIBI.
+[376] (Anggota Kelas) + monitorLogs() : TranslationLog[] — Mengambil daftar log riwayat translasi sistem.
+[377] (Heading 2) Class TranslationSession
+[378] (Normal) Deskripsi: Merepresentasikan satu sesi interaksi komunikasi dua arah yang diikuti oleh pengguna.
+[379] (Label Kelas) Atribut:
+[380] (Anggota Kelas) - sessionId : int — Identitas unik sesi translasi.
+[381] (Anggota Kelas) - startTime : DateTime — Waktu mulai sesi.
+[382] (Anggota Kelas) - endTime : DateTime — Waktu berakhirnya sesi.
+[383] (Anggota Kelas) - status : SessionStatus — Status siklus hidup sesi (Dibuat, Aktif, MemprosesInput, MenampilkanHasil, Selesai, Dibatalkan).
+[384] (Anggota Kelas) - /durationSeconds : int — Atribut turunan durasi total sesi dalam detik.
+[385] (Label Kelas) Operasi:
+[386] (Heading 2) Class TranslationLog
+[387] (Normal) Deskripsi: Mencatat setiap peristiwa transaksi penerjemahan yang terjadi di dalam sebuah sesi beserta metrik performa model.
+[388] (Label Kelas) Atribut:
+[389] (Anggota Kelas) - logId : int — Identitas unik log translasi.
+[390] (Anggota Kelas) - direction : TranslationDirection — Arah translasi (SIGN_TO_TEXT atau SPEECH_TO_SIGN).
+[391] (Anggota Kelas) - inputType : InputType — Jenis masukan (CAMERA, MICROPHONE, TEXT).
+[392] (Anggota Kelas) - sourceText : String — Teks/label sumber sebelum diterjemahkan.
+[393] (Anggota Kelas) - resultText : String — Teks/gloss hasil terjemahan.
+[394] (Anggota Kelas) - confidence : float — Tingkat keyakinan prediksi model AI ().
+[395] (Anggota Kelas) - isSuccess : boolean — Status keberhasilan translasi.
+[396] (Anggota Kelas) - errorReason : String — Keterangan penyebab jika proses gagal.
+[397] (Anggota Kelas) - requestTime : DateTime — Waktu permintaan masuk.
+[398] (Anggota Kelas) - responseTime : DateTime — Waktu respons selesai dihasilkan.
+[399] (Anggota Kelas) - /latencyMs : int — Atribut turunan selisih waktu pemrosesan dalam milidetik.
+[400] (Label Kelas) Operasi:
+[401] (Anggota Kelas) + record() : void — Menyimpan rekaman log ke basis data.
+[402] (Anggota Kelas) + markFailed(reason : String) : void — Menandai transaksi gagal beserta alasannya.
+[403] (Anggota Kelas) + getLogs(filter) : TranslationLog[] — Mengambil riwayat log berdasarkan kriteria filter.
+[404] (Heading 2) Class GestureSample & SampleVerification
+[405] (Normal) Deskripsi: GestureSample menyimpan berkas media gestur baru yang diunggah pengguna, sedangkan SampleVerification merupakan association class yang mencatat hasil peninjauan Admin.
+[406] (Label Kelas) Atribut:
+[407] (Normal) GestureSample
+[408] (Anggota Kelas) - sampleId : int
+[409] (Anggota Kelas) - filePath : String
+[410] (Anggota Kelas) - mediaType : MediaType
+[411] (Anggota Kelas) - suggestedLabel : String
+[412] (Anggota Kelas) - submittedAt : DateTime
+[413] (Anggota Kelas) - status : SampleStatus
+[414] (Label Kelas) Operasi:
+[415] (Normal) GestureSample
+[416] (Anggota Kelas) + submit() : void
+[417] (Anggota Kelas) + updateStatus(status : SampleStatus) : void
+[418] (Label Kelas) Atribut:
+[419] (Normal) SampleVerification
+[420] (Anggota Kelas) - verifiedAt : DateTime
+[421] (Anggota Kelas) - decision : SampleStatus
+[422] (Anggota Kelas) - note : String
+[423] (Label Kelas) Operasi:
+[424] (Normal) SampleVerification
+[425] (Anggota Kelas) + approve() : void
+[426] (Anggota Kelas) + reject(note : String) : void
+[427] (Heading 2) Class UsageStatistic
+[428] (Normal) Deskripsi: Merepresentasikan rekapitulasi metrik penggunaan harian sistem untuk ditampilkan pada Dashboard Admin.
+[429] (Label Kelas) Atribut:
+[430] (Anggota Kelas) - statId : int
+[431] (Anggota Kelas) - statDate : Date
+[432] (Anggota Kelas) - totalTranslations : int
+[433] (Anggota Kelas) - successfulTranslations : int
+[434] (Anggota Kelas) - newSampleCount : int
+[435] (Anggota Kelas) - activeUserCount : int
+[436] (Anggota Kelas) - /successRate : float
+[437] (Label Kelas) Operasi:
+[438] (Anggota Kelas) + generate(date : Date) : void
+[439] (Anggota Kelas) + exportSummary() : File
+[440] (Heading 2) Class GestureModel, GestureClass, & SignMedia
+[441] (Normal) Deskripsi: GestureModel mengelola bobot dan inferensi model Computer Vision (YOLO); GestureClass menyimpan kamus label alfabet/angka/kosakata SIBI; dan SignMedia mengelola aset vid
+[442] (Label Kelas) Atribut:
+[443] (Normal) GestureModel
+[444] (Anggota Kelas) - modelId : int
+[445] (Anggota Kelas) - version : String
+[446] (Anggota Kelas) - architectureName : String
+[447] (Anggota Kelas) - weightsPath : String
+[448] (Anggota Kelas) - trainedAt : DateTime
+[449] (Anggota Kelas) - mAP : float
+[450] (Anggota Kelas) - f1Score : float
+[451] (Anggota Kelas) - isActive : boolean
+[452] (Label Kelas) Operasi:
+[453] (Normal) GestureModel
+[454] (Anggota Kelas) + loadWeights() : void
+[455] (Anggota Kelas) + detectHands(frame : Image) : BoundingBox[]
+[456] (Anggota Kelas) + classifyGesture(frame : Image) : GestureClass
+[457] (Label Kelas) Atribut:
+[458] (Normal) GestureClass
+[459] (Anggota Kelas) - gestureId : int
+[460] (Anggota Kelas) - label : String
+[461] (Anggota Kelas) - category : GestureCategory
+[462] (Anggota Kelas) - description : String
+[463] (Anggota Kelas) - createdAt : DateTime
+[464] (Anggota Kelas) - /sampleCount : int
+[465] (Label Kelas) Operasi:
+[466] (Normal) GestureClass
+[467] (Anggota Kelas) + create() : void
+[468] (Anggota Kelas) + update() : void
+[469] (Anggota Kelas) + delete() : void
+[470] (Anggota Kelas) + findByLabel(label : String) : GestureClass
+[471] (Label Kelas) Atribut:
+[472] (Normal) SignMedia
+[473] (Anggota Kelas) - mediaId : int
+[474] (Anggota Kelas) - mediaType : MediaType
+[475] (Anggota Kelas) - filePath : String
+[476] (Anggota Kelas) - durationSeconds : float
+[477] (Anggota Kelas) - uploadedAt : DateTime
+[478] (Label Kelas) Operasi:
+[479] (Normal) SignMedia
+[480] (Anggota Kelas) + upload(file : File) : void
+[481] (Anggota Kelas) + play() : void
+[482] (Heading 2) State Machine Diagram
+[483] (Normal) Perilaku dinamis dan perubahan status objek kritis dalam sistem dimodelkan melalui delapan Behavioral State Machine Diagram (Behavioral_State_Machine_PBL.drawio):
+[484] (Heading 3) State Machine TranslationSession
+[485] (Normal) Menggambarkan transisi state mulai dari Dibuat  Aktif (atau Dibatalkan jika izin perangkat ditolak/dibatalkan pengguna), siklus berulang Aktif  MemprosesInput  MenampilkanHasil (ji
+[487] (Caption1) Gambar 4.2 State Machine Diagram TranslationSession
+[488] (Heading 3) State Machine GestureSample
+[489] (Normal) Menggambarkan siklus hidup sampel gestur mulai dari Diunggah  MenungguVerifikasi (atau langsung Ditolak jika file tidak valid), pembatalan oleh pengguna ke Dibatalkan, proses penin
+[491] (Caption1) Gambar 4.3 State Machine Diagram GestureSample
+[492] (Heading 3) State Machine User
+[494] (Caption1) Gambar 4.4 State Machine Diagram User
+[495] (Heading 3) State Machine TranslationLog
+[497] (Caption1) Gambar 4.5 State Machine Diagram TranslationLog
+[498] (Heading 3) State Machine GestureModel
+[500] (Caption1) Gambar 4.6 State Machine Diagram GestureModel
+[501] (Heading 3) State Machine SignMedia
+[503] (Caption1) Gambar 4.7 State Machine Diagram SignMedia
+[504] (Heading 3) State Machine GestureClass
+[506] (Caption1) Gambar 4.8 State Machine Diagram GestureClass
+[507] (Heading 3) State Machine UsageStatistic
+[509] (Caption1) Gambar 4.9 State Machine Diagram UsageStatistic
+[510] (Heading 1) Deskripsi Data
+[511] (Heading 2) Entity-Relationship Diagram
+[512] (Normal) Diagram Entity-Relationship (ERD Prototipe Translasi Dua Arah SIBI) memodelkan struktur konseptual data sistem yang terdiri dari entitas superkelas PENGGUNA dengan spesialisasi (IS
+[514] (Caption1) Gambar 5.1 Entity-Relationship Diagram
+[515] (Heading 2) Daftar Tabel
+[516] (Normal) Berdasarkan struktur entitas dan spesialisasi peran pada ERD, pemetaan tabel basis data disusun sebagai berikut:
+[517] (Heading 2) Struktur Tabel PENGGUNA dan Spesialisasi Peran
+[518] (Normal) Entitas PENGGUNA memuat atribut identitas dan autentikasi bersama bagi seluruh aktor, sedangkan PENGGUNA_UMUM, PENGGUNA_ISYARAT, dan ADMIN mewarisi Id_Pengguna melalui relasi IS A.
+[519] (Heading 2) Struktur Tabel SESI_TRANSLASI
+[520] (Normal) Tabel SESI_TRANSLASI menyimpan siklus hidup setiap sesi interaksi komunikasi antara pengguna isyarat dan pengguna umum.
+[521] (Heading 2) Struktur Tabel LOG_TRANSLASI
+[522] (Normal) Tabel LOG_TRANSLASI merekam setiap proses penerjemahan yang terjadi dalam satu sesi beserta akurasi prediksi dan waktu respons sistem.
+[523] (Heading 2) Struktur Tabel SAMPLE_GESTUR
+[524] (Normal) Tabel SAMPEL_GESTUR menyimpan data sampel gestur yang dikirimkan oleh PENGGUNA_ISYARAT, dihubungkan dengan relasi Memverifikasi oleh ADMIN (beserta atribut relasi Tgl_Verifikasi, K
+[525] (Heading 2) Struktur Tabel KELAS_GESTUR dan MEDIA_ISYARAT
+[526] (Normal) KELAS_GESTUR mendefinisikan kategori dan label gestur SIBI yang dikelola ADMIN dan dikenali oleh MODEL_GESTUR, sedangkan MEDIA_ISYARAT menyimpan aset media yang dimiliki oleh setia
+[527] (Heading 2) Struktur Tabel MODEL_GESTUR
+[528] (Normal) Tabel MODEL_GESTUR menyimpan informasi versi, arsitektur, lokasi bobot, metrik evaluasi, serta status aktif model pengenalan gestur.
+[529] (Heading 2) Struktur Tabel STATISTIK_PENGGUNAAN
+[530] (Normal) Tabel STATISTIK_PENGGUNAAN menampung data statistik agregat penggunaan sistem yang dilihat oleh ADMIN pada dashboard pemantauan.
+[531] (Heading 2) Skema Relasi Antar Tabel
+[532] (Normal) Seluruh relasi antar entitas dan kardinalitas pada ERD Prototipe Translasi Dua Arah SIBI dirangkum pada tabel berikut:
+[533] (Heading 1) Perancangan Antarmuka
+[534] (Heading 2) Antarmuka Login
+[536] (Caption1) Gambar 6.1 Rancangan Antarmuka Login
+[537] (Heading 2) Antarmuka Registrasi
+[539] (Caption1) Gambar 6.2 Rancangan Antarmuka Registrasi
+[540] (Heading 2) Antarmuka Dashboard Pengguna Isyarat
+[542] (Caption1) Gambar 6.3 Rancangan Dashboard Pengguna Isyarat
+[543] (Heading 2) Antarmuka Kirim Gestur Baru (Pengguna Isyarat)
+[545] (Caption1) Gambar 6.4 Rancangan Halaman Kirim Gestur Baru pada Dashboard Pengguna Isyarat
+[546] (Heading 2) Antarmuka Dashboard Pengguna Umum
+[548] (Caption1) Gambar 6.5 Rancangan Halaman Dashboard Pengguna Umum
+[549] (Heading 2) Antarmuka Dashboard Admin
+[551] (Caption1) Gambar 6.6 Rancangan Halaman Dashboard Admin
+[552] (Heading 2) Antarmuka Verifikasi Gestur (Admin)
+[554] (Caption1) Gambar 6.7 Rancangan Halaman Verifikasi Gestur
+[555] (Heading 2) Antarmuka Pustaka Gestur (Admin)
+[557] (Caption1) Gambar 6.8 Rancangan Halaman Pustaka Gestur
+[558] (Heading 2) Antarmuka Log Translasi (Admin)
+[560] (Caption1) Gambar 6.9 Rancangan Halaman Log Translasi
+[561] (Heading 1) Matriks Keterunutan
+[562] (Normal) Tabel berikut memetakan keterunutan (traceability) antara Kebutuhan Fungsional (FR), Use Case (UC), dan Kelas Perangkat Lunak yang merealisasikannya:

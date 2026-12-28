@@ -1,0 +1,28 @@
+STYLE Normal: font=None size=11.0 bold=None italic=None align=JUSTIFY (3) before=None after=6.0 line=1.15
+STYLE Heading 1: font=None size=14.0 bold=True italic=None align=LEFT (0) before=None after=12.0 line=None
+STYLE Heading 2: font=None size=12.0 bold=True italic=None align=LEFT (0) before=12.0 after=None line=None
+STYLE Heading 3: font=None size=None bold=True italic=None align=LEFT (0) before=10.0 after=None line=None
+STYLE Heading 4: font=None size=None bold=True italic=None align=LEFT (0) before=8.0 after=4.0 line=None
+STYLE Caption1: font=None size=10.0 bold=None italic=True align=CENTER (1) before=4.0 after=12.0 line=None
+STYLE Label Kelas: font=None size=11.0 bold=True italic=None align=None before=6.0 after=3.0 line=1.15
+STYLE Anggota Kelas: font=None size=11.0 bold=None italic=None align=None before=None after=2.0 line=1.15
+STYLE toc 1: font=None size=None bold=True italic=None align=LEFT (0) before=4.0 after=2.0 line=1.0
+STYLE toc 2: font=None size=None bold=None italic=None align=LEFT (0) before=None after=2.0 line=1.0
+STYLE toc 3: font=None size=None bold=None italic=None align=LEFT (0) before=None after=2.0 line=1.0
+P0 style=Normal align=CENTER (1) :: ['SPESIFIKASI KEBUTUHAN DAN PERA' font=Liberation Sans size=15.0 b=True]
+P1 style=Normal align=CENTER (1) :: [' PERANGKAT LUNAK' font=Liberation Sans size=15.0 b=True]
+P2 style=Normal align=CENTER (1) :: ['Rancang' font=Liberation Sans size=15.0 b=True] [' ' font=Liberation Sans size=15.0 b=True] ['Bangun' font=Liberation Sans size=15.0 b=True]
+P3 style=Normal align=CENTER (1) :: ['Dipersiapkan' font=Liberation Sans size=13.0 b=None] [' oleh:' font=Liberation Sans size=13.0 b=None]
+P4 style=Normal align=CENTER (1) :: ['3312501073 ' font=Liberation Sans size=13.0 b=None] ['Rahmat' font=Liberation Sans size=13.0 b=None] [' ' font=Liberation Sans size=13.0 b=None]
+P7 style=Normal align=CENTER (1) :: ['Program ' font=Liberation Sans size=12.0 b=None] ['Studi' font=Liberation Sans size=12.0 b=None] [' Teknik ' font=Liberation Sans size=12.0 b=None]
+P8 style=Normal align=CENTER (1) :: ['Politeknik' font=Liberation Sans size=12.0 b=None] [' Negeri ' font=Liberation Sans size=12.0 b=None] ['Batam' font=Liberation Sans size=12.0 b=None]
+P11 style=Normal align=CENTER (1) :: ['Daftar Isi' font=None size=14.0 b=True]
+P12 style=toc 1 align=None :: ['' font=None size=None b=None] ['' font=None size=None b=None] ['' font=None size=None b=None]
+P88 style=Heading 1 align=None :: ['Pendahuluan' font=None size=None b=None] [' ' font=None size=None b=None]
+P89 style=Heading 2 align=None :: ['Tujuan' font=None size=None b=None]
+P90 style=Normal align=None :: ['Dokumen' font=None size=None b=None] [' ' font=None size=None b=None] ['Spesifikasi' font=None size=None b=None]
+P98 style=Heading 2 align=None :: ['Referensi' font=None size=None b=None]
+P111 style=Caption1 align=None :: ['Gambar 2.1 Gambaran ' font=None size=None b=None] ['Umum' font=None size=None b=None] [' ' font=None size=None b=None]
+HEADER:  | 
+FOOTER: Halaman 2 dari 3 | [Halaman  Liberation Sans 10.0] [ Liberation Sans 10.0] [ Liberation Sans 10.0] [ Liberation Sans 10.0] [2 Liberation Sans 10.0] [ Liberation Sans 10.0] [  Liberation Sans 10.0] [dari Liberation Sans 10.0] [  Liberation Sans 10.0] [ Liberation Sans 10.0] [ Liberation Sans 10.0] [ Liberation Sans 10.0] [3 Liberation Sans 10.0] [ Liberation Sans 10.0]
+header dist 1.2505972222222221 footer dist 1.2505972222222221

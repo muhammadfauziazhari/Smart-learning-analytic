@@ -1,0 +1,31 @@
+TABLE 23 style=Normal Table align=CENTER (1) autofit=False
+<w:tblPr>
+    <w:tblW w:w="8498" w:type="dxa"/>
+    <w:jc w:val="center"/>
+    <w:tblBorders>
+      <w:top w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:left w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:bottom w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:right w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:insideH w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+      <w:insideV w:val="single" w:sz="4" w:space="0" w:color="000000"/>
+    </w:tblBorders>
+    <w:tblLayout w:type="fixed"/>
+    <w:tblCellMar>
+      <w:top w:w="45" w:type="dxa"/>
+      <w:left w:w="90" w:type="dxa"/>
+      <w:bottom w:w="45" w:type="dxa"/>
+      <w:right w:w="90" w:type="dxa"/>
+    </w:tblCellMar>
+    <w:tblLook w:val="04A0" w:firstRow="1" w:lastRow="0" w:firstColumn="1" w:lastColumn="0" w:noHBand="0" w:noVBand="1"/>
+  </w:tblPr>
+TC0: <w:tcPr>
+    <w:tcW w:w="600" w:type="dxa"/>
+    <w:shd w:val="clear" w:color="auto" w:fill="D9D9D9"/>
+    <w:vAlign w:val="center"/>
+  </w:tcPr>
+TR0: <w:trPr>
+    <w:cantSplit/>
+    <w:tblHeader/>
+    <w:jc w:val="center"/>
+  </w:trPr>

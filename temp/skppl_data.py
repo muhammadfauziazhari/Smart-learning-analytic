@@ -53,11 +53,11 @@ FRK_ROWS = [
     ("FRK-09", "Integrasi layanan analytics", "Sistem mengirim data teragregasi ke layanan analitik eksternal dan menerima hasil perhitungan, dengan mekanisme fallback.", "Sistem", "Selesai"),
     ("FRK-10", "Klasterisasi dan profil", "Sistem mengelompokkan mahasiswa berdasarkan kemiripan pola aktivitas, lalu memberi label dan deskripsi profil tiap klaster.", "Sistem", "Selesai"),
     ("FRK-11", "Skor risiko prediktif", "Sistem menghasilkan skor risiko beserta tingkat keyakinan untuk setiap mahasiswa, kelas, dan periode.", "Sistem", "Selesai"),
-    ("FRK-12", "Penetapan status EWS dan hitung ulang", "Sistem menetapkan status peringatan berdasarkan skor risiko dan ambang aktif, lalu menghitung ulang ketika ambang berubah.", "Sistem", "Belum"),
-    ("FRK-13", "Konfigurasi ambang EWS", "Admin dan Kaprodi menetapkan nilai batas Early Warning, termasuk nilai berbeda untuk Dosen dan Kaprodi.", "Admin, Kaprodi", "Belum"),
+    ("FRK-12", "Penetapan status EWS dan hitung ulang", "Sistem menetapkan status peringatan berdasarkan skor risiko dan ambang aktif, lalu menghitung ulang ketika ambang berubah atau halaman diminta.", "Sistem", "Selesai"),
+    ("FRK-13", "Konfigurasi ambang EWS", "Admin dan Kaprodi menetapkan nilai batas Early Warning, termasuk nilai berbeda untuk Dosen dan Kaprodi.", "Admin, Kaprodi", "Selesai"),
     ("FRK-14", "Penyajian insight otomatis", "Sistem menampilkan penjelasan singkat mengapa seorang mahasiswa berstatus berisiko, dalam bentuk pop-up.", "Dosen, Kaprodi", "Sebagian"),
-    ("FRK-15", "Dashboard analitik per peran", "Dosen melihat statistik kelas yang diampu; Kaprodi melihat performa pengajaran dan ringkasan EWS pada cakupannya.", "Dosen, Kaprodi", "Sebagian"),
-    ("FRK-16", "Filter dan visualisasi statistik", "Pengguna menyaring data berdasarkan tanggal, kelas, mata kuliah, atau dosen, lalu sistem menyajikan tabel dan grafik.", "Dosen, Kaprodi", "Sebagian"),
+    ("FRK-15", "Dashboard analitik per peran", "Dosen melihat statistik kelas yang diampu; Kaprodi melihat ringkasan kelas, EWS, aktivitas dosen, dan pemantauan unggahan dari log.", "Dosen, Kaprodi", "Sebagian"),
+    ("FRK-16", "Filter dan visualisasi statistik", "Pengguna menyaring statistik sesuai opsi yang tersedia; pemantauan unggahan Kaprodi mewajibkan pilihan mata kuliah dan menyajikan ringkasan mingguan per dosen/kelas.", "Dosen, Kaprodi", "Sebagian"),
     ("FRK-17", "Notifikasi status berisiko", "Dosen dan Kaprodi mengirim pemberitahuan kepada mahasiswa berisiko beserta konteksnya dan melihat riwayat kiriman.", "Dosen, Kaprodi", "Belum"),
     ("FRK-18", "Ekspor laporan analitik", "Pengguna mengunduh laporan CSV/PDF yang mengikuti filter dan cakupan akses yang sedang aktif.", "Dosen, Kaprodi", "Sebagian"),
     ("FRK-19", "Audit log aktivitas penting", "Sistem mencatat perubahan data master, perubahan ambang, dan aktivitas impor yang dilakukan.", "Sistem", "Belum"),
@@ -67,8 +67,8 @@ FRK_STATUS_NOTE = (
     "Keterangan status: Selesai berarti kode dan pengujian tersedia; Selesai* berarti "
     "fungsi utama berjalan tetapi antarmuka CRUD data master akademik belum lengkap; "
     "Sebagian berarti fondasi tersedia namun cakupan belum penuh; Belum berarti fitur "
-    "belum diimplementasikan. Status disusun per Desember 2026 dan diverifikasi melalui "
-    "kode, basis data, serta 292 test Laravel dan 52 test analytics."
+    "belum diimplementasikan. Status disusun per Desember 2026 (revisi) dan diverifikasi "
+    "melalui kode, basis data, serta rangkaian pengujian Laravel dan analytics."
 )
 
 # ---------------------------------------------------------------------------
@@ -178,6 +178,7 @@ SCENARIOS = [
             "Sistem menampilkan kartu ringkasan, tabel per kelas, dan daftar mahasiswa paling berisiko.",
             "Pengguna memilih filter mata kuliah, kelas asal, jenis kelas, atau rentang tanggal.",
             "Sistem menghitung ulang tampilan sesuai filter dan menyajikan tabel serta grafik.",
+            "Kaprodi dapat membuka Pemantauan Unggahan, memilih mata kuliah, lalu melihat aktivitas dosen dan ringkasan mingguan per kelas berdasarkan log.",
         ],
         "alternatif": [
             "Layanan analytics tidak tersedia: dashboard tetap tampil dan menyatakan bahwa skor belum dihitung, bukan menampilkan status aman palsu.",
@@ -253,7 +254,7 @@ NFR_ROWS = [
     ("NFR-05", "Usabilitas", "Antarmuka konsisten, berbahasa Indonesia, dan mudah dipahami pengguna akademik.", "Palet resmi navy–royal–emas; pesan kesalahan spesifik; navigasi tab tanpa muat ulang.", "Uji kegunaan dan tinjauan tampilan."),
     ("NFR-06", "Kompatibilitas", "Sistem berjalan pada peramban modern dan layar desktop maupun ponsel.", "Chrome 1366×768 dan 390×844 tanpa overflow horizontal atau error konsol.", "Playwright headless dan uji lintas peramban."),
     ("NFR-07", "Integritas data", "Data log tidak boleh terduplikasi dan relasi antar tabel harus konsisten.", "`sidik_jari` UNIQUE; foreign key aktif; import dalam transaksi.", "Test LogImportTest dan pemeriksaan basis data."),
-    ("NFR-08", "Kemudahan pemeliharaan", "Kode terpisah menurut tanggung jawab dan tercakup pengujian otomatis.", "292 test Laravel (1.002 asersi) dan 52 test analytics lulus; Pint diterapkan.", "Menjalankan seluruh suite test dan Pint."),
+    ("NFR-08", "Kemudahan pemeliharaan", "Kode terpisah menurut tanggung jawab dan tercakup pengujian otomatis.", "Uji saat revisi: 333 test Laravel (331 lulus, 2 gagal) dan 52 test analytics lulus.", "Menjalankan suite PHPUnit dan pytest; dua kegagalan Laravel perlu ditindaklanjuti."),
     ("NFR-09", "Portabilitas", "Aplikasi dapat dijalankan pada lingkungan pengembangan dan produksi yang berbeda.", "Konfigurasi melalui `.env`; komponen PHP, MySQL, dan Python dapat dipasang terpisah.", "Uji instalasi ulang dan dokumentasi setup."),
     ("NFR-10", "Keterlacakan dan audit", "Setiap import dan perubahan penting dapat ditelusuri.", "Batch, baris error, dan tindak lanjut tercatat; audit perubahan data master belum lengkap.", "Pemeriksaan tabel riwayat dan log."),
     ("NFR-11", "Aksesibilitas", "Antarmuka dapat digunakan dengan pembaca layar dan kontras yang memadai.", "Label formulir eksplisit; kontras teks putih pada royal ±10,6:1; navigasi papan ketik.", "Pemeriksaan kontras dan uji papan ketik."),
@@ -422,6 +423,19 @@ CLASSES = [
         ],
         "methods": "Relasi `dosen()` dan pembatasan cakupan melalui `scopeUntukPengguna()`.",
     },
+    {
+        "nama": "EwsThreshold",
+        "stereotype": "entity",
+        "desc": "Menyimpan ambang EWS terpisah untuk Dosen dan Kaprodi; perubahan dicatat melalui pengguna yang memperbarui.",
+        "attrs": [
+            ("id", "bigint", "Kunci utama."),
+            ("role", "varchar(20)", "Peran yang ambangnya disimpan; unik."),
+            ("perhatian", "decimal(4,3)", "Batas status Perhatian."),
+            ("at_risk", "decimal(4,3)", "Batas status At-Risk; lebih besar dari batas Perhatian."),
+            ("updated_by", "bigint", "Pengguna yang terakhir mengubah ambang; boleh NULL."),
+        ],
+        "methods": "`updatedBy()`, `level(risiko)`, `untuk(peran)`, `semua()`. Nilai bawaan: Perhatian 0,400 dan At-Risk 0,650.",
+    },
 ]
 
 SERVICES = [
@@ -432,6 +446,7 @@ SERVICES = [
     ("StatistikAktivitas", "service", "Menghitung kartu aktivitas, daftar materi paling sering dan paling jarang diakses.", "`untuk(daftarKelas)`; konstanta `BATAS_MATERI=5`."),
     ("StatistikKeaktifan", "service", "Menyusun tabel detail keaktifan per mahasiswa dari `context_type` log.", "`untuk(dosen, filter, petaAnalitik)`; konstanta `KONTEKS_MATERI`, `KONTEKS_COURSE`, `KONTEKS_FORUM`."),
     ("BuktiPeran", "service", "Mengklasifikasikan identitas pelaku log berdasarkan jenis kejadian, bukan panjang digit.", "`classify()`, `bolehJadiMahasiswa()`, `bentukannyaNim()`."),
+    ("PenentuStatusEws", "service", "Menghitung status EWS dari skor risiko dan ambang sesuai peran; level analytics hanya cadangan bila skor belum tersedia.", "`untukPeran()`, `ambang()`, `level()`, `status()`, `selaraskanKelas()`."),
 ]
 
 STATE_IMPORT = [
@@ -589,6 +604,8 @@ DB_TABLES = [
             ("kode_mata_kuliah", "varchar(32)", "Ya", "MUL", "NULL", "Kode mata kuliah batch."),
             ("nama_mata_kuliah", "varchar(255)", "Ya", "—", "NULL", "Nama mata kuliah batch."),
             ("periode", "varchar(16)", "Ya", "MUL", "NULL", "Periode log."),
+            ("tahun_akademik", "varchar(16)", "Ya", "—", "NULL", "Konteks tahun ajaran yang dipilih Admin saat upload."),
+            ("semester_label", "varchar(16)", "Ya", "—", "NULL", "Konteks semester (1–8) yang dipilih Admin saat upload."),
             ("jumlah_baris", "int unsigned", "Tidak", "—", "0", "Jumlah baris berkas."),
             ("jumlah_berhasil", "int unsigned", "Tidak", "—", "0", "Baris tersimpan."),
             ("jumlah_duplikat", "int unsigned", "Tidak", "—", "0", "Baris duplikat."),
@@ -688,6 +705,21 @@ DB_TABLES = [
             ("updated_at", "timestamp", "Ya", "—", "NULL", "Waktu diperbarui."),
         ],
     },
+    {
+        "nama": "ews_thresholds",
+        "desc": "Menyimpan ambang Early Warning System per peran pengguna.",
+        "pk": "id",
+        "jumlah": "2 baris",
+        "cols": [
+            ("id", "bigint unsigned", "Tidak", "PK", "—", "Identitas unik ambang."),
+            ("role", "varchar(20)", "Tidak", "UNI", "—", "Peran: dosen atau kaprodi."),
+            ("perhatian", "decimal(4,3)", "Tidak", "—", "0.400", "Batas minimum status Perhatian."),
+            ("at_risk", "decimal(4,3)", "Tidak", "—", "0.650", "Batas minimum status At-Risk."),
+            ("updated_by", "bigint unsigned", "Ya", "FK", "NULL", "Pengguna yang terakhir mengubah ambang."),
+            ("created_at", "timestamp", "Ya", "—", "NULL", "Waktu dibuat."),
+            ("updated_at", "timestamp", "Ya", "—", "NULL", "Waktu diperbarui."),
+        ],
+    },
 ]
 
 RELATIONS = [
@@ -705,6 +737,7 @@ RELATIONS = [
     ("import_batches", "id", "log_aktivitas", "import_batch_id", "1 : N", "Fisik", "Satu batch menghasilkan banyak baris log."),
     ("import_batches", "id", "log_import_errors", "import_batch_id", "1 : N", "Fisik", "Satu batch dapat memiliki banyak baris error."),
     ("users", "id", "ews_tindak_lanjut", "dosen_id", "1 : N", "Fisik", "Satu dosen dapat menindaklanjuti banyak mahasiswa."),
+    ("users", "id", "ews_thresholds", "updated_by", "1 : N", "Fisik", "Satu pengguna dapat memperbarui ambang EWS; relasi boleh kosong sebelum ambang diubah."),
     ("log_aktivitas", "nim/kode_mk", "hasil_analitik", "nim/kode_mk", "N : 1", "Logis", "Hasil analitik dihubungkan melalui NIM dan kode mata kuliah."),
     ("import_batches", "id", "hasil_analitik", "batch_id", "1 : N", "Logis", "Batch sumber hasil analitik; tanpa foreign key fisik."),
     ("kelas_mahasiswa", "nim", "hasil_analitik", "nim", "1 : N", "Logis", "Identitas mahasiswa dihubungkan melalui NIM."),
@@ -726,11 +759,11 @@ MATRIKS = [
     ("FRK-09", "UC-11", "AnalyticsService", "hasil_analitik, import_batches", "TC-11"),
     ("FRK-10", "UC-06, UC-11", "AnalyticsService, StatistikKelas", "hasil_analitik", "TC-12"),
     ("FRK-11", "UC-07, UC-11", "AnalyticsService, StatistikKelas", "hasil_analitik", "TC-13"),
-    ("FRK-12", "UC-07, UC-08", "StatistikKeaktifan, EwsTindakLanjut", "hasil_analitik, ews_tindak_lanjut", "TC-14"),
-    ("FRK-13", "UC-07", "—", "—", "TC-15"),
+    ("FRK-12", "UC-07, UC-08", "PenentuStatusEws, EwsThreshold, StatistikKeaktifan, EwsTindakLanjut", "hasil_analitik, ews_tindak_lanjut, ews_thresholds", "TC-14"),
+    ("FRK-13", "UC-07", "ThresholdEwsController, EwsThreshold", "ews_thresholds", "TC-15"),
     ("FRK-14", "UC-07", "StatistikKelas, AnalyticsService", "hasil_analitik", "TC-16"),
-    ("FRK-15", "UC-06", "StatistikDosen, StatistikKaprodi, StatistikKelas", "kelas, log_aktivitas, hasil_analitik", "TC-19"),
-    ("FRK-16", "UC-06", "StatistikKelas, StatistikKeaktifan, RekapTugas", "kelas, log_aktivitas", "TC-20"),
+    ("FRK-15", "UC-06", "StatistikDosen, StatistikKaprodi, StatistikKelas, PemantauanUnggahan", "kelas, log_aktivitas, hasil_analitik", "TC-19"),
+    ("FRK-16", "UC-06", "StatistikKelas, StatistikKeaktifan, RekapTugas, PemantauanUnggahan", "kelas, log_aktivitas, import_batches", "TC-20"),
     ("FRK-17", "—", "—", "—", "—"),
     ("FRK-18", "UC-09", "DashboardController, StatistikKelas", "hasil_analitik, ews_tindak_lanjut", "TC-21, TC-22"),
     ("FRK-19", "—", "—", "—", "—"),
@@ -742,7 +775,7 @@ MATRIKS = [
 USERS = [
     ("Admin", "Pengelola sistem dan data akademik.", "Mengelola akun, penugasan, impor log, dan riwayat import.", "Menengah; terbiasa mengelola berkas dan formulir web."),
     ("Dosen", "Pengampu atau pembantu pada kelas.", "Melihat dashboard kelas dalam cakupannya, menindaklanjuti EWS, mengekspor laporan.", "Menengah; memahami istilah akademik."),
-    ("Kaprodi", "Ketua program studi.", "Melihat statistik seluruh kelas dan ringkasan EWS pada cakupannya.", "Menengah; berorientasi pada ringkasan dan tindak lanjut."),
+    ("Kaprodi", "Ketua program studi.", "Melihat ringkasan kelas, EWS, aktivitas dosen, dan pemantauan unggahan berdasarkan mata kuliah.", "Menengah; berorientasi pada ringkasan dan tindak lanjut."),
     ("Mahasiswa", "Objek analitik, bukan pengguna aplikasi.", "Tidak memiliki akses; datanya berasal dari log dan roster.", "—"),
     ("Layanan Analytics", "Aktor sistem berupa layanan Python/FastAPI.", "Menghitung engagement, klaster, dan risiko atas permintaan Laravel.", "—"),
 ]
@@ -762,6 +795,6 @@ ENV_ROWS = [
     ("Pustaka ML", "scikit-learn 1.9.1", "K-Means dan evaluasi klaster."),
     ("Pustaka impor", "OpenSpout 4.32", "Membaca berkas XLSX/CSV."),
     ("Pustaka PDF", "DomPDF 3.1.2", "Ekspor laporan PDF."),
-    ("Pengujian", "PHPUnit 12.5.39, pytest 9.1.1", "292 test Laravel dan 52 test analytics."),
+    ("Pengujian", "PHPUnit 12.5.39, pytest 9.1.1", "333 test Laravel (331 lulus, 2 gagal pada eksekusi revisi) dan 52 test analytics lulus."),
     ("Layanan lokal", "Laravel `127.0.0.1:8000`, analytics `127.0.0.1:8001`", "Dua proses runtime terpisah."),
 ]

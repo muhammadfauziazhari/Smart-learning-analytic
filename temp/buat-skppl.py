@@ -19,7 +19,7 @@ import skppl_data as D
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "temp" / "format-skppl-2026.docx"
-OUT = ROOT / "docs" / "SKPPL-EduTrack.docx"
+OUT = ROOT / "docs" / "SKPPL-EduTrack-Revisi-terbaru.docx"
 FIGDIR = ROOT / "temp" / "diagram"
 SHOT = ROOT / "temp"
 BODY = "Body text|1"
@@ -370,7 +370,7 @@ def bab1():
         "perhitungan engagement empat komponen, klasterisasi K-Means, profil klaster, dan skor "
         "risiko melalui layanan analitik Python;",
         "dashboard Dosen dan Kaprodi, filter statistik, matriks pengumpulan tugas, tabel keaktifan, "
-        "serta tindak lanjut EWS;",
+        "tindak lanjut EWS, serta pengaturan ambang dan penghitungan status EWS per peran;",
         "ekspor laporan EWS berformat CSV dan PDF untuk peran Dosen.",
     ])
     P("Lingkup yang secara sadar tidak termasuk dalam versi ini adalah:")
@@ -383,7 +383,6 @@ def bab1():
         "peristiwa tersebut;",
         "penilaian aktivitas forum, karena log yang tersedia tidak memuat peristiwa unggahan forum;",
         "notifikasi email otomatis dan riwayat pengiriman (FRK-17);",
-        "antarmuka konfigurasi ambang EWS (FRK-13) dan penghitungan ulang status (FRK-12);",
         "antarmuka CRUD penuh untuk data master akademik (FRK-03);",
         "ekspor laporan untuk peran Kaprodi (sebagian FRK-18);",
         "audit log perubahan data master dan ambang (FRK-19).",
@@ -448,9 +447,9 @@ def bab1():
         "skenario use case rinci, use case lain, dan 12 kebutuhan non-fungsional.",
         "Bab 4 Deskripsi Kelas-Kelas memuat class diagram, deskripsi setiap kelas domain dan "
         "layanan, serta state machine diagram untuk batch import dan tindak lanjut EWS.",
-        "Bab 5 Deskripsi Data memuat Entity-Relationship Diagram, daftar tabel, struktur 13 tabel "
+        "Bab 5 Deskripsi Data memuat Entity-Relationship Diagram, daftar tabel, struktur 14 tabel "
         "domain, dan skema relasi antar tabel.",
-        "Bab 6 Perancangan Antarmuka menampilkan tujuh antarmuka utama beserta komponen dan "
+        "Bab 6 Perancangan Antarmuka menampilkan antarmuka utama beserta komponen dan "
         "perilakunya berdasarkan tangkapan layar aplikasi nyata.",
         "Bab 7 Matriks Keterunutan menghubungkan setiap FRK dengan use case, kelas, tabel, dan "
         "kasus uji, disertai ringkasan cakupan.",
@@ -477,7 +476,8 @@ def bab2():
       "Pemisahan ini membuat logika analitik dapat diuji dan diganti tanpa mengubah aplikasi web.")
     FIG("2.1", "arsitektur.png", "Arsitektur umum EduTrack dan aliran data antarkomponen", 14.6)
     P("Gambar 2.1 menunjukkan lima komponen utama. Pengguna berinteraksi melalui antarmuka web "
-      "berbasis Blade, Tailwind CSS, dan Vite. Antarmuka memanggil aplikasi Laravel melalui HTTPS. "
+      "berbasis Blade, Tailwind CSS, dan Vite. Antarmuka memanggil aplikasi Laravel melalui HTTP "
+      "pada lingkungan lokal dan HTTPS pada lingkungan produksi. "
       "Laravel menyimpan data pada MySQL dan memanggil layanan analytics melalui HTTP dengan "
       "kontrak JSON versi 3.1. Apabila layanan analytics tidak tersedia, Laravel tetap menampilkan "
       "dashboard dan menyatakan bahwa skor belum dihitung, bukan menampilkan status aman palsu.")
@@ -486,7 +486,7 @@ def bab2():
           [
               ("Admin", "Pengguna", "Mengelola akun, penugasan, impor log, dan riwayat import."),
               ("Dosen", "Pengguna", "Melihat dashboard kelas dalam cakupannya, menindaklanjuti EWS, dan mengekspor laporan."),
-              ("Kaprodi", "Pengguna", "Melihat statistik seluruh kelas dan ringkasan EWS pada cakupannya."),
+              ("Kaprodi", "Pengguna", "Melihat ringkasan kelas, EWS, aktivitas dosen, dan pemantauan unggahan berdasarkan mata kuliah."),
               ("Layanan Analytics", "Aktor sistem", "Menghitung engagement, klaster, dan risiko atas permintaan Laravel."),
               ("Mahasiswa", "Bukan pengguna", "Objek analitik; identitasnya berasal dari log dan roster tanpa akun."),
           ],
@@ -533,7 +533,7 @@ def bab2():
               ("Peristiwa forum", "Log tidak memuat unggahan forum; hanya pembukaan modul forum.", "Kolom forum tidak dipakai menilai mahasiswa dan keterbatasan ditulis terbuka."),
               ("Akun mahasiswa", "Mahasiswa tidak memiliki akun, email, atau password.", "Identitas mahasiswa hanya NIM dan nama pada roster."),
               ("Jendela analisis", "Analisis memakai satu semester penuh, bukan per bulan.", "Analisis per bulan membuat hampir semua mahasiswa terbaca berisiko tinggi."),
-              ("Ambang EWS", "Ambang resmi belum ditetapkan; status diturunkan dari level risiko.", "Status EWS bersifat sementara dan keputusan akhir tetap pada Dosen/Kaprodi."),
+              ("Ambang EWS", "Ambang tersimpan dan dapat diubah untuk peran Dosen dan Kaprodi.", "Status dihitung dari skor risiko dan ambang peran; level analytics hanya menjadi cadangan bila skor belum tersedia."),
               ("Layanan analytics", "Layanan Python berjalan terpisah dan dapat mati.", "Dashboard wajib memiliki fallback dan tidak boleh menampilkan status aman palsu."),
               ("Ekstensi ZIP", "Ekstensi zip tidak tersedia pada lingkungan uji tertentu.", "Berkas XLSX dikonversi ke CSV lebih dahulu melalui skrip Python."),
           ],
@@ -616,8 +616,10 @@ def bab3():
     H("Use Case Lihat EWS dan Tindak Lanjut", 3)
     P("Use case EWS menghubungkan hasil analitik dengan tindakan akademik. Dosen dapat melihat "
       "mahasiswa berisiko, memahami komponen yang menyebabkan risiko, dan mencatat tindak lanjut. "
-      "Status EWS saat ini diturunkan dari level risiko layanan analytics dan belum memakai ambang "
-      "resmi yang dapat dikonfigurasi.")
+      "Status EWS dihitung Laravel dari skor risiko dan ambang tersimpan untuk peran pengguna. "
+      "Ambang dapat diubah Admin untuk Dosen dan Kaprodi, serta oleh Kaprodi untuk perannya sendiri. "
+      "Jika skor risiko belum tersedia, level analytics hanya dipakai sebagai cadangan; tanpa keduanya, "
+      "status ditampilkan sebagai Belum dihitung.")
     SCENARIO("3.7", D.SCENARIOS[4])
 
     H("Use Case Ekspor Laporan EWS", 3)
@@ -664,8 +666,9 @@ def bab4():
       "secara logis dengan hasil analitik melalui NIM dan kode mata kuliah.")
     FIG("4.1", "class-domain.png", "Class diagram domain inti", 15.0)
     P("Gambar 4.2 menampilkan kelas impor, analitik, dan layanan. ImportBatch, LogAktivitas, dan "
-      "LogImportError membentuk rantai keterlacakan data. AnalyticsService dan StatistikKelas "
-      "berada di sisi layanan dan tidak menyimpan data sendiri.")
+      "LogImportError membentuk rantai keterlacakan data. EwsThreshold menyimpan ambang per peran, "
+      "sedangkan PenentuStatusEws menerapkan ambang itu pada skor risiko. AnalyticsService dan "
+      "StatistikKelas berada di sisi layanan dan tidak menyimpan data sendiri.")
     FIG("4.2", "class-import.png", "Class diagram impor, analitik, dan layanan", 14.6)
     P("Tabel 4.1 merangkum seluruh kelas beserta stereotip dan tanggung jawab utamanya.")
     kelas_rows = [(c["nama"], c["stereotype"], c["desc"].split(".")[0] + ".") for c in D.CLASSES]
@@ -686,8 +689,8 @@ def bab4():
 
     H("Class Layanan", 2)
     P("Kelas layanan tidak dipetakan ke tabel, tetapi memegang sebagian besar logika bisnis. "
-      "Tabel 4.12 merangkum kelas layanan beserta metode utamanya.")
-    TABLE("4.12", "Kelas layanan dan metode utama",
+      "Tabel 4.13 merangkum kelas layanan beserta metode utamanya.")
+    TABLE("4.13", "Kelas layanan dan metode utama",
           ["Kelas", "Stereotip", "Tanggung jawab", "Metode/konstanta"],
           D.SERVICES, [3.2, 1.6, 5.7, 4.5], size=8.0, first_col_bold=True)
 
@@ -700,15 +703,15 @@ def bab4():
       "berhasil atau gagal. Tidak ada transisi keluar dari kedua status akhir; unggah ulang selalu "
       "membuat batch baru sehingga riwayat tetap utuh.")
     FIG("4.3", "state-import.png", "State machine diagram batch import", 14.6)
-    TABLE("4.13", "Transisi state batch import",
+    TABLE("4.14", "Transisi state batch import",
           ["State asal", "Kondisi", "State tujuan", "Pemicu"],
           D.STATE_IMPORT, [2.6, 5.2, 2.6, 4.6], size=8.4, first_col_bold=True)
     P("Gambar 4.4 menunjukkan siklus hidup tindak lanjut EWS. Status tindak lanjut disimpan "
-      "terpisah dari status EWS. Status EWS merupakan turunan dari level risiko hasil analitik, "
-      "sedangkan status tindak lanjut mencatat apakah Dosen sudah menghubungi mahasiswa. Pemisahan "
-      "ini mencegah hilangnya catatan ketika hasil analitik dihitung ulang.")
+      "terpisah dari status EWS. Status EWS dihitung Laravel dari skor risiko dan ambang peran "
+      "yang tersimpan; status tindak lanjut mencatat apakah Dosen sudah menghubungi mahasiswa. "
+      "Pemisahan ini mencegah hilangnya catatan ketika hasil analitik atau ambang berubah.")
     FIG("4.4", "state-ews.png", "State machine diagram tindak lanjut EWS", 14.6)
-    TABLE("4.14", "Transisi state tindak lanjut EWS",
+    TABLE("4.15", "Transisi state tindak lanjut EWS",
           ["State asal", "Kondisi", "State tujuan", "Pemicu"],
           D.STATE_EWS, [2.6, 5.2, 2.6, 4.6], size=8.4, first_col_bold=True)
 
@@ -718,7 +721,7 @@ def bab4():
 # ---------------------------------------------------------------------------
 def bab5():
     H("Deskripsi Data", 1)
-    P("Basis data EduTrack bernama db_analytic dan terdiri atas 13 tabel domain. Tabel domain "
+    P("Basis data EduTrack bernama db_analytic dan terdiri atas 14 tabel domain. Tabel domain "
       "adalah tabel yang menyimpan data akademik, log, hasil analitik, dan tindak lanjut. Tabel "
       "infrastruktur Laravel seperti cache, jobs, sessions, dan migrations tidak dibahas karena "
       "bukan bagian dari domain masalah.")
@@ -726,19 +729,19 @@ def bab5():
     H("Entity-Relationship Diagram", 2)
     P("ERD dipecah menjadi tiga gambar agar tetap terbaca pada ukuran halaman A4. Gambar 5.1 "
       "menampilkan relasi akademik dari fakultas sampai kelas. Gambar 5.2 menampilkan relasi akses "
-      "dan mahasiswa. Gambar 5.3 menampilkan relasi impor log, hasil analitik, dan tindak lanjut.",
+      "dan mahasiswa. Gambar 5.3 menampilkan relasi impor log, hasil analitik, tindak lanjut, dan ambang EWS.",
       keep_together=True)
     FIG("5.1", "erd-academic.png", "ERD akademik: fakultas sampai kelas", 15.0)
     FIG("5.2", "erd-access.png", "ERD akses dan mahasiswa", 15.0)
-    FIG("5.3", "erd-analytics.png", "ERD impor log, hasil analitik, dan tindak lanjut", 15.0)
+    FIG("5.3", "erd-analytics.png", "ERD impor log, hasil analitik, tindak lanjut, dan ambang EWS", 15.0)
     P("Pada Gambar 5.3, garis putus-putus menunjukkan relasi logis tanpa foreign key fisik. "
-      "Relasi tersebut dipakai karena hasil analitik dan tindak lanjut merujuk identitas akademik "
-      "melalui NIM dan kode mata kuliah, bukan melalui ID tabel. Keputusan ini memungkinkan hasil "
-      "analitik tetap tersimpan walaupun kelas atau roster berubah, dengan konsekuensi integritas "
-      "rujukan harus dijaga di kode aplikasi.")
+      "Relasi hasil analitik dan tindak lanjut memakai NIM serta kode mata kuliah, bukan ID tabel. "
+      "Tabel ews_thresholds terhubung secara fisik ke users melalui updated_by; nilainya boleh "
+      "kosong sebelum ambang diubah. Relasi logis dipertahankan oleh kode aplikasi agar hasil tetap "
+      "terbaca ketika roster atau konteks akademik berubah.")
 
     H("Daftar Tabel", 2)
-    P("Tabel 5.1 memuat daftar 13 tabel domain beserta deskripsi singkat, kunci utama, dan jumlah "
+    P("Tabel 5.1 memuat daftar 14 tabel domain beserta deskripsi singkat, kunci utama, dan jumlah "
       "baris pada basis data per Desember 2026. Jumlah baris disertakan agar pembaca dapat menilai "
       "skala data yang benar-benar diuji, bukan data contoh.")
     TABLE("5.1", "Daftar tabel basis data db_analytic",
@@ -763,10 +766,10 @@ def bab5():
               t["cols"], [3.1, 3.2, 1.1, 1.2, 1.9, 4.5], size=7.9)
 
     H("Skema Relasi Antar Tabel", 2)
-    P("Tabel 5.15 merangkum relasi antar tabel, termasuk relasi fisik yang dijaga foreign key dan "
+    P("Tabel 5.16 merangkum relasi antar tabel, termasuk relasi fisik yang dijaga foreign key dan "
       "relasi logis yang dijaga kode aplikasi. Kardinalitas ditulis dari sudut tabel asal ke tabel "
       "tujuan.")
-    TABLE("5.15", "Skema relasi antar tabel",
+    TABLE("5.16", "Skema relasi antar tabel",
           ["Tabel asal", "Kolom", "Tabel tujuan", "Kolom", "Kardinalitas", "Jenis", "Keterangan"],
           [(a, b, c, d, e, f, g) for (a, b, c, d, e, f, g) in D.RELATIONS],
           [2.6, 2.2, 2.6, 2.3, 1.95, 1.0, 2.35], size=7.0, first_col_bold=True)
@@ -789,18 +792,28 @@ def antarmuka(nomor_gambar, nomor_tabel, judul, file, deskripsi, komponen, width
           komponen, [3.4, 5.2, 6.4], size=8.3, first_col_bold=True)
 
 
+
+def antarmuka_tanpa_gambar(nomor_tabel, judul, deskripsi, komponen):
+    H(judul, 2)
+    P(deskripsi)
+    TABLE(nomor_tabel, f"Komponen {judul.lower()}",
+          ["Komponen", "Fungsi", "Perilaku"],
+          komponen, [3.4, 5.2, 6.4], size=8.3, first_col_bold=True)
+
+
 def bab6():
     H("Perancangan Antarmuka", 1)
-    P("Bab ini menampilkan tujuh antarmuka utama EduTrack berdasarkan tangkapan layar aplikasi "
+    P("Bab ini menampilkan antarmuka utama EduTrack berdasarkan tangkapan layar aplikasi "
       "yang berjalan pada data nyata. Seluruh antarmuka memakai palet resmi navy, royal, sapphire, "
       "emas, krem, dan putih gading, serta berbahasa Indonesia. Tampilan dirancang responsif: pada "
-      "layar desktop 1366×768 dan layar ponsel 390×844 tidak ditemukan overflow horizontal maupun "
-      "error konsol.")
+      "layar desktop 1366x768 dan layar ponsel 390x844 tidak ditemukan overflow horizontal maupun "
+      "error konsol. Pada peran Dosen, seluruh menu sidebar dijelaskan agar cakupan halaman per pengguna "
+      "terlihat lengkap.")
 
     antarmuka(
         "6.1", "6.1", "Antarmuka Login", "skppl-login.png",
-        "Halaman login memakai dua panel. Panel kiri berisi logo, tagline “Pantau, pahami, "
-        "tingkatkan pembelajaran.”, dan ilustrasi grafik. Panel kanan berisi formulir email dan "
+        "Halaman login memakai dua panel. Panel kiri berisi logo, tagline \"Pantau, pahami, "
+        "tingkatkan pembelajaran.\", dan ilustrasi grafik. Panel kanan berisi formulir email dan "
         "password. Peran tidak dipilih pada formulir karena sistem membacanya dari akun, sehingga "
         "pengguna tidak dapat mengaku sebagai peran lain.",
         [
@@ -818,14 +831,29 @@ def bab6():
         "Pendekatan ini mengurangi waktu perpindahan antarhalaman dan menjaga konteks pekerjaan "
         "Admin. Setiap panel dirender sekaligus, sedangkan kelas hidden hanya mengatur tampilan.",
         [
-            ("Sidebar", "Berisi Dashboard, Upload Log, Kelola Akun, dan Penugasan.", "Berpindah tab tanpa memuat ulang halaman."),
+            ("Sidebar", "Berisi Dashboard, Upload Log, Kelola Akun, Penugasan, dan Riwayat Import.", "Berpindah tab/halaman sesuai menu."),
             ("Kartu ringkasan", "Menampilkan jumlah akun, kelas, dan batch.", "Diperbarui dari data basis data."),
             ("Panel aktif", "Menampilkan isi tab yang dipilih.", "Notifikasi flash hanya tampil pada tab aktif."),
             ("Header profil", "Menampilkan identitas pengguna dan tombol keluar.", "Logout memanggil Auth::logout() dan meregenerasi token."),
         ])
 
     antarmuka(
-        "6.3", "6.3", "Antarmuka Kelola Akun", "skppl-admin-akun.png",
+        "6.3", "6.3", "Antarmuka Upload Log", "skppl-admin-upload.png",
+        "Halaman Upload Log digunakan Admin untuk mengunggah berkas log LMS (CSV/XLSX). "
+        "Sebelum data disimpan, sistem menampilkan pratinjau header, jumlah baris/kolom, dan "
+        "masalah yang terdeteksi. Admin juga dapat mengisi konteks tahun ajaran dan semester "
+        "(1 sampai 8) sebagai metadata batch; kolom ini opsional dan tidak dibaca dari isi log.",
+        [
+            ("Input berkas", "Memilih file log CSV/XLSX.", "Format/ukuran tidak valid ditolak dengan pesan jelas."),
+            ("Tahun Ajaran", "Mengisi atau memilih tahun ajaran batch.",             "opsional; bisa pilih daftar atau isi manual (termasuk tahun lampau)."),
+                ("Semester", "Memilih semester 1 sampai 8.", "Opsional; disimpan sebagai label konteks batch dan dipakai saat sinkronisasi kelas."),
+            ("Tombol pratinjau/unggah", "Memvalidasi header dan menampilkan pratinjau.", "Header tidak cocok menampilkan daftar kolom wajib/opsional yang bermasalah."),
+            ("Ringkasan pratinjau", "Menampilkan jumlah baris, kolom, dan masalah.", "Admin memutuskan simpan atau batal sebelum import final."),
+            ("Aksi simpan", "Menyimpan data yang lolos validasi.", "Baris duplikat/tidak valid dilewati dan dihitung pada ringkasan batch."),
+        ])
+
+    antarmuka(
+        "6.4", "6.4", "Antarmuka Kelola Akun", "skppl-admin-akun.png",
         "Halaman Kelola Akun menampilkan daftar akun Dosen dan Kaprodi beserta status dan izin mata "
         "kuliah. Admin dapat menambah akun, mengubah data, mengaktifkan atau menonaktifkan akun, "
         "serta mereset password. Password awal akun baru adalah password123 dan dapat diganti "
@@ -839,33 +867,56 @@ def bab6():
         ])
 
     antarmuka(
-        "6.4", "6.4", "Antarmuka Riwayat Import", "skppl-admin-riwayat.png",
+        "6.5", "6.5", "Antarmuka Riwayat Import", "skppl-admin-riwayat.png",
         "Halaman Riwayat Import menampilkan seluruh batch yang pernah diunggah, termasuk batch "
-        "yang gagal. Setiap baris memuat nama berkas, periode, jumlah baris, jumlah berhasil, "
-        "duplikat, gagal, dan status. Berkas asli dapat diunduh kembali untuk keperluan audit.",
+        "yang gagal. Setiap baris memuat nama berkas, konteks tahun ajaran/semester (bila diisi), "
+        "jumlah baris, jumlah berhasil, duplikat, gagal, dan status. Berkas asli dapat diunduh kembali "
+        "untuk keperluan audit.",
         [
             ("Daftar batch", "Menampilkan seluruh riwayat impor.", "Batch gagal tetap ditampilkan dengan alasannya."),
+            ("Konteks batch", "Menampilkan Tahun Ajaran dan Semester batch.", "Kolom kosong bila Admin tidak mengisi konteks saat upload."),
             ("Kolom statistik", "Menampilkan jumlah baris, berhasil, duplikat, gagal.", "Angka berasal langsung dari import_batches."),
             ("Status", "Menandai menunggu, diproses, berhasil, atau gagal.", "Warna status konsisten dengan komponen lain."),
             ("Unduh berkas", "Mengambil berkas asli batch.", "Berguna untuk membandingkan hasil impor dengan sumber."),
         ])
 
     antarmuka(
-        "6.5", "6.5", "Antarmuka Dashboard Dosen", "skppl-dosen-dashboard.png",
-        "Dashboard Dosen menampilkan ringkasan kelas yang diampu atau yang diizinkan. Tiga kartu "
-        "aktivitas memperlihatkan mahasiswa aktif per hari, rata-rata akses materi, dan sebaran "
-        "klaster. Di bawahnya terdapat blok per kelas, daftar materi paling sering dan paling "
-        "jarang diakses, serta daftar pekerjaan “Perlu perhatian”.",
+        "6.6", "6.6", "Antarmuka Dashboard Dosen", "skppl-dosen-dashboard.png",
+        "Dashboard Dosen adalah halaman utama setelah Dosen login. Halaman ini menampilkan sapaan "
+        "nama dosen, ringkasan kelas yang diampu/diizinkan, filter, kartu aktivitas, blok per kelas, "
+        "daftar materi paling sering/jarang diakses, serta daftar pekerjaan \"Perlu perhatian\".",
         [
+            ("Sidebar Dosen", "Menu: Dashboard, Pengumpulan Tugas, Keaktifan Mahasiswa, EWS, Tindak Lanjut, Pengaturan.", "Menu aktif ditandai warna amber; navigasi tab mempertahankan konteks halaman Dosen."),
+            ("Sapaan & identitas", "Menampilkan nama dosen yang login.", "Nama diambil dari akun pengguna (field nama), bukan email."),
             ("Filter", "Menyaring mata kuliah, kelas asal, jenis, dan rentang tanggal.", "Nilai di luar pilihan diabaikan, bukan mengosongkan halaman."),
-            ("Kartu aktivitas", "Menampilkan tiga donat aktivitas.", "Donat dirender SVG di server agar tetap tampil pada tab tersembunyi."),
-            ("Blok kelas", "Menampilkan statistik per kelas.", "Cakupan mengikuti scopeUntukPengguna."),
+            ("Kartu aktivitas", "Menampilkan tiga donat aktivitas dan counter ringkasan.", "Angka/grafik dianimasikan dari 0 saat halaman dimuat; nilai akhir tetap benar."),
+            ("Blok kelas", "Menampilkan statistik per kelas.", "Cakupan mengikuti scopeUntukPengguna (dosen melihat kelas mata kuliah yang diampu/diizinkan)."),
             ("Daftar materi", "Menampilkan materi paling sering dan jarang diakses.", "Hanya nama berawalan Modul atau Materi yang dihitung."),
             ("Perlu perhatian", "Menampilkan maksimal 10 mahasiswa paling berisiko.", "Jika skor belum ada, alasan dinyatakan eksplisit."),
         ])
 
+    antarmuka_tanpa_gambar(
+        "6.7", "Antarmuka Pengumpulan Tugas Dosen",
+        "Halaman Pengumpulan Tugas menampilkan matriks/status pengumpulan tugas mahasiswa per kelas. "
+        "Dosen memakai halaman ini untuk melihat siapa yang sudah mengumpulkan, terlambat, atau belum mengumpulkan.",
+        [
+            ("Filter kelas/mata kuliah", "Membatasi data ke kelas yang relevan.", "Hanya kelas dalam cakupan dosen yang ditampilkan."),
+            ("Matriks/tabel tugas", "Menampilkan status pengumpulan per mahasiswa/tugas.", "Status dibaca dari log aktivitas LMS yang sudah diimpor."),
+            ("Ringkasan", "Menampilkan jumlah terkumpul/belum/terlambat.", "Angka mengikuti filter aktif."),
+        ])
+
+    antarmuka_tanpa_gambar(
+        "6.8", "Antarmuka Keaktifan Mahasiswa Dosen",
+        "Halaman Keaktifan Mahasiswa menampilkan detail aktivitas mahasiswa: jumlah event, hari aktif, "
+        "akses materi, partisipasi, dan indikator keterlibatan lain yang tersedia dari log LMS.",
+        [
+            ("Filter periode/kelas", "Menyaring data ke periode dan kelas tertentu.", "Data di luar cakupan dosen tidak ditampilkan."),
+            ("Tabel keaktifan", "Menampilkan metrik keaktifan per mahasiswa.", "Kolom mengikuti metrik yang tersedia pada data log; nilai kosong ditampilkan apa adanya."),
+            ("Keterangan metrik", "Menjelaskan arti metrik/kolom.", "Membantu dosen membaca angka tanpa menebak definisi."),
+        ])
+
     antarmuka(
-        "6.6", "6.6", "Antarmuka EWS Dosen", "skppl-dosen-ews.png",
+        "6.9", "6.9", "Antarmuka EWS Dosen", "skppl-dosen-ews.png",
         "Tab EWS menampilkan mahasiswa berisiko beserta engagement, skor risiko, status EWS, "
         "klaster, dan status tindak lanjut. Daftar diurutkan dari risiko tertinggi. Dosen dapat "
         "memfilter status, membuka rincian, dan mencatat tindak lanjut.",
@@ -876,19 +927,55 @@ def bab6():
             ("Ekspor", "Mengunduh CSV atau PDF.", "Mengikuti filter dan cakupan yang sedang aktif."),
         ])
 
+    antarmuka_tanpa_gambar(
+        "6.10", "Antarmuka Tindak Lanjut Dosen",
+        "Halaman Tindak Lanjut menampilkan riwayat dan daftar tindak lanjut mahasiswa berisiko. "
+        "Dosen dapat meninjau status tindak lanjut (belum/sudah dihubungi), catatan, dan memperbarui tindak lanjut.",
+        [
+            ("Daftar tindak lanjut", "Menampilkan mahasiswa yang perlu atau sudah ditindaklanjuti.", "Data dibatasi ke cakupan dosen."),
+            ("Status & catatan", "Menampilkan/mengubah status dan catatan tindak lanjut.", "Perubahan disimpan per dosen, NIM, dan mata kuliah."),
+            ("Pencarian/filter", "Mempercepat pencarian mahasiswa.", "Filter tidak menampilkan data di luar akses dosen."),
+        ])
+
+    antarmuka_tanpa_gambar(
+        "6.11", "Antarmuka Pengaturan Dosen",
+        "Halaman Pengaturan Dosen dipakai untuk pengaturan akun yang relevan bagi dosen, termasuk perubahan password.",
+        [
+            ("Informasi akun", "Menampilkan identitas akun yang sedang login.", "Data dibaca dari sesi pengguna."),
+            ("Ubah password", "Form password lama, baru, dan konfirmasi.", "Password lama diverifikasi; password baru disimpan sebagai hash."),
+            ("Notifikasi", "Menampilkan hasil sukses/gagal.", "Kesalahan validasi ditampilkan spesifik per field."),
+        ])
+
     antarmuka(
-        "6.7", "6.7", "Antarmuka Dashboard Kaprodi", "skppl-kaprodi-dashboard.png",
+        "6.12", "6.12", "Antarmuka Dashboard Kaprodi", "skppl-kaprodi-dashboard.png",
         "Dashboard Kaprodi menampilkan statistik seluruh kelas pada cakupannya. Kaprodi melihat "
         "rekap program studi, sebaran aktivitas bulanan, tabel per mahasiswa, engagement, klaster, "
-        "dan skor risiko yang diurutkan dari yang paling berisiko. Ringkasan performa per dosen "
-        "belum tersedia karena menunggu ambang EWS resmi.",
+        "dan skor risiko yang diurutkan dari yang paling berisiko. Tab Dosen menampilkan aktivitas "
+        "LMS yang dikenali dari log; pemantauan unggahan tersedia pada tab tersendiri dan tidak "
+        "mengubah penugasan resmi.",
         [
+            ("Sidebar Kaprodi", "Menu: Dashboard, Mahasiswa, Dosen, Mata Kuliah, Pemantauan Unggahan, EWS, Laporan, Pengaturan.", "Navigasi sesuai peran Kaprodi."),
             ("Rekap prodi", "Menampilkan ringkasan seluruh kelas.", "Perhitungan memakai StatistikKelas yang sama dengan Dosen."),
+            ("Tab Dosen", "Menampilkan daftar dosen dan ringkasan aktivitas LMS.", "Aktivitas ditampilkan dalam label aksi yang mudah dibaca (bukan nama event teknis mentah)."),
             ("Sebaran bulanan", "Menampilkan grafik aktivitas per bulan.", "Grafik mengikuti filter yang tersedia."),
             ("Tabel mahasiswa", "Menampilkan event, hari, tugas, dan risiko.", "Diurutkan dari risiko tertinggi."),
             ("Status layanan", "Menampilkan kondisi layanan analytics.", "Jika layanan mati, alasan dinyatakan dan skor tidak dipalsukan."),
         ])
 
+    antarmuka_tanpa_gambar(
+        "6.13", "Antarmuka Pemantauan Unggahan Kaprodi",
+        "Tab Pemantauan Unggahan merangkum pembuatan tugas dan materi yang dikenali pada log LMS. "
+        "Kaprodi harus memilih mata kuliah terlebih dahulu; setelah itu sistem menampilkan dosen "
+        "dan kelas yang dapat dikenali serta ringkasan unggahan per minggu. Tanggal pertemuan awal "
+        "diatur per kelas untuk menghitung jendela target mingguan. Atribusi dosen dan kelas "
+        "merupakan inferensi dari konteks log, bukan perubahan data pengampu resmi.",
+        [
+            ("Filter mata kuliah", "Memilih satu mata kuliah untuk pemantauan.", "Data tidak ditampilkan sebelum mata kuliah dipilih."),
+            ("Daftar dosen dan kelas", "Menampilkan pengunggah, kelas, semester, jumlah log, dan waktu unggahan terakhir.", "Identitas pengampu disimpulkan dari log pembuatan tugas; log tanpa konteks kelas yang dikenali tidak diberi atribusi."),
+            ("Jadwal kelas", "Mengisi tanggal pertemuan pertama untuk menghitung minggu perkuliahan.", "Jadwal diterapkan per kelas; target unggah mingguan adalah sehari sebelum sampai hari pertemuan."),
+            ("Matriks mingguan", "Merangkum unggahan tugas dan materi per dosen/kelas.", "Status hanya dihitung dari log yang tersedia dan konteks yang dapat dikenali."),
+            ("Catatan atribusi", "Menjelaskan keterbatasan inferensi dosen/kelas.", "Tidak mengubah tabel penugasan resmi dan bukan penilaian kinerja dosen."),
+        ])
 
 # ---------------------------------------------------------------------------
 # BAB 7 — Matriks Keterunutan
@@ -902,17 +989,18 @@ def bab7():
     TABLE("7.1", "Matriks keterunutan FRK, use case, kelas, tabel, dan kasus uji",
           ["FRK", "Use case", "Kelas", "Tabel", "Kasus uji"],
           D.MATRIKS, [1.4, 2.2, 4.2, 4.6, 2.6], size=8.0, first_col_bold=True)
-    P("Dari 19 FRK, 11 berstatus selesai (termasuk FRK-03 dengan catatan antarmuka CRUD data "
-      "master), 4 berstatus sebagian (FRK-14, FRK-15, FRK-16, dan FRK-18), dan 4 berstatus belum "
-      "(FRK-12, FRK-13, FRK-17, dan FRK-19). Status ini konsisten dengan matriks pengujian Sprint "
-      "2: dari 25 kasus uji penerimaan dan kompatibilitas, 21 lulus (84,0%) dan 4 belum lulus "
-      "karena fitur memang belum selesai, bukan karena bug yang disembunyikan.")
-    P("Keterunutan juga menunjukkan konsentrasi risiko. FRK-18 hanya selesai pada sisi Dosen, "
-      "sedangkan ekspor Kaprodi belum tersedia. FRK-15 sudah mengisi statistik kedua peran, tetapi "
-      "ringkasan performa per dosen belum ada karena bergantung pada FRK-13 dan FRK-12. FRK-14 "
-      "sudah menyediakan data komponen dan profil klaster pada respons API, tetapi pop-up penjelasan "
-      "di antarmuka belum dibuat. Ketergantungan ini menjelaskan mengapa empat kasus uji belum "
-      "lulus dan menjadi action item utama menuju Sprint 3.")
+    P("Pada revisi ini, dari 19 FRK terdapat 13 berstatus selesai (termasuk FRK-03 dengan catatan "
+      "antarmuka CRUD data master belum lengkap), 4 berstatus sebagian (FRK-14, FRK-15, FRK-16, "
+      "dan FRK-18), serta 2 berstatus belum (FRK-17 dan FRK-19). Angka pengujian Sprint 2 "
+      "merupakan potret historis: 21 dari 25 kasus penerimaan dan kompatibilitas lulus (84,0%) "
+      "pada saat sprint tersebut, sehingga tidak dipakai sebagai rekap status implementasi terkini.")
+    P("Keterunutan menunjukkan area yang masih perlu dilengkapi. Ekspor laporan tersedia pada "
+      "sisi Dosen, sedangkan dukungan Kaprodi belum lengkap (FRK-18). Dashboard Dosen dan Kaprodi "
+      "sudah memiliki statistik sesuai cakupan; Kaprodi juga dapat memantau unggahan dosen dari "
+      "log dengan filter mata kuliah dan ringkasan mingguan. Ringkasan performa dosen yang "
+      "menyeluruh belum tersedia, sehingga FRK-15 tetap sebagian. FRK-14 telah memiliki data "
+      "komponen dan profil klaster pada hasil analitik, tetapi pop-up penjelasan di antarmuka "
+      "belum dibuat. Notifikasi dan audit log penuh juga belum diimplementasikan (FRK-17, FRK-19).")
     P("Kolom tabel pada matriks memakai nama tabel fisik, bukan nama kelas, agar dapat langsung "
       "dicocokkan dengan Bab 5. Kolom kelas memakai nama kelas domain atau layanan, bukan nama "
       "berkas, agar tetap stabil ketika struktur direktori berubah. Dengan demikian, matriks ini "

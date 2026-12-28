@@ -1,0 +1,31 @@
+pages=6
+
+===== PAGE 4 =====
+4  
+36.​What are the psychological and societal risks of emotionally manipulative AI systems 
+(e.g., AI companions, persuasive algorithms), and how can we protect vulnerable 
+populations from exploitation? 
+ 
+D. Tugas PBL: 
+Design AI Ethics and responsible AI development mechanism related to your PBL. As AI 
+Developer/Engineer you should have awareness related to: 
+●​ Risk 
+●​ Terms and conditions 
+●​ Bias 
+●​ Ethics 
+Challenges 
+Make your own code to prove your project prevents non-ethical or biased AI implementation 
+ 
+ 
+
+
+===== PAGE 5 =====
+5  
+Deliverables (Output Praktikum) 
+Setiap kelompok wajib mengumpulkan: 
+1.​ Result of todays practical session. 
+2.​ Implementation result of Ethical and non biased code. 
+3.​ Implementation of AI Ethics, Literacy and Privacy in  your PBL projects. 
+ 
+ 
+ 

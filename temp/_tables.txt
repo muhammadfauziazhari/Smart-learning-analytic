@@ -1,0 +1,343 @@
+===== TABLE 0 rows=11 cols=2 style=Normal Table =====
+  R0: Akronim | Definisi
+  R1: SKPPL | Spesifikasi Kebutuhan dan Perancangan Lunak.
+  R2: SIBI | Sistem Isyarat Bahasa Indonesia.
+  R3: CV | Computer Vision, bidang kecerdasan buatan untuk pemrosesan dan pemahaman citra/video digital.
+  R4: YOLO | You Only Look Once, arsitektur deep learning untuk deteksi dan klasifikasi objek secara realtime.
+  R5: STT | Speech-to-Text, teknologi pengenalan dan transkripsi ucapan suara menjadi teks.
+  R6: TTS | Text-to-Speech, teknologi sintesis teks menjadi keluaran audio/suara.
+  R7: Gloss Mapping | Pemetaan struktur kalimat bahasa indonesia kedalam urutan kata kunci (gloss) bahasa isyarat SIBI
+  R8: RBAC | Role-Based Acces Control, mekanisme pembatasan hak akses berdasarkan peran pengguna.
+  R9: ERD | Entity Relationship Diagramm, diagram pemodelan struktur relasi antar entitas basis data.
+  R10: FR / NFR | Functional Requirement (Kebutuhan Fungsional) / Non Functional Requirement (Kebutuhan non fungsional).
+===== TABLE 1 rows=6 cols=3 style=Normal Table =====
+  R0: Kategori | Pola Penamaan / Penomoran | Contoh
+  R1: Kebutuhan Fungsional | FR-XX (XX = nomor urut 2 digit) | FR-01, FR-08
+  R2: Kebutuhan Non-Fungsional | NFR-XX (XX = nomor urut 2 digit) | NFR-01, NFR-04
+  R3: Use Case | UC-XX (XX = nomor urut 2 digit) | UC-01, UC-02
+  R4: Nama Kelas & Atribut (UML) | PascalCase untuk kelas; camelCase untuk atribut/operasi | TranslationSession, startTime
+  R5: Tabel & Kolom Basis Data | snake_case huruf kecil | translation_logs, session_id
+===== TABLE 2 rows=4 cols=3 style=Normal Table =====
+  R0: Kategori Pengguna | Hak Akses & Tanggung Jawab | Tingkat Keahlian Teknis
+  R1: Pengguna Bahasa Isyarat | Melakukan registrasi/login, mengaktifkan kamera untuk translasi SIBI ke teks, melihat visualisasi video/avatar SIBI dari lawan bicara, serta | Pengguna umum (mampu mengoperasikan peramban web dan kamera perangkat).
+  R2: Pengguna Umum | Melakukan registrasi/login, memberikan masukan suara (mikrofon) atau teks Bahasa Indonesia, mendengarkan hasil audio TTS, dan menampilkan vi | Pengguna umum (mampu mengoperasikan peramban web dan mikrofon).
+  R3: Admin | Login ke dashboard pengelolaan, memantau statistik aktivitas dan rekapitulasi pengguna, mengelola pustaka gestur SIBI beserta media avatar,  | Administrator sistem (memahami manajemen konten dan validasi kosakata SIBI).
+===== TABLE 3 rows=7 cols=2 style=Normal Table =====
+  R0: Komponen | Spesifikasi Teknis
+  R1: Frontend | Next.js (React), TypeScript, Tailwind CSS, WebRTC / MediaDevices API (akses kamera & mikrofon)
+  R2: Backend & API | Python, FastAPI, Uvicorn, WebSocket & RESTful API
+  R3: Computer Vision & AI | Ultralytics YOLO (YOLOv8/YOLOv11), OpenCV, MediaPipe, modul Speech-to-Text & Text-to-Speech
+  R4: Basis Data | PostgreSQL / Relational DBMS
+  R5: Infrastruktur Deployment | Cloud Server / Virtual Private Server (VPS) berbasis Linux dengan konfigurasi SSL/HTTPS
+  R6: Perangkat Klien | Laptop, PC, atau Smartphone dengan peramban modern (Chrome, Edge, Safari) yang dilengkapi kamera dan mikrofon
+===== TABLE 4 rows=17 cols=3 style=Normal Table =====
+  R0: Kode | Aktor | Kebutuhan
+  R1: FR-01 | Admin | Admin dapat login dan logout dari sistem
+  R2: FR-02 | Admin | Admin dapat melihat Dashboard Admin yang menampilkan panel statistik penggunaan sistem dan rekapitulasi pendataan pengguna.
+  R3: FR-03 | Admin | Admin dapat memverifikasi dan mengelola sampel foto/gestur baru yang dikirimkan oleh pengguna.
+  R4: FR-04 | Admin | Admin dapat memantau log proses translasi dan keandalan pemrosesan sistem.
+  R5: FR-05 | Pengguna Isyarat | Pengguna isyarat dapat melakukan registrasi akun.
+  R6: FR-06 | Pengguna Isyarat | Pengguna isyarat dapat login dan logout dari sistem.
+  R7: FR-07 | Pengguna Isyarat | Pengguna Isyarat dapat mengakses Dashboard Pengguna Bahasa Isyarat
+  R8: FR-08 | Pengguna Isyarat | Pengguna Isyarat dapat melakukan input gestur bahasa isyarat melalui kamera.
+  R9: FR-09 | Pengguna Isyarat | Pengguna Isyarat dapat melampirkan foto atau sampel gestur baru yang belum dikenali ke sistem.
+  R10: FR-10 | Pengguna Isyarat | Pengguna isyarat dapat melihat video gestur atau avatar animasi SIBI hasil konversi dari ucapan/teks lawan bicara
+  R11: FR-11 | Pengguna Isyarat | Pengguna isyarat dapat melihat terjemahan gestur bahasa isyarat SIBI menjadi teks Bahasa Indonesia secara real-time.
+  R12: FR-12 | Pengguna umum | Pengguna umum dapat melakukan registrasi akun.
+  R13: FR-13 | Pengguna umum | Pengguna umum dapat melakukan login dan logout dari sistem.
+  R14: FR-14 | Pengguna umum | Pengguna umum dapat mengakses Dashboard/Antarmuka Pengguna umum.
+  R15: FR-15 | Pengguna umum | Pengguna umum dapat melakukan input suara melalui mikrofon (Speech-to-Text) atau ketikan teks Bahasa Indonesia.
+  R16: FR-16 | Pengguna umum | Pengguna umum dapat menampilkan visualisasi video gestur atau avatar SIBI kepada pengguna isyarat..
+===== TABLE 5 rows=17 cols=4 style=Normal Table =====
+  R0: Kode | Nama Use Case | Aktor Utama | Kebutuhan Terkait
+  R1: UC-01 | Translasi Gestur SIBI ke Teks dan Suara | Pengguna Bahasa Isyarat, Pengguna Umum | FR-08, FR-11
+  R2: UC-02 | Translasi Ucapan/Teks ke Visualisasi Avatar SIBI | Pengguna Umum, Pengguna Bahasa Isyarat | FR-10, FR-15, FR-16
+  R3: UC-03 | Pengiriman Sampel Gestur Baru | Pengguna Bahasa Isyarat | FR-09
+  R4: UC-04 | Verifikasi Sampel Gestur Baru | Admin | FR-03
+  R5: UC-05 | Melihat Dashboard Statistik dan Rekapitulasi Pengguna | Admin | FR-02
+  R6: UC-06 | Pemantauan Log Translasi | Admin | FR-04
+  R7: UC-07 | Pengelolaan Pustaka Gestur SIBI dan Media Avatar | Admin | FR-03
+  R8: UC-08 | Registrasi Akun | Pengguna Bahasa Isyarat, Pengguna Umum | FR-05, FR-12
+  R9: UC-09 | Login | Pengguna Bahasa Isyarat, Pengguna Umum, Admin | FR-01, FR-06, FR-13
+  R10: UC-10 | Logout | Pengguna Bahasa Isyarat, Pengguna Umum, Admin | FR-01, FR-06, FR-13
+  R11: UC-11 | Mengakses Dashboard Pengguna Bahasa Isyarat | Pengguna Bahasa Isyarat | FR-07
+  R12: UC-12 | Mengakses Dashboard Pengguna Umum | Pengguna Umum | FR-14
+  R13: UC-13 | Melihat Video/Avatar SIBI | Pengguna Bahasa Isyarat | FR-10
+  R14: UC-14 | Mendengarkan Suara Hasil Translasi | Pengguna Umum | FR-11
+  R15: UC-15 | Memberi Input Suara | Pengguna Umum | FR-15
+  R16: UC-16 | Memberi Input Teks | Pengguna Umum | FR-15
+===== TABLE 6 rows=8 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna Isyarat mengaktifkan kamera pada Dashboard dan memperagakan gestur SIBI. | 2. Sistem memulai TranslationSession, menangkap frame video kamera, dan menampilkan status "Kamera Aktif / Sedang Memproses".
+  R3:  | 3. Model CV (YOLO) mendeteksi tangan dan mengklasifikasikan gestur dengan skor confidence ≥ ambang batas.
+  R4:  | 4. Sistem menampilkan teks hasil terjemahan secara real-time di layar, memutar audio TTS Bahasa Indonesia (listenTranslation()), dan menyimp
+  R5: 5. Pengguna Isyarat mengakhiri translasi. | 6. Sistem memanggil end() dan menutup TranslationSession.
+  R6: Alur Alternatif (Gestur Tidak Dikenali) | Alur Alternatif (Gestur Tidak Dikenali)
+  R7: 3a. Gestur kurang jelas atau pencahayaan redup (confidence < ambang batas). | 3b. Sistem menampilkan indikator "Input Tidak Terdeteksi", mencatat log kegagalan, dan meminta pengguna mengulang isyarat.
+===== TABLE 7 rows=11 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna Umum menekan tombol mikrofon dan mengucapkan kalimat Bahasa Indonesia (atau mengetik teks pada kolom input). | 2. Jika input berupa suara, sistem mengaktifkan mikrofon dan mengonversi ucapan menjadi teks melalui modul Speech-to-Text (STT).
+  R3:  | 3. Sistem memulai TranslationSession dan memetakan teks menjadi urutan huruf; setiap huruf dicocokkan dengan GestureClass.
+  R4:  | 4. Sistem mengambil aset video/avatar dari SignMedia dan memutar visualisasi gestur SIBI pada layar kedua pengguna.
+  R5:  | 5. Sistem mencatat hasil translasi pada TranslationLog.
+  R6: Alur Alternatif (Suara Tidak Terdeteksi) | Alur Alternatif (Suara Tidak Terdeteksi)
+  R7: 2a. Mikrofon tidak menangkap ucapan atau suara terlalu bising. | 2b. Sistem menampilkan peringatan "Input Suara Tidak Terdeteksi" dan mempersilakan pengguna mengulang masukan.
+  R8: Alur Alternatif (Gestur Huruf Tidak Ditemukan) | Alur Alternatif (Gestur Huruf Tidak Ditemukan)
+  R9:  | 3a. Gestur untuk salah satu huruf tidak ditemukan pada pustaka.
+  R10:  | 3b. Sistem mencatat kegagalan melalui TranslationLog.markFailed(reason) dan melanjutkan ke huruf berikutnya.
+===== TABLE 8 rows=7 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna memilih menu kirim sampel gestur baru, mengunggah file foto/video, dan mengisi label kata SIBI yang diusulkan. | 
+  R3: 2. Pengguna menekan tombol Kirim Sampel. | 3. Sistem menjalankan submit(): memvalidasi format dan ukuran berkas media serta mencocokkan label usulan dengan pustaka melalui GestureClas
+  R4:  | 4. Jika sampel valid, sistem membuat objek GestureSample, menyimpan berkas ke server, dan mengatur status awal menjadi MenungguVerifikasi.
+  R5: Alur Alternatif (Sampel Tidak Valid) | Alur Alternatif (Sampel Tidak Valid)
+  R6: 3a. Format atau ukuran berkas tidak sesuai, atau label usulan tidak valid. | 3b. Sistem menampilkan pesan kesalahan dan tidak menyimpan sampel.
+===== TABLE 9 rows=3 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: 1. Admin membuka daftar antrean sampel gestur masuk dan meninjau media serta usulan label. | 2. Sistem mengubah status sampel menjadi DalamReview dan menampilkan pratinjau media.
+  R2: 3. Admin memilih keputusan Approve atau Reject dengan menyertakan catatan evaluasi. | 4. Sistem menyimpan objek SampleVerification, memperbarui status GestureSample, dan menautkannya ke GestureClass jika disetujui.
+===== TABLE 10 rows=9 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Admin membuka halaman utama Dashboard Admin. | 2. Sistem memanggil UsageStatistic.generate(date), yang merekap data log translasi dari TranslationLog (total translasi, translasi berhasil,
+  R3: 3. Admin memilih rentang tanggal rekapitulasi. | 4. Sistem membuat ulang rekapitulasi untuk periode tersebut dan memperbarui grafik serta tabel rekapitulasi pengguna.
+  R4: Alur Opsional (Mengekspor Ringkasan) | Alur Opsional (Mengekspor Ringkasan)
+  R5: 5. Admin menekan tombol Ekspor Ringkasan. | 6. Sistem memanggil UsageStatistic.exportSummary() dan menghasilkan berkas ringkasan statistik untuk diunduh.
+  R6: Alur Alternatif (Data Statistik Belum Tersedia) | Alur Alternatif (Data Statistik Belum Tersedia)
+  R7:  | 2a. Belum ada data statistik untuk periode yang dipilih.
+  R8:  | 2b. Sistem menampilkan pesan "Data Statistik Belum Tersedia" dan menampilkan nilai ringkasan 0.
+===== TABLE 11 rows=6 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Admin membuka menu Log Translasi. | 2. Sistem membaca log dan metrik keandalan pemrosesan dari TranslationLog, lalu menampilkan daftar log terbaru (waktu, arah, jenis masukan, 
+  R3: 3. Admin menerapkan filter tanggal, arah translasi, atau status keberhasilan. | 4. Sistem membaca kembali log sesuai filter dan menampilkan entri yang sesuai beserta rincian latensi dan skor confidence. Langkah 3 dan 4 d
+  R4: Alur Alternatif (Log Tidak Ditemukan) | Alur Alternatif (Log Tidak Ditemukan)
+  R5: 4a. Tidak ada log yang sesuai dengan filter yang diterapkan. | 4b. Sistem menampilkan pesan "Data Log Tidak Ditemukan" dan meminta Admin mengubah filter.
+===== TABLE 12 rows=9 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Admin membuka menu Pustaka Gestur. | 2. Sistem menampilkan daftar GestureClass (label, kategori, deskripsi, dan jumlah sampel) beserta media yang tertaut.
+  R3: 3. Admin memilih kelas gestur, mengubah label, kategori, atau deskripsinya, lalu menekan tombol Simpan. | 4. Sistem memvalidasi isian (label tidak kosong dan belum digunakan kelas lain).
+  R4:  | 5. Sistem memanggil GestureClass.update(), menyimpan perubahan, dan menampilkan pustaka yang telah diperbarui.
+  R5: Alur Alternatif (Validasi Gagal) | Alur Alternatif (Validasi Gagal)
+  R6: 4a. Label kosong atau sudah digunakan kelas gestur lain. | 4b. Sistem menampilkan pesan kesalahan pada isian terkait dan tidak menyimpan perubahan.
+  R7: Alur Alternatif (Menambah atau Menghapus Kelas Gestur) | Alur Alternatif (Menambah atau Menghapus Kelas Gestur)
+  R8: 3a. Admin memilih Tambah atau Hapus kelas gestur, mengunggah berkas video/animasi avatar bila menambah, lalu mengonfirmasi. | 3b. Sistem memanggil GestureClass.create() atau delete(), menyimpan berkas melalui SignMedia.upload(file) bila ada, lalu memperbarui daftar 
+===== TABLE 13 rows=7 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna membuka halaman Registrasi. | 2. Sistem menampilkan formulir registrasi (nama lengkap, email, kata sandi, konfirmasi kata sandi, dan pilihan peran Pengguna Bahasa Isyarat
+  R3: 3. Pengguna mengisi formulir, memilih peran, lalu menekan tombol Buat Akun. | 4. Sistem memanggil register(), yang memvalidasi data (format email dan kecocokan konfirmasi kata sandi) serta memeriksa apakah email sudah 
+  R4:  | 5. Jika valid, sistem menyimpan kata sandi dalam bentuk hash (passwordHash), mengatur isActive menjadi true dan createdAt, menampilkan pesan
+  R5: Alur Alternatif (Validasi Gagal) | Alur Alternatif (Validasi Gagal)
+  R6: 4a. Email sudah terdaftar, format isian tidak valid, atau konfirmasi kata sandi tidak cocok. | 4b. Sistem menampilkan pesan kesalahan pada isian terkait dan tidak membuat akun.
+===== TABLE 14 rows=8 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna membuka halaman Login, memasukkan email dan kata sandi, lalu menekan tombol Masuk. | 2. Sistem memanggil login(email, password), yang memvalidasi kredensial dan status isActive dengan membandingkan hash kata sandi.
+  R3:  | 3. Jika login berhasil, sistem memulai sesi autentikasi dan menerapkan Role-Based Access Control (RBAC) dengan mengarahkan pengguna ke Dashb
+  R4: Alur Alternatif (Kredensial Salah) | Alur Alternatif (Kredensial Salah)
+  R5: 2a. Email belum terdaftar atau kata sandi tidak sesuai. | 2b. Sistem menampilkan pesan "Email atau kata sandi salah" dan tetap pada halaman Login.
+  R6: Alur Alternatif (Akun Tidak Aktif) | Alur Alternatif (Akun Tidak Aktif)
+  R7: 2c. Akun pengguna berstatus isActive = false. | 2d. Sistem menolak proses login dan menampilkan pesan "Akun Tidak Aktif".
+===== TABLE 15 rows=6 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna menekan tombol Logout. | 2. Sistem memanggil logout() dan mengakhiri sesi autentikasi pengguna.
+  R3:  | 3. Sistem mengarahkan pengguna ke halaman Login.
+  R4: Alur Alternatif (Sesi Telah Berakhir) | Alur Alternatif (Sesi Telah Berakhir)
+  R5: 2a. Sesi autentikasi telah kedaluwarsa ketika Logout ditekan. | 2b. Sistem tetap mengarahkan pengguna ke halaman Login tanpa menampilkan kesalahan.
+===== TABLE 16 rows=6 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna Isyarat membuka Dashboard Pengguna Bahasa Isyarat. | 2. Sistem memverifikasi peran pengguna dan menampilkan dashboard yang memuat panel kamera, teks hasil terjemahan, pemutar video/avatar balas
+  R3: 3. Pengguna Isyarat memilih salah satu fitur pada dashboard. | 4. Sistem membuka fitur terpilih, yaitu translasi gestur (UC-01), visualisasi balasan (UC-13), atau pengiriman sampel gestur (UC-03).
+  R4: Alur Alternatif (Akses Tidak Sesuai Peran) | Alur Alternatif (Akses Tidak Sesuai Peran)
+  R5: 1a. Pengguna dengan peran lain atau yang belum login mencoba membuka halaman dashboard ini. | 1b. Sistem menolak akses dan mengarahkan pengguna ke halaman Login atau ke dashboard sesuai perannya.
+===== TABLE 17 rows=6 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna Umum membuka Dashboard Pengguna Umum. | 2. Sistem memverifikasi peran pengguna dan menampilkan dashboard yang memuat kolom percakapan, tombol mikrofon, kolom input teks, pemutar su
+  R3: 3. Pengguna Umum memilih salah satu fitur pada dashboard. | 4. Sistem membuka fitur terpilih, yaitu input suara (UC-15), input teks (UC-16), atau keluaran suara hasil translasi (UC-14).
+  R4: Alur Alternatif (Akses Tidak Sesuai Peran) | Alur Alternatif (Akses Tidak Sesuai Peran)
+  R5: 1a. Pengguna dengan peran lain atau yang belum login mencoba membuka halaman dashboard ini. | 1b. Sistem menolak akses dan mengarahkan pengguna ke halaman Login atau ke dashboard sesuai perannya.
+===== TABLE 18 rows=8 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2:  | 1. Sistem menampilkan visualisasi gestur SIBI hasil konversi pada layar perangkat Pengguna Umum dengan memutar SignMedia untuk setiap huruf.
+  R3: 2. Pengguna Umum memperlihatkan layar perangkat kepada Pengguna Isyarat. | 
+  R4: 3. Pengguna Isyarat melihat visualisasi gestur SIBI pada layar tersebut. | 4. Sistem mengakhiri pemutaran setelah huruf terakhir selesai ditampilkan.
+  R5: Alur Alternatif (Media Gestur Tidak Tersedia) | Alur Alternatif (Media Gestur Tidak Tersedia)
+  R6:  | 1a. Gestur untuk salah satu huruf tidak ditemukan pada pustaka.
+  R7:  | 1b. Sistem mencatat kegagalan melalui TranslationLog.markFailed(reason) dan melanjutkan ke huruf berikutnya.
+===== TABLE 19 rows=8 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2:  | 1. Setelah gestur dikenali, sistem mengubah teks hasil terjemahan menjadi audio melalui modul Text-to-Speech (TTS) dan memanggil listenTrans
+  R3:  | 2. Sistem memutar audio pada perangkat Pengguna Umum dan menampilkan teks yang sama pada layar.
+  R4: 3. Pengguna Umum mendengarkan audio hasil terjemahan. | 
+  R5: Alur Alternatif (Audio Tidak Dapat Diputar) | Alur Alternatif (Audio Tidak Dapat Diputar)
+  R6:  | 2a. Peramban memblokir pemutaran otomatis atau perangkat tidak memiliki keluaran suara.
+  R7:  | 2b. Sistem tetap menampilkan teks hasil terjemahan dan menyediakan tombol "Putar Suara" untuk memutar secara manual.
+===== TABLE 20 rows=13 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna Umum menekan tombol mikrofon dan mengucapkan kalimat Bahasa Indonesia. | 2. Sistem mengaktifkan mikrofon dan menerima audio melalui inputSpeech(audio).
+  R3:  | 3. Sistem mengonversi ucapan menjadi teks melalui modul Speech-to-Text (STT) dan menampilkan hasil transkripsi pada kolom input.
+  R4:  | 4. Sistem memulai TranslationSession, lalu untuk setiap huruf pada teks mencocokkannya dengan GestureClass dan memutar SignMedia bila gestur
+  R5:  | 5. Sistem mencatat hasil translasi pada TranslationLog dan menampilkan visualisasi gestur SIBI (UC-13).
+  R6: Alur Alternatif (Izin Mikrofon Ditolak) | Alur Alternatif (Izin Mikrofon Ditolak)
+  R7: 1a. Pengguna menolak izin akses mikrofon. | 1b. Sistem menampilkan pesan bahwa mikrofon tidak dapat digunakan dan mengarahkan pengguna memakai input teks (UC-16).
+  R8: Alur Alternatif (Suara Tidak Terdeteksi) | Alur Alternatif (Suara Tidak Terdeteksi)
+  R9: 3a. Mikrofon tidak menangkap ucapan atau suara terlalu bising. | 3b. Sistem menampilkan peringatan "Input Suara Tidak Terdeteksi" dan meminta pengguna mengulang masukan.
+  R10: Alur Alternatif (Gestur Huruf Tidak Ditemukan) | Alur Alternatif (Gestur Huruf Tidak Ditemukan)
+  R11:  | 4a. Gestur untuk salah satu huruf tidak ditemukan pada pustaka.
+  R12:  | 4b. Sistem mencatat kegagalan melalui TranslationLog.markFailed(reason) dan melanjutkan ke huruf berikutnya.
+===== TABLE 21 rows=10 cols=2 style=Normal Table =====
+  R0: Aksi Aktor | Reaksi Sistem
+  R1: Alur Utama (Normal Flow) | Alur Utama (Normal Flow)
+  R2: 1. Pengguna Umum mengetik kalimat Bahasa Indonesia pada kolom input teks dan menekan tombol Kirim. | 2. Sistem menerima masukan melalui inputText(text) dan memvalidasi bahwa teks tidak kosong.
+  R3:  | 3. Sistem memulai TranslationSession, lalu untuk setiap huruf pada teks mencocokkannya dengan GestureClass dan memutar SignMedia bila gestur
+  R4:  | 4. Sistem mencatat hasil translasi pada TranslationLog dan menampilkan visualisasi gestur SIBI (UC-13).
+  R5: Alur Alternatif (Teks Kosong) | Alur Alternatif (Teks Kosong)
+  R6: 1a. Pengguna menekan tombol Kirim tanpa mengisi teks. | 1b. Sistem menampilkan pesan "Teks Tidak Boleh Kosong" dan tidak memproses masukan.
+  R7: Alur Alternatif (Gestur Huruf Tidak Ditemukan) | Alur Alternatif (Gestur Huruf Tidak Ditemukan)
+  R8:  | 3a. Gestur untuk salah satu huruf tidak ditemukan pada pustaka.
+  R9:  | 3b. Sistem mencatat kegagalan melalui TranslationLog.markFailed(reason) dan melanjutkan ke huruf berikutnya.
+===== TABLE 22 rows=5 cols=2 style=Normal Table =====
+  R0: Kode | Keterangan
+  R1: NFR-01 | Password pengguna terenskripsi
+  R2: NFR-02 | Sistem menerapkan Role-Based Access Control (RBAC) untuk membedakan hak akses Pengguna dan Admin.
+  R3: NFR-03 | Antarmuka berbasis web dapat diakses dengan baik melalui laptop, PC, maupun smartphone.
+  R4: NFR-04 | Data gestur, rekapitulasi pendataan, dan log aktivitas tersimpan dengan aman dalam database.
+===== TABLE 23 rows=12 cols=3 style=Normal Table =====
+  R0: No | Nama Tabel / Entitas | Deskripsi Fungsi Data
+  R1: 1 | pengguna (PENGGUNA) | Menyimpan data akun utama pengguna sistem beserta atribut autentikasi dan status aktif.
+  R2: 2 | pengguna_umum (PENGGUNA_UMUM) | Representasi spesialisasi peran pengguna umum yang mengikuti sesi translasi.
+  R3: 3 | pengguna_isyarat (PENGGUNA_ISYARAT) | Representasi spesialisasi peran pengguna bahasa isyarat yang mengikuti sesi dan mengirim sampel gestur.
+  R4: 4 | admin (ADMIN) | Representasi spesialisasi peran administrator yang memverifikasi sampel, mengelola kelas gestur, dan melihat statistik.
+  R5: 5 | sesi_translasi (SESI_TRANSLASI) | Menyimpan informasi sesi komunikasi dua arah beserta waktu mulai, selesai, status, dan durasi.
+  R6: 6 | log_translasi (LOG_TRANSLASI) | Mencatat riwayat rinci setiap transaksi translasi, arah, tipe input, confidence, status sukses, dan latensi.
+  R7: 7 | sampel_gestur (SAMPEL_GESTUR) | Menyimpan data sampel gestur baru yang dikirimkan pengguna isyarat beserta label usulan dan status.
+  R8: 8 | kelas_gestur (KELAS_GESTUR) | Menyimpan daftar kelas gestur SIBI resmi (label, kategori, tipe gestur, deskripsi, tanggal dibuat, jumlah sampel).
+  R9: 9 | media_isyarat (MEDIA_ISYARAT) | Menyimpan berkas media visualisasi isyarat SIBI (tipe media, path file, durasi detik, tanggal unggah).
+  R10: 10 | model_gestur (MODEL_GESTUR) | Menyimpan metadata versi model pengenalan gestur (versi, arsitektur, path bobot, tanggal latih, mAP, F1-score, status aktif).
+  R11: 11 | statistik_penggunaan (STATISTIK_PENGGUNAAN) | Menyimpan rekapitulasi statistik harian penggunaan sistem, tingkat keberhasilan, sampel baru, dan pengguna aktif.
+===== TABLE 24 rows=8 cols=3 style=Normal Table =====
+  R0: Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: Id_Pengguna | Primary Key (PK) | Identitas unik setiap pengguna dalam sistem.
+  R2: Nama_Lengkap | Atribut | Nama lengkap pemilik akun pengguna.
+  R3: Email | Atribut Unik | Alamat surel pengguna untuk proses masuk dan komunikasi akun.
+  R4: Password_Hash | Atribut | Nilai hash kata sandi pengguna yang tersimpan secara aman.
+  R5: Tgl_Daftar | Atribut | Tanggal dan waktu pendaftaran akun pengguna.
+  R6: Status_Aktif | Atribut | Status keaktifan akun pengguna di dalam sistem.
+  R7: Jenis_Peran (IS A) | Discriminator | Membedakan spesialisasi PENGGUNA_UMUM, PENGGUNA_ISYARAT, dan ADMIN.
+===== TABLE 25 rows=8 cols=3 style=Normal Table =====
+  R0: Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: Id_Sesi | Primary Key (PK) | Identitas unik sesi translasi.
+  R2: Id_Pengguna_Umum | Foreign Key (FK) | Referensi ke Id_Pengguna pada PENGGUNA_UMUM yang mengikuti sesi.
+  R3: Id_Pengguna_Isyarat | Foreign Key (FK) | Referensi ke Id_Pengguna pada PENGGUNA_ISYARAT yang mengikuti sesi.
+  R4: Waktu_Mulai | Atribut | Waktu dimulainya sesi translasi.
+  R5: Waktu_Selesai | Atribut | Waktu berakhirnya sesi translasi.
+  R6: Status | Atribut | Status terkini sesi translasi.
+  R7: Durasi | Atribut | Total durasi berlangsungnya sesi translasi.
+===== TABLE 26 rows=14 cols=3 style=Normal Table =====
+  R0: Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: Id_Log | Primary Key (PK) | Identitas unik catatan log translasi.
+  R2: Id_Sesi | Foreign Key (FK) | Referensi ke Id_Sesi pada SESI_TRANSLASI yang mencatat log ini.
+  R3: Id_Gestur | Foreign Key (FK) | Referensi ke Id_Gestur pada KELAS_GESTUR yang dicocokkan.
+  R4: Arah | Atribut | Arah translasi (isyarat ke teks/suara atau ucapan/teks ke isyarat).
+  R5: Tipe_Input | Atribut | Jenis masukan yang diproses (kamera, mikrofon, atau teks).
+  R6: Teks_Sumber | Atribut | Teks atau label masukan awal sebelum diterjemahkan.
+  R7: Teks_Hasil | Atribut | Teks atau hasil pemetaan translasi yang dihasilkan sistem.
+  R8: Confidence | Atribut | Tingkat keyakinan model terhadap hasil pengenalan.
+  R9: Status_Sukses | Atribut | Indikator apakah proses translasi berhasil dijalankan.
+  R10: Alasan_Gagal | Atribut | Keterangan alasan apabila transaksi translasi gagal.
+  R11: Waktu_Request | Atribut | Waktu permintaan translasi dikirimkan ke sistem.
+  R12: Waktu_Respons | Atribut | Waktu hasil translasi selesai dikembalikan oleh sistem.
+  R13: Latensi | Atribut | Selisih waktu pemrosesan antara permintaan dan respons.
+===== TABLE 27 rows=12 cols=3 style=Normal Table =====
+  R0: Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: Id_Sampel | Primary Key (PK) | Identitas unik sampel gestur baru.
+  R2: Id_Pengguna_Isyarat | Foreign Key (FK) | Referensi pengguna isyarat yang mengirimkan sampel.
+  R3: Id_Gestur | Foreign Key (FK) | Referensi kelas gestur pada KELAS_GESTUR yang melabeli sampel.
+  R4: Id_Admin_Verifikator | Foreign Key (FK) | Referensi admin yang melakukan verifikasi sampel.
+  R5: Path_File | Atribut | Lokasi penyimpanan berkas sampel gestur.
+  R6: Label_Usulan | Atribut | Label gestur yang diusulkan oleh pengirim sampel.
+  R7: Status | Atribut | Status pemrosesan atau verifikasi sampel gestur.
+  R8: Tgl_Kirim | Atribut | Tanggal pengiriman sampel gestur ke sistem.
+  R9: Tgl_Verifikasi | Atribut Relasi | Tanggal pelaksanaan verifikasi sampel oleh admin.
+  R10: Keputusan | Atribut Relasi | Hasil keputusan verifikasi admin atas sampel gestur.
+  R11: Catatan | Atribut Relasi | Catatan tambahan dari admin terkait hasil verifikasi.
+===== TABLE 28 rows=16 cols=4 style=Normal Table =====
+  R0: Tabel | Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: KELAS_GESTUR | Id_Gestur | Primary Key (PK) | Identitas unik kelas gestur SIBI.
+  R2: KELAS_GESTUR | Id_Admin | Foreign Key (FK) | Referensi admin yang mengelola kelas gestur.
+  R3: KELAS_GESTUR | Id_Model | Foreign Key (FK) | Referensi model gestur yang mengenali kelas gestur.
+  R4: KELAS_GESTUR | Label | Atribut | Label teks atau gloss gestur SIBI.
+  R5: KELAS_GESTUR | Kategori | Atribut | Kelompok kategori gestur SIBI.
+  R6: KELAS_GESTUR | Tipe_Gestur | Atribut | Tipe gerakan atau bentuk gestur.
+  R7: KELAS_GESTUR | Deskripsi | Atribut | Uraian penjelasan gestur SIBI.
+  R8: KELAS_GESTUR | Tgl_Dibuat | Atribut | Tanggal pembuatan kelas gestur.
+  R9: KELAS_GESTUR | Jumlah_Sampel | Atribut | Jumlah sampel yang terkait dengan kelas gestur.
+  R10: MEDIA_ISYARAT | Id_Media | Primary Key (PK) | Identitas unik media isyarat.
+  R11: MEDIA_ISYARAT | Id_Gestur | Foreign Key (FK) | Referensi kelas gestur pemilik media (Memiliki).
+  R12: MEDIA_ISYARAT | Tipe_Media | Atribut | Jenis media visualisasi isyarat.
+  R13: MEDIA_ISYARAT | Path_File | Atribut | Lokasi penyimpanan berkas media isyarat.
+  R14: MEDIA_ISYARAT | Durasi_Detik | Atribut | Durasi pemutaran media dalam satuan detik.
+  R15: MEDIA_ISYARAT | Tgl_Unggah | Atribut | Tanggal pengunggahan berkas media.
+===== TABLE 29 rows=9 cols=3 style=Normal Table =====
+  R0: Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: Id_Model | Primary Key (PK) | Identitas unik model gestur.
+  R2: Versi | Atribut | Nomor atau kode versi model.
+  R3: Arsitektur | Atribut | Arsitektur algoritma model yang digunakan.
+  R4: Path_Bobot | Atribut | Lokasi penyimpanan berkas bobot model terlatih.
+  R5: Tgl_Latih | Atribut | Tanggal pelaksanaan pelatihan model.
+  R6: mAP | Atribut | Nilai metrik evaluasi mean Average Precision model.
+  R7: F1_Score | Atribut | Nilai metrik evaluasi F1-Score model.
+  R8: Status_Aktif | Atribut | Penanda apakah model sedang aktif digunakan.
+===== TABLE 30 rows=9 cols=3 style=Normal Table =====
+  R0: Nama Atribut / Kolom | Peran / Kunci | Deskripsi Atribut
+  R1: Id_Statistik | Primary Key (PK) | Identitas unik catatan statistik penggunaan.
+  R2: Id_Admin | Foreign Key (FK) | Referensi admin yang melihat data statistik (Melihat).
+  R3: Tgl_Statistik | Atribut | Tanggal rekapitulasi statistik penggunaan.
+  R4: Total_Translasi | Atribut | Jumlah keseluruhan transaksi translasi yang tercatat.
+  R5: Translasi_Sukses | Atribut | Jumlah transaksi translasi yang berhasil.
+  R6: Jumlah_Sampel_Baru | Atribut | Jumlah sampel gestur baru yang masuk.
+  R7: Jumlah_Pengguna_Aktif | Atribut | Jumlah pengguna aktif dalam periode statistik.
+  R8: Tingkat_Sukses | Atribut | Persentase atau rasio tingkat keberhasilan translasi.
+===== TABLE 31 rows=13 cols=5 style=Normal Table =====
+  R0: Entitas Asal | Relasi | Entitas Tujuan | Kardinalitas | Atribut Relasi / Catatan
+  R1: PENGGUNA | IS A | PENGGUNA_UMUM, PENGGUNA_ISYARAT, ADMIN | 1 ke 1 (Spesialisasi) | Pewarisan Id_Pengguna dan atribut dasar akun.
+  R2: PENGGUNA_UMUM | Mengikuti | SESI_TRANSLASI | M : 1 | Pengguna umum dapat mengikuti banyak sesi translasi.
+  R3: PENGGUNA_ISYARAT | Mengikuti | SESI_TRANSLASI | M : 1 | Pengguna isyarat dapat mengikuti banyak sesi translasi.
+  R4: SESI_TRANSLASI | Mencatat | LOG_TRANSLASI | 1 : M | Satu sesi mencatat banyak entri log translasi.
+  R5: LOG_TRANSLASI | Mencocokkan | KELAS_GESTUR | M : 1 | Log translasi mencocokkan hasil ke kelas gestur.
+  R6: PENGGUNA_ISYARAT | Mengirimkan | SAMPEL_GESTUR | 1 : M | Pengguna isyarat mengirimkan banyak sampel gestur.
+  R7: ADMIN | Memverifikasi | SAMPEL_GESTUR | 1 : M | Atribut relasi: Tgl_Verifikasi, Keputusan, Catatan.
+  R8: SAMPEL_GESTUR | Dilabeli | KELAS_GESTUR | M : 1 | Sampel gestur diarahkan/dilabeli ke kelas gestur.
+  R9: ADMIN | Mengelola | KELAS_GESTUR | 1 : M | Admin mengelola data pustaka kelas gestur SIBI.
+  R10: ADMIN | Melihat | STATISTIK_PENGGUNAAN | 1 : M | Admin memantau statistik penggunaan sistem.
+  R11: KELAS_GESTUR | Memiliki | MEDIA_ISYARAT | 1 : M | Setiap kelas gestur memiliki media visualisasi isyarat.
+  R12: KELAS_GESTUR | Mengenali | MODEL_GESTUR | M : 1 | Kelas gestur dikenali oleh model gestur.
+===== TABLE 32 rows=17 cols=4 style=Normal Table =====
+  R0: Kode Kebutuhan | Deskripsi Singkat Kebutuhan | Use Case Terkait | Kelas Terkait
+  R1: FR-01 | Login dan logout Admin | UC-09, UC-10 | User, Admin
+  R2: FR-02 | Dashboard statistik & rekapitulasi pengguna | UC-05 | Admin, UsageStatistic
+  R3: FR-03 | Verifikasi & pengelolaan sampel/pustaka gestur SIBI | UC-04, UC-07 | Admin, GestureSample, SampleVerification, GestureClass, SignMedia
+  R4: FR-04 | Pemantauan log proses translasi | UC-06 | Admin, TranslationLog
+  R5: FR-05 | Registrasi akun Pengguna Isyarat | UC-08 | User, SignLanguageUser
+  R6: FR-06 | Login dan logout Pengguna Isyarat | UC-09, UC-10 | User, SignLanguageUser
+  R7: FR-07 | Akses Dashboard Pengguna Bahasa Isyarat | UC-11 | SignLanguageUser, TranslationSession
+  R8: FR-08 | Input gestur SIBI melalui kamera | UC-01 | SignLanguageUser, TranslationSession, GestureModel
+  R9: FR-09 | Melampirkan foto/sampel gestur baru | UC-03 | SignLanguageUser, GestureSample
+  R10: FR-10 | Melihat video/avatar SIBI hasil konversi | UC-02, UC-13 | SignLanguageUser, GestureClass, SignMedia
+  R11: FR-11 | Melihat terjemahan gestur SIBI ke teks real-time | UC-01, UC-14 | SignLanguageUser, GestureModel, GestureClass, TranslationLog
+  R12: FR-12 | Registrasi akun Pengguna Umum | UC-08 | User, GeneralUser
+  R13: FR-13 | Login dan logout Pengguna Umum | UC-09, UC-10 | User, GeneralUser
+  R14: FR-14 | Akses Dashboard Pengguna Umum | UC-12 | GeneralUser, TranslationSession
+  R15: FR-15 | Input suara (STT) atau ketikan teks Bahasa Indonesia | UC-02, UC-15, UC-16 | GeneralUser, TranslationSession, TranslationLog
+  R16: FR-16 | Menampilkan visualisasi video/avatar SIBI | UC-02 | GeneralUser, GestureClass, SignMedia
